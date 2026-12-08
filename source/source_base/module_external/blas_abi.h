@@ -3,15 +3,13 @@
 
 #include <complex>
 
+#include "blas_int.h"
+
 #ifdef MKL_ILP64
-#include <mkl_types.h>
-using BlasInt = MKL_INT;
-static_assert(sizeof(BlasInt) == 8, "MKL_ILP64 requires 64-bit math integers");
 // Distinct C identifiers let third-party headers keep their LP64 declarations.
 #define ABACUS_BLAS(name) abacus_mkl_##name
 #define ABACUS_BLAS_LINK(name) __asm__(#name "_")
 #else
-using BlasInt = int;
 #define ABACUS_BLAS(name) name##_
 #define ABACUS_BLAS_LINK(name)
 #endif

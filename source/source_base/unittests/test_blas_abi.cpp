@@ -1,7 +1,10 @@
 #include "source_base/module_container/base/third_party/blas.h"
 #include "source_base/module_container/base/third_party/lapack.h"
 
+#include "source_base/module_external/blacs_connector.h"
+
 #include <gtest/gtest.h>
+#include <type_traits>
 
 TEST(BlasAbi, GemmUsesCallerLeadingDimension)
 {
@@ -24,4 +27,13 @@ TEST(BlasAbi, RectangularLuWritesOnlyTwoPivots)
     EXPECT_EQ(2, pivots[0]);
     EXPECT_EQ(2, pivots[1]);
     EXPECT_EQ(77, pivots[2]);
+}
+
+TEST(BlasAbi, BlacsByValueArgumentsUseMathIntegerWidth)
+{
+    using Send = void (*)(BlasInt, char*, char*, BlasInt, BlasInt, double*, BlasInt);
+    using Receive = void (*)(BlasInt, char*, char*, BlasInt, BlasInt, double*, BlasInt, BlasInt, BlasInt);
+    EXPECT_TRUE((std::is_same<decltype(&Cdgebs2d), Send>::value));
+    EXPECT_TRUE((std::is_same<decltype(&Cdgebr2d), Receive>::value));
+    EXPECT_TRUE((std::is_same<decltype(&Cblacs_gridexit), void (*)(BlasInt)>::value));
 }

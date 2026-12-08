@@ -30,6 +30,36 @@
 #define BLACS_CONNECTOR_H
 
 #include <complex>
+#include <type_traits>
+#include "blas_int.h"
+
+// BLACS takes the context and dimensions by value for these routines.
+extern "C"
+{
+    void Cblacs_gridexit(BlasInt context);
+    void Cblacs_exit(BlasInt not_done);
+    void Cblacs_barrier(BlasInt context, char* scope);
+
+    void Csgebs2d(BlasInt context, char* scope, char* top, BlasInt m, BlasInt n,
+                  float* a, BlasInt lda);
+    void Csgebr2d(BlasInt context, char* scope, char* top, BlasInt m, BlasInt n,
+                  float* a, BlasInt lda, BlasInt rsrc, BlasInt csrc);
+
+    void Cdgebs2d(BlasInt context, char* scope, char* top, BlasInt m, BlasInt n,
+                  double* a, BlasInt lda);
+    void Cdgebr2d(BlasInt context, char* scope, char* top, BlasInt m, BlasInt n,
+                  double* a, BlasInt lda, BlasInt rsrc, BlasInt csrc);
+
+    void Ccgebs2d(BlasInt context, char* scope, char* top, BlasInt m, BlasInt n,
+                  std::complex<float>* a, BlasInt lda);
+    void Ccgebr2d(BlasInt context, char* scope, char* top, BlasInt m, BlasInt n,
+                  std::complex<float>* a, BlasInt lda, BlasInt rsrc, BlasInt csrc);
+
+    void Czgebs2d(BlasInt context, char* scope, char* top, BlasInt m, BlasInt n,
+                  std::complex<double>* a, BlasInt lda);
+    void Czgebr2d(BlasInt context, char* scope, char* top, BlasInt m, BlasInt n,
+                  std::complex<double>* a, BlasInt lda, BlasInt rsrc, BlasInt csrc);
+}
 
 #ifdef MKL_ILP64
 #include "ilp64_blacs_connector.h"
@@ -42,26 +72,12 @@ extern "C"
         // Informational and Miscellaneous
     void Cblacs_gridinfo(int icontxt, int* nprow, int *npcol, int *myprow, int *mypcol);
     void Cblacs_gridinit(int* icontxt, char* layout, int nprow, int npcol);
-    void Cblacs_gridexit(int icontxt);
     int Cblacs_pnum(int icontxt, int prow, int pcol);
     void Cblacs_pcoord(int icontxt, int pnum, int *prow, int *pcol);
-    void Cblacs_exit(int icontxt);
 
     // broadcast (send/recv)
     void Cigebs2d(int ConTxt, char *scope, char *top, int m, int n, int *A, int lda);
     void Cigebr2d(int ConTxt, char *scope, char *top, int m, int n, int *A, int lda, int rsrc, int csrc);
-
-    void Csgebs2d(int ConTxt, char *scope, char *top, int m, int n, float *A, int lda);
-    void Csgebr2d(int ConTxt, char *scope, char *top, int m, int n, float *A, int lda, int rsrc, int csrc);
-
-    void Cdgebs2d(int ConTxt, char *scope, char *top, int m, int n, double *A, int lda);
-    void Cdgebr2d(int ConTxt, char *scope, char *top, int m, int n, double *A, int lda, int rsrc, int csrc);
-
-    void Ccgebs2d(int ConTxt, char *scope, char *top, int m, int n, std::complex<float> *A, int lda);
-    void Ccgebr2d(int ConTxt, char *scope, char *top, int m, int n, std::complex<float> *A, int lda, int rsrc, int csrc);
-
-    void Czgebs2d(int ConTxt, char *scope, char *top, int m, int n, std::complex<double> *A, int lda);
-    void Czgebr2d(int ConTxt, char *scope, char *top, int m, int n, std::complex<double> *A, int lda, int rsrc, int csrc);
 
     // element-wise sum over `scope`; rdest = -1 leaves the result on every process
     void Cigsum2d(int ConTxt, char *scope, char *top, int m, int n, int *A, int lda, int rdest, int cdest);
@@ -152,12 +168,14 @@ void Cxgebr2d(int ConTxt, char *scope, char *top, int m, int n, T *A, int lda, i
 }
 
 
-#if defined(__MPI) && !defined(MKL_ILP64)
+#ifdef __MPI
 #include <mpi.h>
 extern "C"
 {
+#ifndef MKL_ILP64
     int Csys2blacs_handle(MPI_Comm SysCtxt);
-    MPI_Comm Cblacs2sys_handle(int BlacsCtxt);
+#endif
+    MPI_Comm Cblacs2sys_handle(BlasInt context);
 }
 #endif // __MPI
 
