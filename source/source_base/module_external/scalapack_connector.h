@@ -22,6 +22,9 @@
 
 #include <complex>
 
+#ifdef MKL_ILP64
+#include "ilp64_scalapack_connector.h"
+#else
 extern "C"
 {
     int numroc_( const int *n, const int *nb, const int *iproc, const int *srcproc, const int *nprocs );
@@ -167,7 +170,7 @@ extern "C"
     void pzgetri_(
         const int *n, 
         const std::complex<double> *A, const int *ia, const int *ja, const int *desca,
-        int *ipiv, const std::complex<double> *work, const int *lwork, const int *iwork, const int *liwork, const int *info);
+        int *ipiv, const std::complex<double> *work, const int *lwork, int *iwork, const int *liwork, int *info);
 
     void pzgeadd_(
         const char *transa,
@@ -200,6 +203,7 @@ extern "C"
     void Cpsgemr2d (int m, int n, float *ptrmyblock, int ia, int ja, int *ma, float *ptrmynewblock, int ib, int jb, int *mb, int globcontext);
     void Cpcgemr2d (int m, int n, std::complex<float> *ptrmyblock, int ia, int ja, int *ma, std::complex<float> *ptrmynewblock, int ib, int jb, int *mb, int globcontext);
 }
+#endif
 
     template <typename T>
     struct block2d_data_type
@@ -420,7 +424,7 @@ public:
     void getri(
         const int n, 
         const std::complex<double> *A, const int ia, const int ja, const int *desca, int *ipiv, 
-        const std::complex<double> *work, const int *lwork, const int *iwork, const int *liwork, int *info)
+        const std::complex<double> *work, const int *lwork, int *iwork, const int *liwork, int *info)
     {
         pzgetri_(&n, A, &ia, &ja, desca, ipiv, work, lwork, iwork, liwork, info);
     }

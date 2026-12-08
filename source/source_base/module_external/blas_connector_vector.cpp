@@ -16,10 +16,10 @@
 #endif
 
 
-void BlasConnector::axpy( const int n, const float alpha, const float *X, const int incX, float *Y, const int incY, base_device::AbacusDevice_t device_type)
+void BlasConnector::axpy( const BlasInt n, const float alpha, const float *X, const BlasInt incX, float *Y, const BlasInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        saxpy_(&n, &alpha, X, &incX, Y, &incY);
+        ABACUS_BLAS(saxpy)(&n, &alpha, X, &incX, Y, &incY);
     }
 #ifdef __CUDA
     else if (device_type == base_device::AbacusDevice_t::GpuDevice) {
@@ -31,10 +31,10 @@ void BlasConnector::axpy( const int n, const float alpha, const float *X, const 
     }
 }
 
-void BlasConnector::axpy( const int n, const double alpha, const double *X, const int incX, double *Y, const int incY, base_device::AbacusDevice_t device_type)
+void BlasConnector::axpy( const BlasInt n, const double alpha, const double *X, const BlasInt incX, double *Y, const BlasInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        daxpy_(&n, &alpha, X, &incX, Y, &incY);
+        ABACUS_BLAS(daxpy)(&n, &alpha, X, &incX, Y, &incY);
     }
 #ifdef __CUDA
     else if (device_type == base_device::AbacusDevice_t::GpuDevice) {
@@ -46,10 +46,10 @@ void BlasConnector::axpy( const int n, const double alpha, const double *X, cons
     }
 }
 
-void BlasConnector::axpy( const int n, const std::complex<float> alpha, const std::complex<float> *X, const int incX, std::complex<float> *Y, const int incY, base_device::AbacusDevice_t device_type)
+void BlasConnector::axpy( const BlasInt n, const std::complex<float> alpha, const std::complex<float> *X, const BlasInt incX, std::complex<float> *Y, const BlasInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        caxpy_(&n, &alpha, X, &incX, Y, &incY);
+        ABACUS_BLAS(caxpy)(&n, &alpha, X, &incX, Y, &incY);
     }
 #ifdef __CUDA
     else if (device_type == base_device::AbacusDevice_t::GpuDevice) {
@@ -61,10 +61,10 @@ void BlasConnector::axpy( const int n, const std::complex<float> alpha, const st
     }
 }
 
-void BlasConnector::axpy( const int n, const std::complex<double> alpha, const std::complex<double> *X, const int incX, std::complex<double> *Y, const int incY, base_device::AbacusDevice_t device_type)
+void BlasConnector::axpy( const BlasInt n, const std::complex<double> alpha, const std::complex<double> *X, const BlasInt incX, std::complex<double> *Y, const BlasInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        zaxpy_(&n, &alpha, X, &incX, Y, &incY);
+        ABACUS_BLAS(zaxpy)(&n, &alpha, X, &incX, Y, &incY);
     }
 #ifdef __CUDA
     else if (device_type == base_device::AbacusDevice_t::GpuDevice) {
@@ -78,10 +78,10 @@ void BlasConnector::axpy( const int n, const std::complex<double> alpha, const s
 
 
 // x=a*x
-void BlasConnector::scal( const int n,  const float alpha, float *X, const int incX, base_device::AbacusDevice_t device_type)
+void BlasConnector::scal( const BlasInt n,  const float alpha, float *X, const BlasInt incX, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        sscal_(&n, &alpha, X, &incX);
+        ABACUS_BLAS(sscal)(&n, &alpha, X, &incX);
     }
 #ifdef __CUDA
     else if (device_type == base_device::AbacusDevice_t::GpuDevice) {
@@ -93,10 +93,10 @@ void BlasConnector::scal( const int n,  const float alpha, float *X, const int i
     }
 }
 
-void BlasConnector::scal( const int n, const double alpha, double *X, const int incX, base_device::AbacusDevice_t device_type)
+void BlasConnector::scal( const BlasInt n, const double alpha, double *X, const BlasInt incX, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        dscal_(&n, &alpha, X, &incX);
+        ABACUS_BLAS(dscal)(&n, &alpha, X, &incX);
     }
 #ifdef __CUDA
     else if (device_type == base_device::AbacusDevice_t::GpuDevice) {
@@ -108,10 +108,10 @@ void BlasConnector::scal( const int n, const double alpha, double *X, const int 
     }
 }
 
-void BlasConnector::scal( const int n, const std::complex<float> alpha, std::complex<float> *X, const int incX, base_device::AbacusDevice_t device_type)
+void BlasConnector::scal( const BlasInt n, const std::complex<float> alpha, std::complex<float> *X, const BlasInt incX, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        cscal_(&n, &alpha, X, &incX);
+        ABACUS_BLAS(cscal)(&n, &alpha, X, &incX);
     }
 #ifdef __CUDA
     else if (device_type == base_device::AbacusDevice_t::GpuDevice) {
@@ -123,10 +123,10 @@ void BlasConnector::scal( const int n, const std::complex<float> alpha, std::com
     }
 }
 
-void BlasConnector::scal( const int n, const std::complex<double> alpha, std::complex<double> *X, const int incX, base_device::AbacusDevice_t device_type)
+void BlasConnector::scal( const BlasInt n, const std::complex<double> alpha, std::complex<double> *X, const BlasInt incX, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        zscal_(&n, &alpha, X, &incX);
+        ABACUS_BLAS(zscal)(&n, &alpha, X, &incX);
     }
 #ifdef __CUDA
     else if (device_type == base_device::AbacusDevice_t::GpuDevice) {
@@ -140,10 +140,10 @@ void BlasConnector::scal( const int n, const std::complex<double> alpha, std::co
 
 
 // d=x*y
-float BlasConnector::dot( const int n, const float*const X, const int incX, const float*const Y, const int incY, base_device::AbacusDevice_t device_type)
+float BlasConnector::dot( const BlasInt n, const float*const X, const BlasInt incX, const float*const Y, const BlasInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        return sdot_(&n, X, &incX, Y, &incY);
+        return ABACUS_BLAS(sdot)(&n, X, &incX, Y, &incY);
     }
 #ifdef __CUDA
     else if (device_type == base_device::AbacusDevice_t::GpuDevice){
@@ -157,10 +157,10 @@ float BlasConnector::dot( const int n, const float*const X, const int incX, cons
     }
 }
 
-double BlasConnector::dot( const int n, const double*const X, const int incX, const double*const Y, const int incY, base_device::AbacusDevice_t device_type)
+double BlasConnector::dot( const BlasInt n, const double*const X, const BlasInt incX, const double*const Y, const BlasInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        return ddot_(&n, X, &incX, Y, &incY);
+        return ABACUS_BLAS(ddot)(&n, X, &incX, Y, &incY);
     }
 #ifdef __CUDA
     else if (device_type == base_device::AbacusDevice_t::GpuDevice){
@@ -269,10 +269,10 @@ std::complex<double> BlasConnector::dotc(const int n, const std::complex<double>
 }
 
 // out = ||x||_2
-float BlasConnector::nrm2( const int n, const float *X, const int incX, base_device::AbacusDevice_t device_type )
+float BlasConnector::nrm2( const BlasInt n, const float *X, const BlasInt incX, base_device::AbacusDevice_t device_type )
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        return snrm2_( &n, X, &incX );
+        return ABACUS_BLAS(snrm2)( &n, X, &incX );
     }
 #ifdef __CUDA
     else if (device_type == base_device::AbacusDevice_t::GpuDevice){
@@ -287,10 +287,10 @@ float BlasConnector::nrm2( const int n, const float *X, const int incX, base_dev
 }
 
 
-double BlasConnector::nrm2( const int n, const double *X, const int incX, base_device::AbacusDevice_t device_type )
+double BlasConnector::nrm2( const BlasInt n, const double *X, const BlasInt incX, base_device::AbacusDevice_t device_type )
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        return dnrm2_( &n, X, &incX );
+        return ABACUS_BLAS(dnrm2)( &n, X, &incX );
     }
 #ifdef __CUDA
     else if (device_type == base_device::AbacusDevice_t::GpuDevice){
@@ -305,10 +305,10 @@ double BlasConnector::nrm2( const int n, const double *X, const int incX, base_d
 }
 
 
-double BlasConnector::nrm2( const int n, const std::complex<double> *X, const int incX, base_device::AbacusDevice_t device_type )
+double BlasConnector::nrm2( const BlasInt n, const std::complex<double> *X, const BlasInt incX, base_device::AbacusDevice_t device_type )
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        return dznrm2_( &n, X, &incX );
+        return ABACUS_BLAS(dznrm2)( &n, X, &incX );
     }
 #ifdef __CUDA
     else if (device_type == base_device::AbacusDevice_t::GpuDevice){
@@ -323,40 +323,40 @@ double BlasConnector::nrm2( const int n, const std::complex<double> *X, const in
 }
 
 // copies a into b
-void BlasConnector::copy(const int n, const float *a, const int incx, float *b, const int incy, base_device::AbacusDevice_t device_type)
+void BlasConnector::copy(const BlasInt n, const float *a, const BlasInt incx, float *b, const BlasInt incy, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        scopy_(&n, a, &incx, b, &incy);
+        ABACUS_BLAS(scopy)(&n, a, &incx, b, &incy);
     }
     else {
         throw std::invalid_argument("device_type = " + std::to_string(device_type) + " in " + std::string(__FILE__) + " line " + std::to_string(__LINE__));
     }
 }
 
-void BlasConnector::copy(const int n, const double *a, const int incx, double *b, const int incy, base_device::AbacusDevice_t device_type)
+void BlasConnector::copy(const BlasInt n, const double *a, const BlasInt incx, double *b, const BlasInt incy, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        dcopy_(&n, a, &incx, b, &incy);
+        ABACUS_BLAS(dcopy)(&n, a, &incx, b, &incy);
     }
     else {
         throw std::invalid_argument("device_type = " + std::to_string(device_type) + " in " + std::string(__FILE__) + " line " + std::to_string(__LINE__));
     }
 }
 
-void BlasConnector::copy(const int n, const std::complex<float> *a, const int incx, std::complex<float> *b, const int incy, base_device::AbacusDevice_t device_type)
+void BlasConnector::copy(const BlasInt n, const std::complex<float> *a, const BlasInt incx, std::complex<float> *b, const BlasInt incy, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        ccopy_(&n, a, &incx, b, &incy);
+        ABACUS_BLAS(ccopy)(&n, a, &incx, b, &incy);
     }
     else {
         throw std::invalid_argument("device_type = " + std::to_string(device_type) + " in " + std::string(__FILE__) + " line " + std::to_string(__LINE__));
     }
 }
 
-void BlasConnector::copy(const int n, const std::complex<double> *a, const int incx, std::complex<double> *b, const int incy, base_device::AbacusDevice_t device_type)
+void BlasConnector::copy(const BlasInt n, const std::complex<double> *a, const BlasInt incx, std::complex<double> *b, const BlasInt incy, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        zcopy_(&n, a, &incx, b, &incy);
+        ABACUS_BLAS(zcopy)(&n, a, &incx, b, &incy);
     }
     else {
         throw std::invalid_argument("device_type = " + std::to_string(device_type) + " in " + std::string(__FILE__) + " line " + std::to_string(__LINE__));

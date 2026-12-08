@@ -48,6 +48,7 @@ set(_abacus_feature_definitions
     $<$<BOOL:${USE_SW}>:__SW>
     $<$<BOOL:${USE_KML}>:__KML>
     $<$<AND:$<NOT:$<BOOL:${USE_KML}>>,$<BOOL:${MKL_FOUND}>>:__MKL>
+    $<$<AND:$<NOT:$<BOOL:${USE_KML}>>,$<BOOL:${MKL_FOUND}>,$<STREQUAL:${_abacus_mkl_interface},ilp64>>:MKL_ILP64>
     $<$<BOOL:${USE_CUDA}>:__CUDA>
     $<$<BOOL:${USE_CUDA}>:__UT_USE_CUDA>
     $<$<BOOL:${ENABLE_NCCL_PARALLEL_DEVICE}>:__NCCL_PARALLEL_DEVICE>

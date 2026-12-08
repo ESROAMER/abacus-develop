@@ -1,0 +1,27 @@
+#include "source_base/module_container/base/third_party/blas.h"
+#include "source_base/module_container/base/third_party/lapack.h"
+
+#include <gtest/gtest.h>
+
+TEST(BlasAbi, GemmUsesCallerLeadingDimension)
+{
+    const double a[] = {1, 2, 99, 3, 4, 99};
+    const double b[] = {5, 6};
+    double c[] = {0, 0, 77};
+    container::BlasConnector::gemm('N', 'N', 2, 1, 2, 1.0, a, 3, b, 2, 0.0, c, 3);
+    EXPECT_EQ(23, c[0]);
+    EXPECT_EQ(34, c[1]);
+    EXPECT_EQ(77, c[2]);
+}
+
+TEST(BlasAbi, RectangularLuWritesOnlyTwoPivots)
+{
+    double a[] = {1, 4, 2, 5, 3, 6};
+    BlasInt pivots[] = {0, 0, 77};
+    BlasInt info = -1;
+    container::lapackConnector::getrf(2, 3, a, 2, pivots, info);
+    EXPECT_EQ(0, info);
+    EXPECT_EQ(2, pivots[0]);
+    EXPECT_EQ(2, pivots[1]);
+    EXPECT_EQ(77, pivots[2]);
+}

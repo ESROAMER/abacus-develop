@@ -13,19 +13,20 @@ Results will output to OUT/math_info.log, see ModuleBase::Global_File::make_dir_
 
 #include <iostream>
 
+template <class Integer>
 void zgemm_i(const char *transa,
              const char *transb,
-             const int *m,
-             const int *n,
-             const int *k,
+             const Integer *m,
+             const Integer *n,
+             const Integer *k,
              const std::complex<double> *alpha,
              const std::complex<double> *a,
-             const int *lda,
+             const Integer *lda,
              const std::complex<double> *b,
-             const int *ldb,
+             const Integer *ldb,
              const std::complex<double> *beta,
              std::complex<double> *c,
-             const int *ldc)
+             const Integer *ldc)
 {
     GlobalV::ofs_info.unsetf(std::ios_base::floatfield);
     GlobalV::ofs_info << "zgemm " << *transa << " " << *transb << " " << *m << " " << *n << " "
@@ -33,12 +34,13 @@ void zgemm_i(const char *transa,
     zgemm_(transa, transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc);
 }
 
-void zaxpy_i(const int *N,
+template <class Integer>
+void zaxpy_i(const Integer *N,
              const std::complex<double> *alpha,
              const std::complex<double> *X,
-             const int *incX,
+             const Integer *incX,
              std::complex<double> *Y,
-             const int *incY)
+             const Integer *incY)
 {
     // std::cout << "zaxpy " << *N << std::endl;
     // alpha is a coefficient
@@ -78,3 +80,47 @@ void zhegvx_i(const int *itype,
     zhegvx_(itype, jobz, range, uplo, n, a, lda, b, ldb, vl, vu, il, iu, abstol, m, w, z, ldz, work, lwork, rwork,
             iwork, ifail, info);
 }
+
+template void zgemm_i<int>(const char *transa,
+             const char *transb,
+             const int *m,
+             const int *n,
+             const int *k,
+             const std::complex<double> *alpha,
+             const std::complex<double> *a,
+             const int *lda,
+             const std::complex<double> *b,
+             const int *ldb,
+             const std::complex<double> *beta,
+             std::complex<double> *c,
+             const int *ldc);
+#ifdef MKL_ILP64
+template void zgemm_i<BlasInt>(const char *transa,
+             const char *transb,
+             const BlasInt *m,
+             const BlasInt *n,
+             const BlasInt *k,
+             const std::complex<double> *alpha,
+             const std::complex<double> *a,
+             const BlasInt *lda,
+             const std::complex<double> *b,
+             const BlasInt *ldb,
+             const std::complex<double> *beta,
+             std::complex<double> *c,
+             const BlasInt *ldc);
+#endif
+
+template void zaxpy_i<int>(const int *N,
+             const std::complex<double> *alpha,
+             const std::complex<double> *X,
+             const int *incX,
+             std::complex<double> *Y,
+             const int *incY);
+#ifdef MKL_ILP64
+template void zaxpy_i<BlasInt>(const BlasInt *N,
+             const std::complex<double> *alpha,
+             const std::complex<double> *X,
+             const BlasInt *incX,
+             std::complex<double> *Y,
+             const BlasInt *incY);
+#endif

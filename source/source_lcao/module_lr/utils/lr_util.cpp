@@ -521,8 +521,8 @@ namespace LR_Util
         // copy b to x
         std::copy(b, b + n * nrhs, x);
         // 2. LU decomposition: A->LU
-        std::vector<int> ipiv(n);   // pivot indices
-        int info = 0;
+        std::vector<BlasInt> ipiv(n);   // pivot indices
+        BlasInt info = 0;
         container::lapackConnector::getrf(n, n, A_copy.data(), n, ipiv.data(), info);
         if (info)
         {
@@ -548,8 +548,8 @@ namespace LR_Util
         // copy b to x
         std::copy(b, b + n * nrhs, x);
         // 2. LU decomposition: A->LU
-        std::vector<int> ipiv(n);   // pivot indices, for
-        int info = 0;
+        std::vector<BlasInt> ipiv(n);   // pivot indices, for
+        BlasInt info = 0;
         container::lapackConnector::getrf(n, n, A_copy.data(), n, ipiv.data(), info);
         if (info)
         {

@@ -17,7 +17,7 @@
 #define BASE_THIRD_PARTY_LAPACK_H_
 
 #include <complex>
-
+#include "source_base/module_external/blas_abi.h"
 
 #if defined(__CUDA)
 #include <base/third_party/cusolver.h>
@@ -42,8 +42,8 @@
 extern "C"
 {
 // ILAENV - environment inquiry
-int ilaenv_(const int* ispec, const char* name, const char* opts,
-            const int* n1, const int* n2, const int* n3, const int* n4);
+BlasInt ABACUS_BLAS(ilaenv)(const BlasInt* ispec, const char* name, const char* opts,
+            const BlasInt* n1, const BlasInt* n2, const BlasInt* n3, const BlasInt* n4) ABACUS_BLAS_LINK(ilaenv);
 
 // Symmetric/Hermitian eigenproblems (QR algorithm)
 void dsyev_(const char* jobz, const char* uplo, const int* n, double* a,
@@ -198,44 +198,48 @@ void ctrtri_(const char* uplo, const char* diag, const int* n, std::complex<floa
 void ztrtri_(const char* uplo, const char* diag, const int* n, std::complex<double>* a, const int* lda, int* info);
 
 // LU factorization
-void sgetrf_(const int* m, const int* n, float* a, const int* lda, int* ipiv, int* info);
-void dgetrf_(const int* m, const int* n, double* a, const int* lda, int* ipiv, int* info);
-void cgetrf_(const int* m, const int* n, std::complex<float>* a, const int* lda, int* ipiv, int* info);
-void zgetrf_(const int* m, const int* n, std::complex<double>* a, const int* lda, int* ipiv, int* info);
+void ABACUS_BLAS(sgetrf)(const BlasInt* m, const BlasInt* n, float* a, const BlasInt* lda, BlasInt* ipiv, BlasInt* info) ABACUS_BLAS_LINK(sgetrf);
+void ABACUS_BLAS(dgetrf)(const BlasInt* m, const BlasInt* n, double* a, const BlasInt* lda, BlasInt* ipiv, BlasInt* info) ABACUS_BLAS_LINK(dgetrf);
+void ABACUS_BLAS(cgetrf)(const BlasInt* m, const BlasInt* n, std::complex<float>* a, const BlasInt* lda, BlasInt* ipiv, BlasInt* info) ABACUS_BLAS_LINK(cgetrf);
+void ABACUS_BLAS(zgetrf)(const BlasInt* m, const BlasInt* n, std::complex<double>* a, const BlasInt* lda, BlasInt* ipiv, BlasInt* info) ABACUS_BLAS_LINK(zgetrf);
 
 // Inverse using LU factorization
-void sgetri_(const int* n, float* A, const int* lda, const int* ipiv, float* work, const int* lwork, int* info);
-void dgetri_(const int* n, double* A, const int* lda, const int* ipiv, double* work, const int* lwork, int* info);
-void cgetri_(const int* n, std::complex<float>* A, const int* lda, const int* ipiv, std::complex<float>* work, const int* lwork, int* info);
-void zgetri_(const int* n, std::complex<double>* A, const int* lda, const int* ipiv, std::complex<double>* work, const int* lwork, int* info);
+void ABACUS_BLAS(sgetri)(const BlasInt* n, float* A, const BlasInt* lda, const BlasInt* ipiv, float* work, const BlasInt* lwork, BlasInt* info) ABACUS_BLAS_LINK(sgetri);
+void ABACUS_BLAS(dgetri)(const BlasInt* n, double* A, const BlasInt* lda, const BlasInt* ipiv, double* work, const BlasInt* lwork, BlasInt* info) ABACUS_BLAS_LINK(dgetri);
+void ABACUS_BLAS(cgetri)(const BlasInt* n, std::complex<float>* A, const BlasInt* lda, const BlasInt* ipiv, std::complex<float>* work, const BlasInt* lwork, BlasInt* info) ABACUS_BLAS_LINK(cgetri);
+void ABACUS_BLAS(zgetri)(const BlasInt* n, std::complex<double>* A, const BlasInt* lda, const BlasInt* ipiv, std::complex<double>* work, const BlasInt* lwork, BlasInt* info) ABACUS_BLAS_LINK(zgetri);
 
 // Solve linear system using LU factorization
-void sgetrs_(const char* trans, const int* n, const int* nrhs,
-             const float* A, const int* lda, const int* ipiv,
-             float* B, const int* ldb, int* info);
-void dgetrs_(const char* trans, const int* n, const int* nrhs,
-             const double* A, const int* lda, const int* ipiv,
-             double* B, const int* ldb, int* info);
-void cgetrs_(const char* trans, const int* n, const int* nrhs,
-             const std::complex<float>* A, const int* lda, const int* ipiv,
-             std::complex<float>* B, const int* ldb, int* info);
-void zgetrs_(const char* trans, const int* n, const int* nrhs,
-             const std::complex<double>* A, const int* lda, const int* ipiv,
-             std::complex<double>* B, const int* ldb, int* info);
+void ABACUS_BLAS(sgetrs)(const char* trans, const BlasInt* n, const BlasInt* nrhs,
+             const float* A, const BlasInt* lda, const BlasInt* ipiv,
+             float* B, const BlasInt* ldb, BlasInt* info) ABACUS_BLAS_LINK(sgetrs);
+void ABACUS_BLAS(dgetrs)(const char* trans, const BlasInt* n, const BlasInt* nrhs,
+             const double* A, const BlasInt* lda, const BlasInt* ipiv,
+             double* B, const BlasInt* ldb, BlasInt* info) ABACUS_BLAS_LINK(dgetrs);
+void ABACUS_BLAS(cgetrs)(const char* trans, const BlasInt* n, const BlasInt* nrhs,
+             const std::complex<float>* A, const BlasInt* lda, const BlasInt* ipiv,
+             std::complex<float>* B, const BlasInt* ldb, BlasInt* info) ABACUS_BLAS_LINK(cgetrs);
+void ABACUS_BLAS(zgetrs)(const char* trans, const BlasInt* n, const BlasInt* nrhs,
+             const std::complex<double>* A, const BlasInt* lda, const BlasInt* ipiv,
+             std::complex<double>* B, const BlasInt* ldb, BlasInt* info) ABACUS_BLAS_LINK(zgetrs);
 
 // QR factorization
 // build R and Householder
-void sgeqrf_(const int* m, const int* n, float* A, const int* lda, float* tau, float *work, const int* lwork, int* info);
-void dgeqrf_(const int* m, const int* n, double* A, const int* lda, double* tau, double *work, const int* lwork, int* info);
-void cgeqrf_(const int* m, const int* n, std::complex<float>* A, const int* lda, std::complex<float>* tau, std::complex<float> *work, const int* lwork, int* info);
-void zgeqrf_(const int* m, const int* n, std::complex<double>* A, const int* lda, std::complex<double>* tau, std::complex<double> *work, const int* lwork, int* info);
+void ABACUS_BLAS(sgeqrf)(const BlasInt* m, const BlasInt* n, float* A, const BlasInt* lda, float* tau, float *work, const BlasInt* lwork, BlasInt* info) ABACUS_BLAS_LINK(sgeqrf);
+void ABACUS_BLAS(dgeqrf)(const BlasInt* m, const BlasInt* n, double* A, const BlasInt* lda, double* tau, double *work, const BlasInt* lwork, BlasInt* info) ABACUS_BLAS_LINK(dgeqrf);
+void ABACUS_BLAS(cgeqrf)(const BlasInt* m, const BlasInt* n, std::complex<float>* A, const BlasInt* lda, std::complex<float>* tau, std::complex<float> *work, const BlasInt* lwork, BlasInt* info) ABACUS_BLAS_LINK(cgeqrf);
+void ABACUS_BLAS(zgeqrf)(const BlasInt* m, const BlasInt* n, std::complex<double>* A, const BlasInt* lda, std::complex<double>* tau, std::complex<double> *work, const BlasInt* lwork, BlasInt* info) ABACUS_BLAS_LINK(zgeqrf);
 // make explicit Q
-void sorgqr_(const int* m, const int* n, const int* k, float* A, const int* lda, const float* tau, float* work, const int* lwork, int* info);
-void dorgqr_(const int* m, const int* n, const int* k, double* A, const int* lda, const double* tau, double* work, const int* lwork, int* info);
-void cungqr_(const int* m, const int* n, const int* k, std::complex<float>* A, const int* lda, const std::complex<float>* tau, std::complex<float> *work, const int* lwork, int* info);
-void zungqr_(const int* m, const int* n, const int* k, std::complex<double>* A, const int* lda, const std::complex<double>* tau, std::complex<double> *work, const int* lwork, int* info);
+void ABACUS_BLAS(sorgqr)(const BlasInt* m, const BlasInt* n, const BlasInt* k, float* A, const BlasInt* lda, const float* tau, float* work, const BlasInt* lwork, BlasInt* info) ABACUS_BLAS_LINK(sorgqr);
+void ABACUS_BLAS(dorgqr)(const BlasInt* m, const BlasInt* n, const BlasInt* k, double* A, const BlasInt* lda, const double* tau, double* work, const BlasInt* lwork, BlasInt* info) ABACUS_BLAS_LINK(dorgqr);
+void ABACUS_BLAS(cungqr)(const BlasInt* m, const BlasInt* n, const BlasInt* k, std::complex<float>* A, const BlasInt* lda, const std::complex<float>* tau, std::complex<float> *work, const BlasInt* lwork, BlasInt* info) ABACUS_BLAS_LINK(cungqr);
+void ABACUS_BLAS(zungqr)(const BlasInt* m, const BlasInt* n, const BlasInt* k, std::complex<double>* A, const BlasInt* lda, const std::complex<double>* tau, std::complex<double> *work, const BlasInt* lwork, BlasInt* info) ABACUS_BLAS_LINK(zungqr);
 
 }
+
+#if defined(MKL_ILP64)
+#include "source_base/module_external/ilp64_lapack_connector.h"
+#endif
 
 // Class LapackConnector provide the connector to fortran lapack routine.
 // The entire function in this class are static and inline function.
@@ -244,10 +248,10 @@ namespace container {
 namespace lapackConnector
 {
 static inline
-int ilaenv( int ispec, const char *name,const char *opts,const int n1,const int n2,
-            const int n3,const int n4)
+BlasInt ilaenv( BlasInt ispec, const char *name,const char *opts,const BlasInt n1,const BlasInt n2,
+            const BlasInt n3,const BlasInt n4)
 {
-    const int nb = ilaenv_(&ispec, name, opts, &n1, &n2, &n3, &n4);
+    const BlasInt nb = ABACUS_BLAS(ilaenv)(&ispec, name, opts, &n1, &n2, &n3, &n4);
     return nb;
 }
 // wrap function of fortran lapack routine zhegvd. (pointer version)
@@ -583,109 +587,109 @@ void trtri( const char &uplo, const char &diag, const int &n, std::complex<doubl
 }
 
 static inline
-void getrf(const int m, const int n, float* A, const int lda, int* ipiv, int &info)
+void getrf(const BlasInt m, const BlasInt n, float* A, const BlasInt lda, BlasInt* ipiv, BlasInt &info)
 {
-    sgetrf_(&m, &n, A, &lda, ipiv, &info);
+    ABACUS_BLAS(sgetrf)(&m, &n, A, &lda, ipiv, &info);
 }
 static inline
-void getrf(const int m, const int n, double* A, const int lda, int* ipiv, int &info)
+void getrf(const BlasInt m, const BlasInt n, double* A, const BlasInt lda, BlasInt* ipiv, BlasInt &info)
 {
-    dgetrf_(&m, &n, A, &lda, ipiv, &info);
+    ABACUS_BLAS(dgetrf)(&m, &n, A, &lda, ipiv, &info);
 }
 static inline
-void getrf(const int m, const int n, std::complex<float>* A, const int lda, int* ipiv, int &info)
+void getrf(const BlasInt m, const BlasInt n, std::complex<float>* A, const BlasInt lda, BlasInt* ipiv, BlasInt &info)
 {
-    cgetrf_(&m, &n, A, &lda, ipiv, &info);
+    ABACUS_BLAS(cgetrf)(&m, &n, A, &lda, ipiv, &info);
 }
 static inline
-void getrf(const int m, const int n, std::complex<double>* A, const int lda, int* ipiv, int &info)
+void getrf(const BlasInt m, const BlasInt n, std::complex<double>* A, const BlasInt lda, BlasInt* ipiv, BlasInt &info)
 {
-    zgetrf_(&m, &n, A, &lda, ipiv, &info);
-}
-
-static inline
-void getri(const int n, float* A, const int lda, const int* ipiv, float* work, const int lwork, int& info)
-{
-    sgetri_(&n, A, &lda, ipiv, work, &lwork, &info);
-}
-static inline
-void getri(const int n, double* A, const int lda, const int* ipiv, double* work, const int lwork, int& info)
-{
-    dgetri_(&n, A, &lda, ipiv, work, &lwork, &info);
-}
-static inline
-void getri(const int n, std::complex<float>* A, const int lda, const int* ipiv, std::complex<float>* work, const int lwork, int& info)
-{
-    cgetri_(&n, A, &lda, ipiv, work, &lwork, &info);
-}
-static inline
-void getri(const int n, std::complex<double>* A, const int lda, const int* ipiv, std::complex<double>* work, const int lwork, int& info)
-{
-    zgetri_(&n, A, &lda, ipiv, work, &lwork, &info);
+    ABACUS_BLAS(zgetrf)(&m, &n, A, &lda, ipiv, &info);
 }
 
 static inline
-void getrs(const char& trans, const int n, const int nrhs, float* A, const int lda, const int* ipiv, float* B, const int ldb, int& info)
+void getri(const BlasInt n, float* A, const BlasInt lda, const BlasInt* ipiv, float* work, const BlasInt lwork, BlasInt& info)
 {
-    sgetrs_(&trans, &n, &nrhs, A, &lda, ipiv, B, &ldb, &info);
+    ABACUS_BLAS(sgetri)(&n, A, &lda, ipiv, work, &lwork, &info);
 }
 static inline
-void getrs(const char& trans, const int n, const int nrhs, double* A, const int lda, const int* ipiv, double* B, const int ldb, int& info)
+void getri(const BlasInt n, double* A, const BlasInt lda, const BlasInt* ipiv, double* work, const BlasInt lwork, BlasInt& info)
 {
-    dgetrs_(&trans, &n, &nrhs, A, &lda, ipiv, B, &ldb, &info);
+    ABACUS_BLAS(dgetri)(&n, A, &lda, ipiv, work, &lwork, &info);
 }
 static inline
-void getrs(const char& trans, const int n, const int nrhs, std::complex<float>* A, const int lda, const int* ipiv, std::complex<float>* B, const int ldb, int& info)
+void getri(const BlasInt n, std::complex<float>* A, const BlasInt lda, const BlasInt* ipiv, std::complex<float>* work, const BlasInt lwork, BlasInt& info)
 {
-    cgetrs_(&trans, &n, &nrhs, A, &lda, ipiv, B, &ldb, &info);
+    ABACUS_BLAS(cgetri)(&n, A, &lda, ipiv, work, &lwork, &info);
 }
 static inline
-void getrs(const char& trans, const int n, const int nrhs, std::complex<double>* A, const int lda, const int* ipiv, std::complex<double>* B, const int ldb, int& info)
+void getri(const BlasInt n, std::complex<double>* A, const BlasInt lda, const BlasInt* ipiv, std::complex<double>* work, const BlasInt lwork, BlasInt& info)
 {
-    zgetrs_(&trans, &n, &nrhs, A, &lda, ipiv, B, &ldb, &info);
+    ABACUS_BLAS(zgetri)(&n, A, &lda, ipiv, work, &lwork, &info);
+}
+
+static inline
+void getrs(const char& trans, const BlasInt n, const BlasInt nrhs, float* A, const BlasInt lda, const BlasInt* ipiv, float* B, const BlasInt ldb, BlasInt& info)
+{
+    ABACUS_BLAS(sgetrs)(&trans, &n, &nrhs, A, &lda, ipiv, B, &ldb, &info);
+}
+static inline
+void getrs(const char& trans, const BlasInt n, const BlasInt nrhs, double* A, const BlasInt lda, const BlasInt* ipiv, double* B, const BlasInt ldb, BlasInt& info)
+{
+    ABACUS_BLAS(dgetrs)(&trans, &n, &nrhs, A, &lda, ipiv, B, &ldb, &info);
+}
+static inline
+void getrs(const char& trans, const BlasInt n, const BlasInt nrhs, std::complex<float>* A, const BlasInt lda, const BlasInt* ipiv, std::complex<float>* B, const BlasInt ldb, BlasInt& info)
+{
+    ABACUS_BLAS(cgetrs)(&trans, &n, &nrhs, A, &lda, ipiv, B, &ldb, &info);
+}
+static inline
+void getrs(const char& trans, const BlasInt n, const BlasInt nrhs, std::complex<double>* A, const BlasInt lda, const BlasInt* ipiv, std::complex<double>* B, const BlasInt ldb, BlasInt& info)
+{
+    ABACUS_BLAS(zgetrs)(&trans, &n, &nrhs, A, &lda, ipiv, B, &ldb, &info);
 }
 
 // LAPACK routines for QR decomposition
 static inline
-void geqrf(const int m, const int n, float* A, const int lda, float* tau, float* work, const int lwork, int& info)
+void geqrf(const BlasInt m, const BlasInt n, float* A, const BlasInt lda, float* tau, float* work, const BlasInt lwork, BlasInt& info)
 {
-    sgeqrf_(&m, &n, A, &lda, tau, work, &lwork, &info);
+    ABACUS_BLAS(sgeqrf)(&m, &n, A, &lda, tau, work, &lwork, &info);
 }
 static inline
-void geqrf(const int m, const int n, double* A, const int lda, double* tau, double* work, const int lwork, int& info)
+void geqrf(const BlasInt m, const BlasInt n, double* A, const BlasInt lda, double* tau, double* work, const BlasInt lwork, BlasInt& info)
 {
-    dgeqrf_(&m, &n, A, &lda, tau, work, &lwork, &info);
+    ABACUS_BLAS(dgeqrf)(&m, &n, A, &lda, tau, work, &lwork, &info);
 }
 static inline
-void geqrf(const int m, const int n, std::complex<float>* A, const int lda, std::complex<float>* tau, std::complex<float>* work, const int lwork, int& info)
+void geqrf(const BlasInt m, const BlasInt n, std::complex<float>* A, const BlasInt lda, std::complex<float>* tau, std::complex<float>* work, const BlasInt lwork, BlasInt& info)
 {
-    cgeqrf_(&m, &n, A, &lda, tau, work, &lwork, &info);
+    ABACUS_BLAS(cgeqrf)(&m, &n, A, &lda, tau, work, &lwork, &info);
 }
 static inline
-void geqrf(const int m, const int n, std::complex<double>* A, const int lda, std::complex<double>* tau, std::complex<double>* work, const int lwork, int& info)
+void geqrf(const BlasInt m, const BlasInt n, std::complex<double>* A, const BlasInt lda, std::complex<double>* tau, std::complex<double>* work, const BlasInt lwork, BlasInt& info)
 {
-    zgeqrf_(&m, &n, A, &lda, tau, work, &lwork, &info);
+    ABACUS_BLAS(zgeqrf)(&m, &n, A, &lda, tau, work, &lwork, &info);
 }
 // these routines generate the orthogonal matrix Q from the QR decomposition
 static inline
-void orgqr(const int m, const int n, const int k, float* A, const int lda, const float* tau, float* work, const int lwork, int& info)
+void orgqr(const BlasInt m, const BlasInt n, const BlasInt k, float* A, const BlasInt lda, const float* tau, float* work, const BlasInt lwork, BlasInt& info)
 {
-    sorgqr_(&m, &n, &k, A, &lda, tau, work, &lwork, &info);
+    ABACUS_BLAS(sorgqr)(&m, &n, &k, A, &lda, tau, work, &lwork, &info);
 }
 static inline
-void orgqr(const int m, const int n, const int k, double* A, const int lda, const double* tau, double* work, const int lwork, int& info)
+void orgqr(const BlasInt m, const BlasInt n, const BlasInt k, double* A, const BlasInt lda, const double* tau, double* work, const BlasInt lwork, BlasInt& info)
 {
-    dorgqr_(&m, &n, &k, A, &lda, tau, work, &lwork, &info);
+    ABACUS_BLAS(dorgqr)(&m, &n, &k, A, &lda, tau, work, &lwork, &info);
 }
 static inline
-void orgqr(const int m, const int n, const int k, std::complex<float>* A, const int lda, const std::complex<float>* tau, std::complex<float>* work, const int lwork, int& info)
+void orgqr(const BlasInt m, const BlasInt n, const BlasInt k, std::complex<float>* A, const BlasInt lda, const std::complex<float>* tau, std::complex<float>* work, const BlasInt lwork, BlasInt& info)
 {
-    cungqr_(&m, &n, &k, A, &lda, tau, work, &lwork, &info);
+    ABACUS_BLAS(cungqr)(&m, &n, &k, A, &lda, tau, work, &lwork, &info);
 }
 static inline
-void orgqr(const int m, const int n, const int k, std::complex<double>* A, const int lda, const std::complex<double>* tau, std::complex<double>* work, const int lwork, int& info)
+void orgqr(const BlasInt m, const BlasInt n, const BlasInt k, std::complex<double>* A, const BlasInt lda, const std::complex<double>* tau, std::complex<double>* work, const BlasInt lwork, BlasInt& info)
 {
-    zungqr_(&m, &n, &k, A, &lda, tau, work, &lwork, &info);
+    ABACUS_BLAS(zungqr)(&m, &n, &k, A, &lda, tau, work, &lwork, &info);
 }
 
 } // namespace lapackConnector

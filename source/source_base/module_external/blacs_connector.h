@@ -31,6 +31,9 @@
 
 #include <complex>
 
+#ifdef MKL_ILP64
+#include "ilp64_blacs_connector.h"
+#else
 extern "C"
 {
     void Cblacs_pinfo(int *myid, int *nprocs);
@@ -63,6 +66,8 @@ extern "C"
     // element-wise sum over `scope`; rdest = -1 leaves the result on every process
     void Cigsum2d(int ConTxt, char *scope, char *top, int m, int n, int *A, int lda, int rdest, int cdest);
 }
+
+#endif
 
 class BlacsConnector
 {
@@ -147,7 +152,7 @@ void Cxgebr2d(int ConTxt, char *scope, char *top, int m, int n, T *A, int lda, i
 }
 
 
-#ifdef __MPI
+#if defined(__MPI) && !defined(MKL_ILP64)
 #include <mpi.h>
 extern "C"
 {

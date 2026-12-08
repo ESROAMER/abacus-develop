@@ -7,6 +7,7 @@
 #include <complex>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace container {
 namespace kernels {
@@ -84,8 +85,14 @@ struct lapack_getrf<T, DEVICE_CPU> {
         const int& lda,
         int* ipiv)
     {
-        int info = 0;
+        BlasInt info = 0;
+#ifdef MKL_ILP64
+        std::vector<BlasInt> pivots(std::max(0, std::min(m, n)));
+        lapackConnector::getrf(m, n, Mat, lda, pivots.data(), info);
+        if (info >= 0) std::copy(pivots.begin(), pivots.end(), ipiv);
+#else
         lapackConnector::getrf(m, n, Mat, lda, ipiv, info);
+#endif
         if (info != 0) {
             throw std::runtime_error("getrf failed with info = " + std::to_string(info));
         }
@@ -102,8 +109,13 @@ struct lapack_getri<T, DEVICE_CPU> {
         T* work,
         const int& lwork)
     {
-        int info = 0;
+        BlasInt info = 0;
+#ifdef MKL_ILP64
+        std::vector<BlasInt> pivots(ipiv, ipiv + std::max(0, n));
+        lapackConnector::getri(n, Mat, lda, pivots.data(), work, lwork, info);
+#else
         lapackConnector::getri(n, Mat, lda, ipiv, work, lwork, info);
+#endif
         if (info != 0) {
             throw std::runtime_error("getri failed with info = " + std::to_string(info));
         }
@@ -126,7 +138,7 @@ struct lapack_geqrf_inplace<T, DEVICE_CPU> {
         Tensor tau(DataTypeToEnum<T>::value, DeviceType::CpuDevice, {k});
         tau.zero();
 
-        int info = 0;
+        BlasInt info = 0;
 
         // 2. query for workspace size
         int lwork = -1;
@@ -192,8 +204,13 @@ struct lapack_getrs<T, DEVICE_CPU> {
         T* B,
         const int& ldb)
     {
-        int info = 0;
+        BlasInt info = 0;
+#ifdef MKL_ILP64
+        std::vector<BlasInt> pivots(ipiv, ipiv + std::max(0, n));
+        lapackConnector::getrs(trans, n, nrhs, A, lda, pivots.data(), B, ldb, info);
+#else
         lapackConnector::getrs(trans, n, nrhs, A, lda, ipiv, B, ldb, info);
+#endif
         if (info != 0) {
             throw std::runtime_error("getrs failed with info = " + std::to_string(info));
         }
