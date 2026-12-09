@@ -18,6 +18,8 @@
 
 #include <complex>
 #include "source_base/module_external/blas_abi.h"
+#include "source_base/module_external/lapack_selected.h"
+#include <type_traits>
 
 #if defined(__CUDA)
 #include <base/third_party/cusolver.h>
@@ -107,56 +109,6 @@ void zhegvd_(const int* itype, const char* jobz, const char* uplo, const int* n,
              double* rwork, const int* lrwork,
              int* iwork, const int* liwork,
              int* info);
-
-// Generalized symmetric-definite eigenproblems (selected eigenvalues/vectors)
-void ssygvx_(const int* itype, const char* jobz, const char* range, const char* uplo,
-             const int* n, float* A, const int* lda, float* B, const int* ldb,
-             const float* vl, const float* vu, const int* il, const int* iu,
-             const float* abstol, int* m, float* w, float* Z, const int* ldz,
-             float* work, const int* lwork, int* iwork, int* ifail, int* info);
-
-void dsygvx_(const int* itype, const char* jobz, const char* range, const char* uplo,
-             const int* n, double* A, const int* lda, double* B, const int* ldb,
-             const double* vl, const double* vu, const int* il, const int* iu,
-             const double* abstol, int* m, double* w, double* Z, const int* ldz,
-             double* work, const int* lwork, int* iwork, int* ifail, int* info);
-
-void chegvx_(const int* itype, const char* jobz, const char* range, const char* uplo,
-             const int* n, std::complex<float>* A, const int* lda, std::complex<float>* B, const int* ldb,
-             const float* vl, const float* vu, const int* il, const int* iu,
-             const float* abstol, int* m, float* w, std::complex<float>* Z, const int* ldz,
-             std::complex<float>* work, const int* lwork, float* rwork, int* iwork, int* ifail, int* info);
-
-void zhegvx_(const int* itype, const char* jobz, const char* range, const char* uplo,
-             const int* n, std::complex<double>* A, const int* lda, std::complex<double>* B, const int* ldb,
-             const double* vl, const double* vu, const int* il, const int* iu,
-             const double* abstol, int* m, double* w, std::complex<double>* Z, const int* ldz,
-             std::complex<double>* work, const int* lwork, double* rwork, int* iwork, int* ifail, int* info);
-
-// Standard symmetric eigenproblems (selected)
-void ssyevx_(const char* jobz, const char* range, const char* uplo, const int* n,
-             float* a, const int* lda,
-             const float* vl, const float* vu, const int* il, const int* iu,
-             const float* abstol, int* m, float* w, float* z, const int* ldz,
-             float* work, const int* lwork,  int* iwork, int* ifail, int* info);
-
-void dsyevx_(const char* jobz, const char* range, const char* uplo, const int* n,
-             double* a, const int* lda,
-             const double* vl, const double* vu, const int* il, const int* iu,
-             const double* abstol, int* m, double* w, double* z, const int* ldz,
-             double* work, const int* lwork, int* iwork, int* ifail, int* info);
-
-void cheevx_(const char* jobz, const char* range, const char* uplo, const int* n,
-             std::complex<float>* a, const int* lda,
-             const float* vl, const float* vu, const int* il, const int* iu,
-             const float* abstol, int* m, float* w, std::complex<float>* z, const int* ldz,
-             std::complex<float>* work, const int* lwork, float* rwork, int* iwork, int* ifail, int* info);
-
-void zheevx_(const char* jobz, const char* range, const char* uplo, const int* n,
-             std::complex<double>* a, const int* lda,
-             const double* vl, const double* vu, const int* il, const int* iu,
-             const double* abstol, int* m, double* w, std::complex<double>* z, const int* ldz,
-             std::complex<double>* work, const int* lwork, double* rwork, int* iwork, int* ifail, int* info);
 
 // Standard symmetric eigenproblems (divide-and-conquer)
 void ssyevd_(const char* jobz, const char* uplo, const int* n,
@@ -310,17 +262,31 @@ void hegvd(const int itype, const char jobz, const char uplo, const int n,
             iwork, &liwork, &info);
 }
 
+// Deducing Integer only from INFO lets callers pass ordinary dimension
+// literals and null query buffers with either LAPACK integer ABI.
+template <class Integer>
+using EigenArg = typename std::common_type<Integer>::type;
+
+// HEEVX previously accepted INFO by value. Read-only arguments still request
+// a discarded status; mutable arguments receive the result from LAPACK.
+template <class I>
+inline I* eigen_status(I& status, I&) { return &status; }
+
+template <class I>
+inline I* eigen_status(const I&, I& discarded) { return &discarded; }
+
 // Note
 // rwork is only needed for complex version
 // and we include rwork in the function parameter list
 // for simplicity of function overloading
 // and unification of function parameter list
+template <class Integer>
 static inline
-void hegvx(const int itype, const char jobz, const char range, const char uplo, const int n,
-            float* a, const int lda, float* b, const int ldb,
-            const float vl, const float vu, const int il, const int iu, const float abstol,
-            int m, float* w, float* z, const int ldz,
-            float* work, const int lwork, float* rwork, int* iwork, int* ifail, int& info)
+void hegvx(const EigenArg<Integer> itype, const char jobz, const char range, const char uplo, const EigenArg<Integer> n,
+            float* a, const EigenArg<Integer> lda, float* b, const EigenArg<Integer> ldb,
+            const float vl, const float vu, const EigenArg<Integer> il, const EigenArg<Integer> iu, const float abstol,
+            EigenArg<Integer> m, float* w, float* z, const EigenArg<Integer> ldz,
+            float* work, const EigenArg<Integer> lwork, float* rwork, EigenArg<Integer>* iwork, EigenArg<Integer>* ifail, Integer& info)
 {
     ssygvx_(&itype, &jobz, &range, &uplo, &n,
             a, &lda, b, &ldb,
@@ -329,12 +295,13 @@ void hegvx(const int itype, const char jobz, const char range, const char uplo, 
             work, &lwork, iwork, ifail, &info);
 }
 
+template <class Integer>
 static inline
-void hegvx(const int itype, const char jobz, const char range, const char uplo, const int n,
-            double* a, const int lda, double* b, const int ldb,
-            const double vl, const double vu, const int il, const int iu, const double abstol,
-            int m, double* w, double* z, const int ldz,
-            double* work, const int lwork, double* rwork, int* iwork, int* ifail, int& info)
+void hegvx(const EigenArg<Integer> itype, const char jobz, const char range, const char uplo, const EigenArg<Integer> n,
+            double* a, const EigenArg<Integer> lda, double* b, const EigenArg<Integer> ldb,
+            const double vl, const double vu, const EigenArg<Integer> il, const EigenArg<Integer> iu, const double abstol,
+            EigenArg<Integer> m, double* w, double* z, const EigenArg<Integer> ldz,
+            double* work, const EigenArg<Integer> lwork, double* rwork, EigenArg<Integer>* iwork, EigenArg<Integer>* ifail, Integer& info)
 {
     dsygvx_(&itype, &jobz, &range, &uplo, &n,
             a, &lda, b, &ldb,
@@ -343,12 +310,13 @@ void hegvx(const int itype, const char jobz, const char range, const char uplo, 
             work, &lwork, iwork, ifail, &info);
 }
 
+template <class Integer>
 static inline
-void hegvx(const int itype, const char jobz, const char range, const char uplo, const int n,
-            std::complex<float>* a, const int lda, std::complex<float>* b, const int ldb,
-            const float vl, const float vu, const int il, const int iu, const float abstol,
-            int m, float* w, std::complex<float>* z, const int ldz,
-            std::complex<float>* work, const int lwork, float* rwork, int* iwork, int* ifail, int& info)
+void hegvx(const EigenArg<Integer> itype, const char jobz, const char range, const char uplo, const EigenArg<Integer> n,
+            std::complex<float>* a, const EigenArg<Integer> lda, std::complex<float>* b, const EigenArg<Integer> ldb,
+            const float vl, const float vu, const EigenArg<Integer> il, const EigenArg<Integer> iu, const float abstol,
+            EigenArg<Integer> m, float* w, std::complex<float>* z, const EigenArg<Integer> ldz,
+            std::complex<float>* work, const EigenArg<Integer> lwork, float* rwork, EigenArg<Integer>* iwork, EigenArg<Integer>* ifail, Integer& info)
 {
     chegvx_(&itype, &jobz, &range, &uplo, &n,
             a, &lda, b, &ldb,
@@ -357,12 +325,13 @@ void hegvx(const int itype, const char jobz, const char range, const char uplo, 
             work, &lwork, rwork, iwork, ifail, &info);
 }
 
+template <class Integer>
 static inline
-void hegvx(const int itype, const char jobz, const char range, const char uplo, const int n,
-            std::complex<double>* a, const int lda, std::complex<double>* b, const int ldb,
-            const double vl, const double vu, const int il, const int iu, const double abstol,
-            int m, double* w, std::complex<double>* z, const int ldz,
-            std::complex<double>* work, const int lwork, double* rwork, int* iwork, int* ifail, int& info)
+void hegvx(const EigenArg<Integer> itype, const char jobz, const char range, const char uplo, const EigenArg<Integer> n,
+            std::complex<double>* a, const EigenArg<Integer> lda, std::complex<double>* b, const EigenArg<Integer> ldb,
+            const double vl, const double vu, const EigenArg<Integer> il, const EigenArg<Integer> iu, const double abstol,
+            EigenArg<Integer> m, double* w, std::complex<double>* z, const EigenArg<Integer> ldz,
+            std::complex<double>* work, const EigenArg<Integer> lwork, double* rwork, EigenArg<Integer>* iwork, EigenArg<Integer>* ifail, Integer& info)
 {
     zhegvx_(&itype, &jobz, &range, &uplo, &n,
             a, &lda, b, &ldb,
@@ -373,12 +342,13 @@ void hegvx(const int itype, const char jobz, const char range, const char uplo, 
 
 
 // Return the computed eigenpair count through m.
+template <class Integer, class Count>
 static inline
-void hegvx(const int itype, const char jobz, const char range, const char uplo, const int n,
-            std::complex<double>* a, const int lda, std::complex<double>* b, const int ldb,
-            const double vl, const double vu, const int il, const int iu, const double abstol,
-            int* m, double* w, std::complex<double>* z, const int ldz,
-            std::complex<double>* work, const int lwork, double* rwork, int* iwork, int* ifail, int& info)
+void hegvx(const EigenArg<Integer> itype, const char jobz, const char range, const char uplo, const EigenArg<Integer> n,
+            std::complex<double>* a, const EigenArg<Integer> lda, std::complex<double>* b, const EigenArg<Integer> ldb,
+            const double vl, const double vu, const EigenArg<Integer> il, const EigenArg<Integer> iu, const double abstol,
+            Count* m, double* w, std::complex<double>* z, const EigenArg<Integer> ldz,
+            std::complex<double>* work, const EigenArg<Integer> lwork, double* rwork, EigenArg<Integer>* iwork, EigenArg<Integer>* ifail, Integer& info)
 {
     zhegvx_(&itype, &jobz, &range, &uplo, &n,
             a, &lda, b, &ldb,
@@ -442,55 +412,63 @@ void hegv(const int itype, const char jobz, const char uplo, const int n,
 }
 
 // wrap function of fortran lapack routine zheevx.
+template <class Integer>
 static inline
-void heevx(const char jobz, const char range, const char uplo, const int n,
-             float* a, const int lda,
-             const float vl, const float vu, const int il, const int iu, const float abstol,
-             int m, float* w, float* z, const int ldz,
-             float* work, const int lwork, float* rwork, int* iwork, int* ifail, int info)
+void heevx(const char jobz, const char range, const char uplo, const EigenArg<Integer> n,
+             float* a, const EigenArg<Integer> lda,
+             const float vl, const float vu, const EigenArg<Integer> il, const EigenArg<Integer> iu, const float abstol,
+             EigenArg<Integer> m, float* w, float* z, const EigenArg<Integer> ldz,
+             float* work, const EigenArg<Integer> lwork, float* rwork, EigenArg<Integer>* iwork, EigenArg<Integer>* ifail, Integer&& info)
 {
+    EigenArg<Integer> discarded = 0;
     ssyevx_(&jobz, &range, &uplo, &n,
             a, &lda, &vl, &vu, &il, &iu,
             &abstol, &m, w, z, &ldz,
-            work, &lwork,  iwork, ifail, &info);
+            work, &lwork,  iwork, ifail, eigen_status(info, discarded));
 }
 // wrap function of fortran lapack routine zheevx.
+template <class Integer>
 static inline
-void heevx(const char jobz, const char range, const char uplo, const int n,
-            double* a, const int lda,
-            const double vl, const double vu, const int il, const int iu, const double abstol,
-            int m, double* w, double* z, const int ldz,
-            double* work, const int lwork, double* rwork, int* iwork, int* ifail, int info)
+void heevx(const char jobz, const char range, const char uplo, const EigenArg<Integer> n,
+            double* a, const EigenArg<Integer> lda,
+            const double vl, const double vu, const EigenArg<Integer> il, const EigenArg<Integer> iu, const double abstol,
+            EigenArg<Integer> m, double* w, double* z, const EigenArg<Integer> ldz,
+            double* work, const EigenArg<Integer> lwork, double* rwork, EigenArg<Integer>* iwork, EigenArg<Integer>* ifail, Integer&& info)
 {
+    EigenArg<Integer> discarded = 0;
     dsyevx_(&jobz, &range, &uplo, &n,
             a, &lda, &vl, &vu, &il, &iu,
             &abstol, &m, w, z, &ldz,
-            work, &lwork, iwork, ifail, &info);
+            work, &lwork, iwork, ifail, eigen_status(info, discarded));
 }
+template <class Integer>
 static inline
-void heevx(const char jobz, const char range, const char uplo, const int n,
-             std::complex<float>* a, const int lda,
-             const float vl, const float vu, const int il, const int iu, const float abstol,
-             int m, float* w, std::complex<float>* z, const int ldz,
-             std::complex<float>* work, const int lwork, float* rwork, int* iwork, int* ifail, int info)
+void heevx(const char jobz, const char range, const char uplo, const EigenArg<Integer> n,
+             std::complex<float>* a, const EigenArg<Integer> lda,
+             const float vl, const float vu, const EigenArg<Integer> il, const EigenArg<Integer> iu, const float abstol,
+             EigenArg<Integer> m, float* w, std::complex<float>* z, const EigenArg<Integer> ldz,
+             std::complex<float>* work, const EigenArg<Integer> lwork, float* rwork, EigenArg<Integer>* iwork, EigenArg<Integer>* ifail, Integer&& info)
 {
+    EigenArg<Integer> discarded = 0;
     cheevx_(&jobz, &range, &uplo, &n,
             a, &lda, &vl, &vu, &il, &iu,
             &abstol, &m, w, z, &ldz,
-            work, &lwork, rwork, iwork, ifail, &info);
+            work, &lwork, rwork, iwork, ifail, eigen_status(info, discarded));
 }
 // wrap function of fortran lapack routine zheevx.
+template <class Integer>
 static inline
-void heevx(const char jobz, const char range, const char uplo, const int n,
-             std::complex<double>* a, const int lda,
-             const double vl, const double vu, const int il, const int iu, const double abstol,
-             int m, double* w, std::complex<double>* z, const int ldz,
-             std::complex<double>* work, const int lwork, double* rwork, int* iwork, int* ifail, int info)
+void heevx(const char jobz, const char range, const char uplo, const EigenArg<Integer> n,
+             std::complex<double>* a, const EigenArg<Integer> lda,
+             const double vl, const double vu, const EigenArg<Integer> il, const EigenArg<Integer> iu, const double abstol,
+             EigenArg<Integer> m, double* w, std::complex<double>* z, const EigenArg<Integer> ldz,
+             std::complex<double>* work, const EigenArg<Integer> lwork, double* rwork, EigenArg<Integer>* iwork, EigenArg<Integer>* ifail, Integer&& info)
 {
+    EigenArg<Integer> discarded = 0;
     zheevx_(&jobz, &range, &uplo, &n,
             a, &lda, &vl, &vu, &il, &iu,
             &abstol, &m, w, z, &ldz,
-            work, &lwork, rwork, iwork, ifail, &info);
+            work, &lwork, rwork, iwork, ifail, eigen_status(info, discarded));
 }
 
 static inline

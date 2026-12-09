@@ -26,8 +26,8 @@ namespace dense
 std::size_t SerialGvWorkspace::storage_bytes() const
 {
     return h_.buffer().GetAllocatedBytes() + g_.buffer().GetAllocatedBytes() + work_.buffer().GetAllocatedBytes() +
-           real_work_.buffer().GetAllocatedBytes() + int_work_.capacity() * sizeof(int) +
-           failures_.capacity() * sizeof(int);
+           real_work_.buffer().GetAllocatedBytes() + int_work_.capacity() * sizeof(BlasInt) +
+           failures_.capacity() * sizeof(BlasInt);
 }
 
 int SerialGvWorkspace::solve(
@@ -42,8 +42,8 @@ int SerialGvWorkspace::solve(
     const double bound = 0;
     const double tolerance = 0;
     const int first = 1;
-    int found = 0;
-    int info = 0;
+    BlasInt found = 0;
+    BlasInt info = 0;
     if (dimension > capacity_dimension_)
     {
         h_.resize({square});
@@ -80,7 +80,7 @@ int SerialGvWorkspace::solve(
             info);
         if (info != 0)
         {
-            return info;
+            return static_cast<int>(info);
         }
         const double requested = query.real();
         if (!std::isfinite(requested) || requested > std::numeric_limits<int>::max() ||
@@ -124,7 +124,7 @@ int SerialGvWorkspace::solve(
     {
         return -1002;
     }
-    return info;
+    return static_cast<int>(info);
 }
 
 #ifdef __MPI

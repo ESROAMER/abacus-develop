@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <vector>
 #include "blas_abi.h"
+#include "lapack_selected.h"
 
 static_assert(sizeof(MKL_INT) == 8, "ABACUS MKL ILP64 requires 8-byte MKL_INT");
 
@@ -15,14 +16,6 @@ void abacus_mkl_dsygvd_(const MKL_INT* itype, const char* jobz, const char* uplo
 void abacus_mkl_ssygvd_(const MKL_INT* itype, const char* jobz, const char* uplo, const MKL_INT* n, float* a, const MKL_INT* lda, float* b, const MKL_INT* ldb, float* w, float* work, const MKL_INT* lwork, MKL_INT* iwork, const MKL_INT* liwork, MKL_INT* info) __asm__("ssygvd_");
 void abacus_mkl_chegvd_(const MKL_INT* itype, const char* jobz, const char* uplo, const MKL_INT* n, std::complex<float>* a, const MKL_INT* lda, std::complex<float>* b, const MKL_INT* ldb, float* w, std::complex<float>* work, const MKL_INT* lwork, float* rwork, const MKL_INT* lrwork, MKL_INT* iwork, const MKL_INT* liwork, MKL_INT* info) __asm__("chegvd_");
 void abacus_mkl_zhegvd_(const MKL_INT* itype, const char* jobz, const char* uplo, const MKL_INT* n, std::complex<double>* a, const MKL_INT* lda, std::complex<double>* b, const MKL_INT* ldb, double* w, std::complex<double>* work, const MKL_INT* lwork, double* rwork, const MKL_INT* lrwork, MKL_INT* iwork, const MKL_INT* liwork, MKL_INT* info) __asm__("zhegvd_");
-void abacus_mkl_dsyevx_(const char* jobz, const char* range, const char* uplo, const MKL_INT* n, double* a, const MKL_INT* lda, const double* vl, const double* vu, const MKL_INT* il, const MKL_INT* iu, const double* abstol, MKL_INT* m, double* w, double* z, const MKL_INT* ldz, double* work, const MKL_INT* lwork, MKL_INT* iwork, MKL_INT* ifail, MKL_INT* info) __asm__("dsyevx_");
-void abacus_mkl_ssyevx_(const char* jobz, const char* range, const char* uplo, const MKL_INT* n, float* a, const MKL_INT* lda, const float* vl, const float* vu, const MKL_INT* il, const MKL_INT* iu, const float* abstol, MKL_INT* m, float* w, float* z, const MKL_INT* ldz, float* work, const MKL_INT* lwork, MKL_INT* iwork, MKL_INT* ifail, MKL_INT* info) __asm__("ssyevx_");
-void abacus_mkl_cheevx_(const char* jobz, const char* range, const char* uplo, const MKL_INT* n, std::complex<float>* a, const MKL_INT* lda, const float* vl, const float* vu, const MKL_INT* il, const MKL_INT* iu, const float* abstol, MKL_INT* m, float* w, std::complex<float>* z, const MKL_INT* ldz, std::complex<float>* work, const MKL_INT* lwork, float* rwork, MKL_INT* iwork, MKL_INT* ifail, MKL_INT* info) __asm__("cheevx_");
-void abacus_mkl_zheevx_(const char* jobz, const char* range, const char* uplo, const MKL_INT* n, std::complex<double>* a, const MKL_INT* lda, const double* vl, const double* vu, const MKL_INT* il, const MKL_INT* iu, const double* abstol, MKL_INT* m, double* w, std::complex<double>* z, const MKL_INT* ldz, std::complex<double>* work, const MKL_INT* lwork, double* rwork, MKL_INT* iwork, MKL_INT* ifail, MKL_INT* info) __asm__("zheevx_");
-void abacus_mkl_dsygvx_(const MKL_INT* itype, const char* jobz, const char* range, const char* uplo, const MKL_INT* n, double* a, const MKL_INT* lda, double* b, const MKL_INT* ldb, const double* vl, const double* vu, const MKL_INT* il, const MKL_INT* iu, const double* abstol, MKL_INT* m, double* w, double* z, const MKL_INT* ldz, double* work, const MKL_INT* lwork, MKL_INT* iwork, MKL_INT* ifail, MKL_INT* info) __asm__("dsygvx_");
-void abacus_mkl_ssygvx_(const MKL_INT* itype, const char* jobz, const char* range, const char* uplo, const MKL_INT* n, float* a, const MKL_INT* lda, float* b, const MKL_INT* ldb, const float* vl, const float* vu, const MKL_INT* il, const MKL_INT* iu, const float* abstol, MKL_INT* m, float* w, float* z, const MKL_INT* ldz, float* work, const MKL_INT* lwork, MKL_INT* iwork, MKL_INT* ifail, MKL_INT* info) __asm__("ssygvx_");
-void abacus_mkl_chegvx_(const MKL_INT* itype, const char* jobz, const char* range, const char* uplo, const MKL_INT* n, std::complex<float>* a, const MKL_INT* lda, std::complex<float>* b, const MKL_INT* ldb, const float* vl, const float* vu, const MKL_INT* il, const MKL_INT* iu, const float* abstol, MKL_INT* m, float* w, std::complex<float>* z, const MKL_INT* ldz, std::complex<float>* work, const MKL_INT* lwork, float* rwork, MKL_INT* iwork, MKL_INT* ifail, MKL_INT* info) __asm__("chegvx_");
-void abacus_mkl_zhegvx_(const MKL_INT* itype, const char* jobz, const char* range, const char* uplo, const MKL_INT* n, std::complex<double>* a, const MKL_INT* lda, std::complex<double>* b, const MKL_INT* ldb, const double* vl, const double* vu, const MKL_INT* il, const MKL_INT* iu, const double* abstol, MKL_INT* m, double* w, std::complex<double>* z, const MKL_INT* ldz, std::complex<double>* work, const MKL_INT* lwork, double* rwork, MKL_INT* iwork, MKL_INT* ifail, MKL_INT* info) __asm__("zhegvx_");
 void abacus_mkl_dsygv_(const MKL_INT* itype, const char* jobz, const char* uplo, const MKL_INT* n, double* a, const MKL_INT* lda, double* b, const MKL_INT* ldb, double* w, double* work, const MKL_INT* lwork, MKL_INT* info) __asm__("dsygv_");
 void abacus_mkl_chegv_(const MKL_INT* itype, const char* jobz, const char* uplo, const MKL_INT* n, std::complex<float>* a, const MKL_INT* lda, std::complex<float>* b, const MKL_INT* ldb, float* w, std::complex<float>* work, const MKL_INT* lwork, float* rwork, MKL_INT* info) __asm__("chegv_");
 void abacus_mkl_zhegv_(const MKL_INT* itype, const char* jobz, const char* uplo, const MKL_INT* n, std::complex<double>* a, const MKL_INT* lda, std::complex<double>* b, const MKL_INT* ldb, double* w, std::complex<double>* work, const MKL_INT* lwork, double* rwork, MKL_INT* info) __asm__("zhegv_");
@@ -65,6 +58,134 @@ double abacus_mkl_dlange_(const char* norm, const MKL_INT* m, const MKL_INT* n, 
 double abacus_mkl_zlange_(const char* norm, const MKL_INT* m, const MKL_INT* n, const std::complex<double>* A, const MKL_INT* lda, double* work) __asm__("zlange_");
 }
 
+namespace lapack_selected_detail
+{
+// Only legacy int* callers require staging. A workspace query needs no heap buffer.
+template <class Solve>
+inline void legacy_workspace(int n, int lwork, char jobz, int* m, int* ifail, int* info, Solve solve)
+{
+    const std::size_t size = static_cast<std::size_t>(std::max(n, 0));
+    const bool vectors = jobz == 'V' || jobz == 'v';
+    const bool run = lwork != -1 && size != 0;
+    std::vector<BlasInt> scratch(run ? (vectors ? 6 : 5) * size : 0);
+    BlasInt dummy_work = 0;
+    BlasInt dummy_fail = 0;
+    BlasInt found = 0;
+    BlasInt status = 0;
+    BlasInt* failures = (run && vectors) ? scratch.data() + 5 * size : &dummy_fail;
+    solve(&found, run ? scratch.data() : &dummy_work, failures, &status);
+    if (run && vectors && status >= 0 && found > 0)
+    {
+        std::copy_n(failures, static_cast<std::size_t>(found), ifail);
+    }
+    *m = static_cast<int>(found);
+    *info = static_cast<int>(status);
+}
+}
+
+inline void dsyevx_(const char* jobz, const char* range, const char* uplo, const int* n, double* a, const int* lda,
+    const double* vl, const double* vu, const int* il, const int* iu, const double* abstol, int* m, double* w,
+    double* z, const int* ldz, double* work, const int* lwork, int* iwork, int* ifail, int* info)
+{
+    lapack_selected_detail::legacy_workspace(*n, *lwork, *jobz, m, ifail, info,
+        [&](BlasInt* found, BlasInt* work_int, BlasInt* failures, BlasInt* status) {
+            dsyevx_(jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), vl, vu, blas_abi::input(il),
+                blas_abi::input(iu), abstol, found, w, z, blas_abi::input(ldz), work, blas_abi::input(lwork),
+                work_int, failures, status);
+        });
+}
+
+inline void ssyevx_(const char* jobz, const char* range, const char* uplo, const int* n, float* a, const int* lda,
+    const float* vl, const float* vu, const int* il, const int* iu, const float* abstol, int* m, float* w, float* z,
+    const int* ldz, float* work, const int* lwork, int* iwork, int* ifail, int* info)
+{
+    lapack_selected_detail::legacy_workspace(*n, *lwork, *jobz, m, ifail, info,
+        [&](BlasInt* found, BlasInt* work_int, BlasInt* failures, BlasInt* status) {
+            ssyevx_(jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), vl, vu, blas_abi::input(il),
+                blas_abi::input(iu), abstol, found, w, z, blas_abi::input(ldz), work, blas_abi::input(lwork),
+                work_int, failures, status);
+        });
+}
+
+inline void cheevx_(const char* jobz, const char* range, const char* uplo, const int* n, std::complex<float>* a,
+    const int* lda, const float* vl, const float* vu, const int* il, const int* iu, const float* abstol, int* m,
+    float* w, std::complex<float>* z, const int* ldz, std::complex<float>* work, const int* lwork, float* rwork,
+    int* iwork, int* ifail, int* info)
+{
+    lapack_selected_detail::legacy_workspace(*n, *lwork, *jobz, m, ifail, info,
+        [&](BlasInt* found, BlasInt* work_int, BlasInt* failures, BlasInt* status) {
+            cheevx_(jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), vl, vu, blas_abi::input(il),
+                blas_abi::input(iu), abstol, found, w, z, blas_abi::input(ldz), work, blas_abi::input(lwork), rwork,
+                work_int, failures, status);
+        });
+}
+
+inline void zheevx_(const char* jobz, const char* range, const char* uplo, const int* n, std::complex<double>* a,
+    const int* lda, const double* vl, const double* vu, const int* il, const int* iu, const double* abstol, int* m,
+    double* w, std::complex<double>* z, const int* ldz, std::complex<double>* work, const int* lwork, double* rwork,
+    int* iwork, int* ifail, int* info)
+{
+    lapack_selected_detail::legacy_workspace(*n, *lwork, *jobz, m, ifail, info,
+        [&](BlasInt* found, BlasInt* work_int, BlasInt* failures, BlasInt* status) {
+            zheevx_(jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), vl, vu, blas_abi::input(il),
+                blas_abi::input(iu), abstol, found, w, z, blas_abi::input(ldz), work, blas_abi::input(lwork), rwork,
+                work_int, failures, status);
+        });
+}
+
+inline void dsygvx_(const int* itype, const char* jobz, const char* range, const char* uplo, const int* n,
+    double* a, const int* lda, double* b, const int* ldb, const double* vl, const double* vu, const int* il,
+    const int* iu, const double* abstol, int* m, double* w, double* z, const int* ldz, double* work,
+    const int* lwork, int* iwork, int* ifail, int* info)
+{
+    lapack_selected_detail::legacy_workspace(*n, *lwork, *jobz, m, ifail, info,
+        [&](BlasInt* found, BlasInt* work_int, BlasInt* failures, BlasInt* status) {
+            dsygvx_(blas_abi::input(itype), jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), b,
+                blas_abi::input(ldb), vl, vu, blas_abi::input(il), blas_abi::input(iu), abstol, found, w, z,
+                blas_abi::input(ldz), work, blas_abi::input(lwork), work_int, failures, status);
+        });
+}
+
+inline void ssygvx_(const int* itype, const char* jobz, const char* range, const char* uplo, const int* n, float* a,
+    const int* lda, float* b, const int* ldb, const float* vl, const float* vu, const int* il, const int* iu,
+    const float* abstol, int* m, float* w, float* z, const int* ldz, float* work, const int* lwork, int* iwork,
+    int* ifail, int* info)
+{
+    lapack_selected_detail::legacy_workspace(*n, *lwork, *jobz, m, ifail, info,
+        [&](BlasInt* found, BlasInt* work_int, BlasInt* failures, BlasInt* status) {
+            ssygvx_(blas_abi::input(itype), jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), b,
+                blas_abi::input(ldb), vl, vu, blas_abi::input(il), blas_abi::input(iu), abstol, found, w, z,
+                blas_abi::input(ldz), work, blas_abi::input(lwork), work_int, failures, status);
+        });
+}
+
+inline void chegvx_(const int* itype, const char* jobz, const char* range, const char* uplo, const int* n,
+    std::complex<float>* a, const int* lda, std::complex<float>* b, const int* ldb, const float* vl,
+    const float* vu, const int* il, const int* iu, const float* abstol, int* m, float* w, std::complex<float>* z,
+    const int* ldz, std::complex<float>* work, const int* lwork, float* rwork, int* iwork, int* ifail, int* info)
+{
+    lapack_selected_detail::legacy_workspace(*n, *lwork, *jobz, m, ifail, info,
+        [&](BlasInt* found, BlasInt* work_int, BlasInt* failures, BlasInt* status) {
+            chegvx_(blas_abi::input(itype), jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), b,
+                blas_abi::input(ldb), vl, vu, blas_abi::input(il), blas_abi::input(iu), abstol, found, w, z,
+                blas_abi::input(ldz), work, blas_abi::input(lwork), rwork, work_int, failures, status);
+        });
+}
+
+inline void zhegvx_(const int* itype, const char* jobz, const char* range, const char* uplo, const int* n,
+    std::complex<double>* a, const int* lda, std::complex<double>* b, const int* ldb, const double* vl,
+    const double* vu, const int* il, const int* iu, const double* abstol, int* m, double* w,
+    std::complex<double>* z, const int* ldz, std::complex<double>* work, const int* lwork, double* rwork,
+    int* iwork, int* ifail, int* info)
+{
+    lapack_selected_detail::legacy_workspace(*n, *lwork, *jobz, m, ifail, info,
+        [&](BlasInt* found, BlasInt* work_int, BlasInt* failures, BlasInt* status) {
+            zhegvx_(blas_abi::input(itype), jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), b,
+                blas_abi::input(ldb), vl, vu, blas_abi::input(il), blas_abi::input(iu), abstol, found, w, z,
+                blas_abi::input(ldz), work, blas_abi::input(lwork), rwork, work_int, failures, status);
+        });
+}
+
 extern "C"
 {
 inline void abacus_ilp64_dsygvd_(const int* itype, const char* jobz, const char* uplo, const int* n, double* a, const int* lda, double* b, const int* ldb, double* w, double* work, const int* lwork, int* iwork, const int* liwork, int* info)
@@ -100,126 +221,6 @@ inline void abacus_ilp64_zhegvd_(const int* itype, const char* jobz, const char*
     MKL_INT info_ilp64 = 0;
     abacus_mkl_zhegvd_(blas_abi::input(itype), jobz, uplo, blas_abi::input(n), a, blas_abi::input(lda), b, blas_abi::input(ldb), w, work, blas_abi::input(lwork), rwork, blas_abi::input(lrwork), iwork_ilp64.data(), blas_abi::input(liwork), &info_ilp64);
     if (info_ilp64 == 0) iwork[0] = static_cast<int>(iwork_ilp64[0]);
-    *info = static_cast<int>(info_ilp64);
-}
-
-inline void abacus_ilp64_dsyevx_(const char* jobz, const char* range, const char* uplo, const int* n, double* a, const int* lda, const double* vl, const double* vu, const int* il, const int* iu, const double* abstol, int* m, double* w, double* z, const int* ldz, double* work, const int* lwork, int* iwork, int* ifail, int* info)
-{
-    std::vector<MKL_INT> iwork_ilp64(static_cast<std::size_t>(std::max(1, 5 * (*n) + 3)));
-    std::vector<MKL_INT> ifail_ilp64(static_cast<std::size_t>(std::max(1, *n)));
-    MKL_INT m_ilp64 = 0;
-    MKL_INT info_ilp64 = 0;
-    abacus_mkl_dsyevx_(jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), vl, vu, blas_abi::input(il), blas_abi::input(iu), abstol, &m_ilp64, w, z, blas_abi::input(ldz), work, blas_abi::input(lwork), iwork_ilp64.data(), ifail_ilp64.data(), &info_ilp64);
-    if (*lwork != -1)
-    {
-        for (std::size_t i = 0; i < ifail_ilp64.size(); ++i) ifail[i] = static_cast<int>(ifail_ilp64[i]);
-    }
-    *m = static_cast<int>(m_ilp64);
-    *info = static_cast<int>(info_ilp64);
-}
-
-inline void abacus_ilp64_ssyevx_(const char* jobz, const char* range, const char* uplo, const int* n, float* a, const int* lda, const float* vl, const float* vu, const int* il, const int* iu, const float* abstol, int* m, float* w, float* z, const int* ldz, float* work, const int* lwork, int* iwork, int* ifail, int* info)
-{
-    std::vector<MKL_INT> iwork_ilp64(static_cast<std::size_t>(std::max(1, 5 * (*n) + 3)));
-    std::vector<MKL_INT> ifail_ilp64(static_cast<std::size_t>(std::max(1, *n)));
-    MKL_INT m_ilp64 = 0;
-    MKL_INT info_ilp64 = 0;
-    abacus_mkl_ssyevx_(jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), vl, vu, blas_abi::input(il), blas_abi::input(iu), abstol, &m_ilp64, w, z, blas_abi::input(ldz), work, blas_abi::input(lwork), iwork_ilp64.data(), ifail_ilp64.data(), &info_ilp64);
-    if (*lwork != -1)
-    {
-        for (std::size_t i = 0; i < ifail_ilp64.size(); ++i) ifail[i] = static_cast<int>(ifail_ilp64[i]);
-    }
-    *m = static_cast<int>(m_ilp64);
-    *info = static_cast<int>(info_ilp64);
-}
-
-inline void abacus_ilp64_cheevx_(const char* jobz, const char* range, const char* uplo, const int* n, std::complex<float>* a, const int* lda, const float* vl, const float* vu, const int* il, const int* iu, const float* abstol, int* m, float* w, std::complex<float>* z, const int* ldz, std::complex<float>* work, const int* lwork, float* rwork, int* iwork, int* ifail, int* info)
-{
-    std::vector<MKL_INT> iwork_ilp64(static_cast<std::size_t>(std::max(1, 5 * (*n) + 3)));
-    std::vector<MKL_INT> ifail_ilp64(static_cast<std::size_t>(std::max(1, *n)));
-    MKL_INT m_ilp64 = 0;
-    MKL_INT info_ilp64 = 0;
-    abacus_mkl_cheevx_(jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), vl, vu, blas_abi::input(il), blas_abi::input(iu), abstol, &m_ilp64, w, z, blas_abi::input(ldz), work, blas_abi::input(lwork), rwork, iwork_ilp64.data(), ifail_ilp64.data(), &info_ilp64);
-    if (*lwork != -1)
-    {
-        for (std::size_t i = 0; i < ifail_ilp64.size(); ++i) ifail[i] = static_cast<int>(ifail_ilp64[i]);
-    }
-    *m = static_cast<int>(m_ilp64);
-    *info = static_cast<int>(info_ilp64);
-}
-
-inline void abacus_ilp64_zheevx_(const char* jobz, const char* range, const char* uplo, const int* n, std::complex<double>* a, const int* lda, const double* vl, const double* vu, const int* il, const int* iu, const double* abstol, int* m, double* w, std::complex<double>* z, const int* ldz, std::complex<double>* work, const int* lwork, double* rwork, int* iwork, int* ifail, int* info)
-{
-    std::vector<MKL_INT> iwork_ilp64(static_cast<std::size_t>(std::max(1, 5 * (*n) + 3)));
-    std::vector<MKL_INT> ifail_ilp64(static_cast<std::size_t>(std::max(1, *n)));
-    MKL_INT m_ilp64 = 0;
-    MKL_INT info_ilp64 = 0;
-    abacus_mkl_zheevx_(jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), vl, vu, blas_abi::input(il), blas_abi::input(iu), abstol, &m_ilp64, w, z, blas_abi::input(ldz), work, blas_abi::input(lwork), rwork, iwork_ilp64.data(), ifail_ilp64.data(), &info_ilp64);
-    if (*lwork != -1)
-    {
-        for (std::size_t i = 0; i < ifail_ilp64.size(); ++i) ifail[i] = static_cast<int>(ifail_ilp64[i]);
-    }
-    *m = static_cast<int>(m_ilp64);
-    *info = static_cast<int>(info_ilp64);
-}
-
-inline void abacus_ilp64_dsygvx_(const int* itype, const char* jobz, const char* range, const char* uplo, const int* n, double* a, const int* lda, double* b, const int* ldb, const double* vl, const double* vu, const int* il, const int* iu, const double* abstol, int* m, double* w, double* z, const int* ldz, double* work, const int* lwork, int* iwork, int* ifail, int* info)
-{
-    std::vector<MKL_INT> iwork_ilp64(static_cast<std::size_t>(std::max(1, 5 * (*n) + 3)));
-    std::vector<MKL_INT> ifail_ilp64(static_cast<std::size_t>(std::max(1, *n)));
-    MKL_INT m_ilp64 = 0;
-    MKL_INT info_ilp64 = 0;
-    abacus_mkl_dsygvx_(blas_abi::input(itype), jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), b, blas_abi::input(ldb), vl, vu, blas_abi::input(il), blas_abi::input(iu), abstol, &m_ilp64, w, z, blas_abi::input(ldz), work, blas_abi::input(lwork), iwork_ilp64.data(), ifail_ilp64.data(), &info_ilp64);
-    if (*lwork != -1)
-    {
-        for (std::size_t i = 0; i < ifail_ilp64.size(); ++i) ifail[i] = static_cast<int>(ifail_ilp64[i]);
-    }
-    *m = static_cast<int>(m_ilp64);
-    *info = static_cast<int>(info_ilp64);
-}
-
-inline void abacus_ilp64_ssygvx_(const int* itype, const char* jobz, const char* range, const char* uplo, const int* n, float* a, const int* lda, float* b, const int* ldb, const float* vl, const float* vu, const int* il, const int* iu, const float* abstol, int* m, float* w, float* z, const int* ldz, float* work, const int* lwork, int* iwork, int* ifail, int* info)
-{
-    std::vector<MKL_INT> iwork_ilp64(static_cast<std::size_t>(std::max(1, 5 * (*n) + 3)));
-    std::vector<MKL_INT> ifail_ilp64(static_cast<std::size_t>(std::max(1, *n)));
-    MKL_INT m_ilp64 = 0;
-    MKL_INT info_ilp64 = 0;
-    abacus_mkl_ssygvx_(blas_abi::input(itype), jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), b, blas_abi::input(ldb), vl, vu, blas_abi::input(il), blas_abi::input(iu), abstol, &m_ilp64, w, z, blas_abi::input(ldz), work, blas_abi::input(lwork), iwork_ilp64.data(), ifail_ilp64.data(), &info_ilp64);
-    if (*lwork != -1)
-    {
-        for (std::size_t i = 0; i < ifail_ilp64.size(); ++i) ifail[i] = static_cast<int>(ifail_ilp64[i]);
-    }
-    *m = static_cast<int>(m_ilp64);
-    *info = static_cast<int>(info_ilp64);
-}
-
-inline void abacus_ilp64_chegvx_(const int* itype, const char* jobz, const char* range, const char* uplo, const int* n, std::complex<float>* a, const int* lda, std::complex<float>* b, const int* ldb, const float* vl, const float* vu, const int* il, const int* iu, const float* abstol, int* m, float* w, std::complex<float>* z, const int* ldz, std::complex<float>* work, const int* lwork, float* rwork, int* iwork, int* ifail, int* info)
-{
-    std::vector<MKL_INT> iwork_ilp64(static_cast<std::size_t>(std::max(1, 5 * (*n) + 3)));
-    std::vector<MKL_INT> ifail_ilp64(static_cast<std::size_t>(std::max(1, *n)));
-    MKL_INT m_ilp64 = 0;
-    MKL_INT info_ilp64 = 0;
-    abacus_mkl_chegvx_(blas_abi::input(itype), jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), b, blas_abi::input(ldb), vl, vu, blas_abi::input(il), blas_abi::input(iu), abstol, &m_ilp64, w, z, blas_abi::input(ldz), work, blas_abi::input(lwork), rwork, iwork_ilp64.data(), ifail_ilp64.data(), &info_ilp64);
-    if (*lwork != -1)
-    {
-        for (std::size_t i = 0; i < ifail_ilp64.size(); ++i) ifail[i] = static_cast<int>(ifail_ilp64[i]);
-    }
-    *m = static_cast<int>(m_ilp64);
-    *info = static_cast<int>(info_ilp64);
-}
-
-inline void abacus_ilp64_zhegvx_(const int* itype, const char* jobz, const char* range, const char* uplo, const int* n, std::complex<double>* a, const int* lda, std::complex<double>* b, const int* ldb, const double* vl, const double* vu, const int* il, const int* iu, const double* abstol, int* m, double* w, std::complex<double>* z, const int* ldz, std::complex<double>* work, const int* lwork, double* rwork, int* iwork, int* ifail, int* info)
-{
-    std::vector<MKL_INT> iwork_ilp64(static_cast<std::size_t>(std::max(1, 5 * (*n) + 3)));
-    std::vector<MKL_INT> ifail_ilp64(static_cast<std::size_t>(std::max(1, *n)));
-    MKL_INT m_ilp64 = 0;
-    MKL_INT info_ilp64 = 0;
-    abacus_mkl_zhegvx_(blas_abi::input(itype), jobz, range, uplo, blas_abi::input(n), a, blas_abi::input(lda), b, blas_abi::input(ldb), vl, vu, blas_abi::input(il), blas_abi::input(iu), abstol, &m_ilp64, w, z, blas_abi::input(ldz), work, blas_abi::input(lwork), rwork, iwork_ilp64.data(), ifail_ilp64.data(), &info_ilp64);
-    if (*lwork != -1)
-    {
-        for (std::size_t i = 0; i < ifail_ilp64.size(); ++i) ifail[i] = static_cast<int>(ifail_ilp64[i]);
-    }
-    *m = static_cast<int>(m_ilp64);
     *info = static_cast<int>(info_ilp64);
 }
 
@@ -540,14 +541,6 @@ inline void abacus_ilp64_ztrtri_(const char* uplo, const char* diag, const int* 
 #define dsygvd_ abacus_ilp64_dsygvd_
 #define chegvd_ abacus_ilp64_chegvd_
 #define zhegvd_ abacus_ilp64_zhegvd_
-#define ssyevx_ abacus_ilp64_ssyevx_
-#define dsyevx_ abacus_ilp64_dsyevx_
-#define cheevx_ abacus_ilp64_cheevx_
-#define zheevx_ abacus_ilp64_zheevx_
-#define ssygvx_ abacus_ilp64_ssygvx_
-#define dsygvx_ abacus_ilp64_dsygvx_
-#define chegvx_ abacus_ilp64_chegvx_
-#define zhegvx_ abacus_ilp64_zhegvx_
 #define dsygv_ abacus_ilp64_dsygv_
 #define chegv_ abacus_ilp64_chegv_
 #define zhegv_ abacus_ilp64_zhegv_

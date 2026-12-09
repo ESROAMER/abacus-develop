@@ -4,7 +4,9 @@
 #include <algorithm>
 #include <fstream>
 #include <iostream>
+#include <stdexcept>
 #include <type_traits>
+#include <vector>
 
 namespace lapackConnector = container::lapackConnector; // see "source_base/module_container/base/third_party/lapack.h"
 
@@ -165,84 +167,30 @@ struct heevx_op<T, base_device::DEVICE_CPU>
                     Real* eigenvalue, // eigenvalue
                     T* vcc)           // vcc
     {
-        T* aux = new T[nstart * ldh];
-        for (int ii = 0; ii < nstart * ldh; ii++)
-        {
-            aux[ii] = hcc[ii];
+        // LAPACK overwrites A. Keep the caller's matrix and its leading dimension.
+        const auto size = static_cast<std::size_t>(nstart) * ldh;
+        std::vector<T> aux(hcc, hcc + size);
+        BlasInt info = 0;
+        BlasInt lwork = -1;
+        std::vector<T> work(1);
+        std::vector<Real> rwork(static_cast<std::size_t>(7) * nstart);
+        std::vector<BlasInt> iwork(static_cast<std::size_t>(5) * nstart);
+        std::vector<BlasInt> ifail(nstart);
+
+        const auto solve = [&]() {
+            lapackConnector::heevx('V', 'I', 'L', nstart, aux.data(), ldh, 0, 0, 1, nbands, 0, nbands,
+                eigenvalue, vcc, ldh, work.data(), lwork, rwork.data(), iwork.data(), ifail.data(), info);
+        };
+        solve();
+        if (info != 0) {
+            throw std::runtime_error("heevx workspace query failed with info = " + std::to_string(info));
         }
-
-        int info = 0;
-        int lwork = -1;
-        T* work = new T[1];
-        Real* rwork = new Real[7 * nstart];
-        int* iwork = new int[5 * nstart];
-        int* ifail = new int[nstart];
-
-        // When lwork = -1, the demension of work will be assumed
-        // Assume the denmension of work by output work[0]
-        lapackConnector::heevx(
-            'V',        // JOBZ = 'V':  Compute eigenvalues and eigenvectors.
-            'I',        // RANGE = 'I': the IL-th through IU-th eigenvalues will be found.
-            'L',        // UPLO = 'L':  Lower triangles of A and B are stored.
-            nstart,     // N = base
-            aux,        // A is COMPLEX*16 array  dimension (LDA, N)
-            ldh,        // LDA = base
-            0.0,        // Not referenced if RANGE = 'A' or 'I'.
-            0.0,        // Not referenced if RANGE = 'A' or 'I'.
-            1,          // IL: If RANGE='I', the index of the smallest eigenvalue to be returned. 1 <= IL <= IU <= N,
-            nbands,     // IU: If RANGE='I', the index of the largest eigenvalue to be returned. 1 <= IL <= IU <= N,
-            0.0,        // ABSTOL
-            nbands,     // M: The total number of eigenvalues found.  0 <= M <= N. if RANGE = 'I', M = IU-IL+1.
-            eigenvalue, // W store eigenvalues
-            vcc,        // store eigenvector
-            ldh,        // LDZ: The leading dimension of the array Z.
-            work,
-            lwork,
-            rwork,
-            iwork,
-            ifail,
-            info);
-
-        lwork = int(get_real(work[0]));
-        delete[] work;
-        work = new T[lwork];
-
-        // The A and B storage space is (nstart * ldh), and the data that really participates in the zhegvx
-        // operation is (nstart * nstart). In this function, the data that A and B participate in the operation will
-        // be extracted into the new local variables aux and bux (the internal of the function).
-        // V is the output of the function, the storage space is also (nstart * ldh), and the data size of valid V
-        // obtained by the zhegvx operation is (nstart * nstart) and stored in zux (internal to the function). When
-        // the function is output, the data of zux will be mapped to the corresponding position of V.
-        lapackConnector::heevx(
-            'V',        // JOBZ = 'V':  Compute eigenvalues and eigenvectors.
-            'I',        // RANGE = 'I': the IL-th through IU-th eigenvalues will be found.
-            'L',        // UPLO = 'L':  Lower triangles of A and B are stored.
-            nstart,     // N = base
-            aux,        // A is COMPLEX*16 array  dimension (LDA, N)
-            ldh,        // LDA = base
-            0.0,        // Not referenced if RANGE = 'A' or 'I'.
-            0.0,        // Not referenced if RANGE = 'A' or 'I'.
-            1,          // IL: If RANGE='I', the index of the smallest eigenvalue to be returned. 1 <= IL <= IU <= N,
-            nbands,     // IU: If RANGE='I', the index of the largest eigenvalue to be returned. 1 <= IL <= IU <= N,
-            0.0,        // ABSTOL
-            nbands,     // M: The total number of eigenvalues found.  0 <= M <= N. if RANGE = 'I', M = IU-IL+1.
-            eigenvalue, // W store eigenvalues
-            vcc,        // store eigenvector
-            ldh,        // LDZ: The leading dimension of the array Z.
-            work,
-            lwork,
-            rwork,
-            iwork,
-            ifail,
-            info);
-
-        delete[] aux;
-        delete[] work;
-        delete[] rwork;
-        delete[] iwork;
-        delete[] ifail;
-
-        assert(0 == info);
+        lwork = static_cast<BlasInt>(get_real(work[0]));
+        work.resize(lwork);
+        solve();
+        if (info != 0) {
+            throw std::runtime_error("heevx failed with info = " + std::to_string(info));
+        }
     }
 };
 
@@ -259,77 +207,27 @@ struct hegvx_op<T, base_device::DEVICE_CPU>
                     Real* eigenvalue,
                     T* vcc)
     {
+        BlasInt info = 0;
+        BlasInt lwork = -1;
+        std::vector<T> work(1);
+        std::vector<Real> rwork(static_cast<std::size_t>(7) * nbase);
+        std::vector<BlasInt> iwork(static_cast<std::size_t>(5) * nbase);
+        std::vector<BlasInt> ifail(nbase);
 
-        int info = 0;
-
-        int mm = m;
-
-        int lwork = -1;
-
-        T* work = new T[1];
-        Real* rwork = new Real[7 * nbase];
-        int* iwork = new int[5 * nbase];
-        int* ifail = new int[nbase];
-
-        lapackConnector::hegvx(
-            1,     // ITYPE = 1:  A*x = (lambda)*B*x
-            'V',   // JOBZ = 'V':  Compute eigenvalues and eigenvectors.
-            'I',   // RANGE = 'I': the IL-th through IU-th eigenvalues will be found.
-            'U',   // UPLO = 'L':  Lower triangles of A and B are stored.
-            nbase, // N = base
-            hcc,   // A is COMPLEX*16 array  dimension (LDA, N)
-            ldh,   // LDA = base
-            scc,
-            ldh,
-            0.0,        // Not referenced if RANGE = 'A' or 'I'.
-            0.0,        // Not referenced if RANGE = 'A' or 'I'.
-            1,          // IL: If RANGE='I', the index of the smallest eigenvalue to be returned. 1 <= IL <= IU <= N,
-            m,          // IU: If RANGE='I', the index of the largest eigenvalue to be returned. 1 <= IL <= IU <= N,
-            0.0,        // ABSTOL
-            mm,         // M: The total number of eigenvalues found.  0 <= M <= N. if RANGE = 'I', M = IU-IL+1.
-            eigenvalue, // W store eigenvalues
-            vcc,        // store eigenvector
-            ldh,        // LDZ: The leading dimension of the array Z.
-            work,
-            lwork,
-            rwork,
-            iwork,
-            ifail,
-            info);
-
-        lwork = int(get_real(work[0]));
-        delete[] work;
-        work = new T[lwork];
-
-        lapackConnector::hegvx(1,
-                                'V',
-                                'I',
-                                'U',
-                                nbase,
-                                hcc,
-                                ldh,
-                                scc,
-                                ldh,
-                                0.0,
-                                0.0,
-                                1,
-                                m,
-                                0.0,
-                                mm,
-                                eigenvalue,
-                                vcc,
-                                ldh,
-                                work,
-                                lwork,
-                                rwork,
-                                iwork,
-                                ifail,
-                                info);
-
-        delete[] work;
-        delete[] rwork;
-        delete[] iwork;
-        delete[] ifail;
+        const auto solve = [&]() {
+            lapackConnector::hegvx(1, 'V', 'I', 'U', nbase, hcc, ldh, scc, ldh, 0, 0, 1, m, 0, m,
+                eigenvalue, vcc, ldh, work.data(), lwork, rwork.data(), iwork.data(), ifail.data(), info);
+        };
+        solve();
+        if (info != 0) {
+            throw std::runtime_error("hegvx workspace query failed with info = " + std::to_string(info));
+        }
+        lwork = static_cast<BlasInt>(get_real(work[0]));
+        work.resize(lwork);
+        solve();
+        if (info != 0) {
+            throw std::runtime_error("hegvx failed with info = " + std::to_string(info));
+        }
     }
 };
 

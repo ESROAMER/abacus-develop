@@ -48,30 +48,31 @@ void zaxpy_i(const Integer *N,
     zaxpy_(N, alpha, X, incX, Y, incY);
 }
 
-void zhegvx_i(const int *itype,
+template <class Integer>
+void zhegvx_i(const Integer *itype,
               const char *jobz,
               const char *range,
               const char *uplo,
-              const int *n,
+              const Integer *n,
               std::complex<double> *a,
-              const int *lda,
+              const Integer *lda,
               std::complex<double> *b,
-              const int *ldb,
+              const Integer *ldb,
               const double *vl,
               const double *vu,
-              const int *il,
-              const int *iu,
+              const Integer *il,
+              const Integer *iu,
               const double *abstol,
-              int *m,
+              Integer *m,
               double *w,
               std::complex<double> *z,
-              const int *ldz,
+              const Integer *ldz,
               std::complex<double> *work,
-              const int *lwork,
+              const Integer *lwork,
               double *rwork,
-              int *iwork,
-              int *ifail,
-              int *info)
+              Integer *iwork,
+              Integer *ifail,
+              Integer *info)
 {
     GlobalV::ofs_info.unsetf(std::ios_base::floatfield);
     GlobalV::ofs_info << "zhegvx " << *itype << " " << *jobz << " " << *range << " " << *uplo
@@ -123,4 +124,9 @@ template void zaxpy_i<BlasInt>(const BlasInt *N,
              const BlasInt *incX,
              std::complex<double> *Y,
              const BlasInt *incY);
+#endif
+
+template decltype(zhegvx_i<int>) zhegvx_i<int>;
+#ifdef MKL_ILP64
+template decltype(zhegvx_i<BlasInt>) zhegvx_i<BlasInt>;
 #endif

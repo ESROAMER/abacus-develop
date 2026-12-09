@@ -1,7 +1,8 @@
 abacus_disable_feature_definitions(__MPI)
 abacus_copy_test_files(support data)
 
-addtest(TARGET MODULE_BASE_blas_abi LIBS base device parameter SOURCES test_blas_abi.cpp)
+addtest(TARGET MODULE_BASE_blas_abi LIBS base device parameter
+        SOURCES test_blas_abi.cpp test_lapack_selected.cpp)
 
 # Retain the existing MPI-build scope of unrelated unit-test targets.
 if(ENABLE_MPI)

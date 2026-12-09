@@ -2,6 +2,7 @@
 #define HSOLVER_DENSE_EIGENSOLVER_H
 
 #include "source_base/module_container/ATen/core/tensor.h"
+#include "source_base/module_external/blas_int.h"
 #include <complex>
 #include <cstddef>
 #include <memory>
@@ -33,8 +34,8 @@ struct SerialGvWorkspace
     ct::Tensor g_{ct::DataType::DT_COMPLEX_DOUBLE, ct::DeviceType::CpuDevice, {0}};
     ct::Tensor work_{ct::DataType::DT_COMPLEX_DOUBLE, ct::DeviceType::CpuDevice, {0}};
     ct::Tensor real_work_{ct::DataType::DT_DOUBLE, ct::DeviceType::CpuDevice, {0}};
-    std::vector<int> int_work_;
-    std::vector<int> failures_;
+    std::vector<BlasInt> int_work_;
+    std::vector<BlasInt> failures_;
 };
 
 /** ScaLAPACK generalized eigensolver with reusable block-cyclic storage and workspace.

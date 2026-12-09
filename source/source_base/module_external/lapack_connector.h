@@ -31,6 +31,7 @@
 #include "../global_function.h"
 
 #include <limits>
+#include "lapack_selected.h"
 // =========================================================
 // Tolerances for LAPACK/ScaLAPACK eigenvalue routines
 // =========================================================
@@ -58,6 +59,20 @@
 //  - sy stands for symmetric
 //"xxx" specifies the type of problem, for example:
 //  - gv stands for generalized eigenvalue
+
+#ifdef __DSP
+extern "C" void cpack_zhegvx_driver(const int* itype, const char* jobz, const char* range, const char* uplo,
+             const int* n,
+             std::complex<double>* a, const int* lda,
+             std::complex<double>* b, const int* ldb,
+             const double* vl, const double* vu,
+             const int* il, const int* iu,
+             const double* abstol,
+             int* m, double* w, std::complex<double>* z, const int* ldz,
+             std::complex<double>* work, const int* lwork,
+             double* rwork, int* iwork, int* ifail,
+             int* info);
+#endif
 
 #ifdef MKL_ILP64
 #include "ilp64_lapack_connector.h"
@@ -92,90 +107,6 @@ void zhegvd_(const int* itype, const char* jobz, const char* uplo, const int* n,
              double* rwork, const int* lrwork,
              int* iwork, const int* liwork,
              int* info);
-
-// === Selected eigenvalues/vectors: standard Hermitian ===
-
-void dsyevx_(const char* jobz, const char* range, const char* uplo, const int* n,
-             double* a, const int* lda,
-             const double* vl, const double* vu,
-             const int* il, const int* iu,
-             const double* abstol,
-             int* m, double* w, double* z, const int* ldz,
-             double* work, const int* lwork,
-             int* iwork, int* ifail,
-             int* info);
-
-void cheevx_(const char* jobz, const char* range, const char* uplo, const int* n,
-             std::complex<float>* a, const int* lda,
-             const float* vl, const float* vu,
-             const int* il, const int* iu,
-             const float* abstol,
-             int* m, float* w, std::complex<float>* z, const int* ldz,
-             std::complex<float>* work, const int* lwork,
-             float* rwork, int* iwork, int* ifail,
-             int* info);
-
-void zheevx_(const char* jobz, const char* range, const char* uplo, const int* n,
-             std::complex<double>* a, const int* lda,
-             const double* vl, const double* vu,
-             const int* il, const int* iu,
-             const double* abstol,
-             int* m, double* w, std::complex<double>* z, const int* ldz,
-             std::complex<double>* work, const int* lwork,
-             double* rwork, int* iwork, int* ifail,
-             int* info);
-
-// === Selected eigenvalues/vectors: generalized Hermitian ===
-
-void dsygvx_(const int* itype, const char* jobz, const char* range, const char* uplo,
-             const int* n,
-             double* a, const int* lda,
-             double* b, const int* ldb,
-             const double* vl, const double* vu,
-             const int* il, const int* iu,
-             const double* abstol,
-             int* m, double* w, double* z, const int* ldz,
-             double* work, const int* lwork,
-             int* iwork, int* ifail,
-             int* info);
-
-void chegvx_(const int* itype, const char* jobz, const char* range, const char* uplo,
-             const int* n,
-             std::complex<float>* a, const int* lda,
-             std::complex<float>* b, const int* ldb,
-             const float* vl, const float* vu,
-             const int* il, const int* iu,
-             const float* abstol,
-             int* m, float* w, std::complex<float>* z, const int* ldz,
-             std::complex<float>* work, const int* lwork,
-             float* rwork, int* iwork, int* ifail,
-             int* info);
-
-void zhegvx_(const int* itype, const char* jobz, const char* range, const char* uplo,
-             const int* n,
-             std::complex<double>* a, const int* lda,
-             std::complex<double>* b, const int* ldb,
-             const double* vl, const double* vu,
-             const int* il, const int* iu,
-             const double* abstol,
-             int* m, double* w, std::complex<double>* z, const int* ldz,
-             std::complex<double>* work, const int* lwork,
-             double* rwork, int* iwork, int* ifail,
-             int* info);
-
-#ifdef __DSP
-void cpack_zhegvx_driver(const int* itype, const char* jobz, const char* range, const char* uplo,
-             const int* n,
-             std::complex<double>* a, const int* lda,
-             std::complex<double>* b, const int* ldb,
-             const double* vl, const double* vu,
-             const int* il, const int* iu,
-             const double* abstol,
-             int* m, double* w, std::complex<double>* z, const int* ldz,
-             std::complex<double>* work, const int* lwork,
-             double* rwork, int* iwork, int* ifail,
-             int* info);
-#endif
 
 // === Generalized Hermitian: all eigenvalues (simple driver) ===
 
@@ -344,30 +275,31 @@ double zlange_(const char* norm, const int* m, const int* n, const std::complex<
 
 #ifdef GATHER_INFO
 #define zhegvx_ zhegvx_i
-void zhegvx_i(const int* itype,
+template <class Integer>
+void zhegvx_i(const Integer* itype,
               const char* jobz,
               const char* range,
               const char* uplo,
-              const int* n,
+              const Integer* n,
               std::complex<double>* a,
-              const int* lda,
+              const Integer* lda,
               std::complex<double>* b,
-              const int* ldb,
+              const Integer* ldb,
               const double* vl,
               const double* vu,
-              const int* il,
-              const int* iu,
+              const Integer* il,
+              const Integer* iu,
               const double* abstol,
-              int* m,
+              Integer* m,
               double* w,
               std::complex<double>* z,
-              const int* ldz,
+              const Integer* ldz,
               std::complex<double>* work,
-              const int* lwork,
+              const Integer* lwork,
               double* rwork,
-              int* iwork,
-              int* ifail,
-              int* info);
+              Integer* iwork,
+              Integer* ifail,
+              Integer* info);
 #endif // GATHER_INFO
 
 // Class LapackConnector provide the connector to fortran lapack routine.

@@ -271,7 +271,7 @@ struct lapack_heevx<T, DEVICE_CPU> {
         char jobz = 'V';        // Compute eigenvalues and eigenvectors
         char range = 'I';       // Find eigenvalues in index range [il, iu]
         char uplo = 'L';        // Use Lower triangle
-        int info = 0;
+        BlasInt info = 0;
         int found = 0;          // Number of eigenvalues found
         // found should be iu - il + 1, i.e. found = neig
         const int il = 1;
@@ -282,8 +282,8 @@ struct lapack_heevx<T, DEVICE_CPU> {
         int lwork = -1;
         T work_query;
         Real rwork_query;
-        int iwork_query;
-        int ifail_query;
+        BlasInt iwork_query = 0;
+        BlasInt ifail_query = 0;
 
         // Dummy call to get optimal workspace size
         // when lwork = -1
@@ -314,11 +314,9 @@ struct lapack_heevx<T, DEVICE_CPU> {
         Tensor rwork(DataTypeToEnum<Real>::value, DeviceType::CpuDevice, {7 * n});
         rwork.zero();
 
-        Tensor iwork(DataType::DT_INT, DeviceType::CpuDevice, {5 * n});
-        iwork.zero();
+        std::vector<BlasInt> iwork(static_cast<std::size_t>(n) * 5);
 
-        Tensor ifail(DataType::DT_INT, DeviceType::CpuDevice, {n});
-        ifail.zero();
+        std::vector<BlasInt> ifail(n);
 
         // Actual call to heevx
         lapackConnector::heevx(
@@ -331,8 +329,8 @@ struct lapack_heevx<T, DEVICE_CPU> {
             eigen_vec, lda,
             work.data<T>(), lwork,
             rwork.data<Real>(),
-            iwork.data<int>(),
-            ifail.data<int>(),
+            iwork.data(),
+            ifail.data(),
             info);
 
         if (info != 0) {
@@ -414,12 +412,14 @@ struct lapack_hegvx<T, DEVICE_CPU> {
         const int il = 1;
         const int iu = m;
         int found = m; // Found, should be iu - il + 1
-        int info = 0;
+        BlasInt info = 0;
 
         int lwork = -1;
 
         T work_query;
         Real rwork_query;
+        BlasInt iwork_query = 0;
+        BlasInt ifail_query = 0;
 
         // set lwork = -1 to query optimal work size
         lapackConnector::hegvx(
@@ -436,9 +436,13 @@ struct lapack_hegvx<T, DEVICE_CPU> {
                     &work_query,                 // WORK (query)
                     lwork,
                     &rwork_query,                // RWORK (query)
-                    static_cast<int*>(nullptr),  // IWORK (query)
-                    static_cast<int*>(nullptr),  // IFAIL (query)
+                    &iwork_query,  // IWORK (query)
+                    &ifail_query,  // IFAIL (query)
                     info);
+
+        if (info != 0) {
+            throw std::runtime_error("hegvx workspace query failed with info = " + std::to_string(info));
+        }
 
         // !>  If LWORK = -1, then a workspace query is assumed; the routine
         // !>  only calculates the optimal size of the WORK array, returns
@@ -454,11 +458,9 @@ struct lapack_hegvx<T, DEVICE_CPU> {
         Tensor rwork(DataTypeToEnum<Real>::value, DeviceType::CpuDevice, {lrwork});
         rwork.zero();
 
-        const int liwork = 5 * n;
-        Tensor iwork(DataType::DT_INT, DeviceType::CpuDevice, {liwork});
-        iwork.zero();
+        std::vector<BlasInt> iwork(static_cast<std::size_t>(n) * 5);
 
-        std::vector<int> ifail(n);
+        std::vector<BlasInt> ifail(n);
 
         lapackConnector::hegvx(
                     itype, jobz, range, uplo,
@@ -474,7 +476,7 @@ struct lapack_hegvx<T, DEVICE_CPU> {
                     work.data<T>(),              // WORK
                     lwork,
                     rwork.data<Real>(),          // RWORK
-                    iwork.data<int>(),           // IWORK
+                    iwork.data(),           // IWORK
                     ifail.data(),                // IFAIL
                     info);
 
