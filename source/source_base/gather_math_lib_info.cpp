@@ -13,7 +13,7 @@ Results will output to OUT/math_info.log, see ModuleBase::Global_File::make_dir_
 
 #include <iostream>
 
-void zgemm_i(const char *transa,
+extern "C" void zgemm_i(const char *transa,
              const char *transb,
              const int *m,
              const int *n,
@@ -33,7 +33,7 @@ void zgemm_i(const char *transa,
     zgemm_(transa, transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc);
 }
 
-void zaxpy_i(const int *N,
+extern "C" void zaxpy_i(const int *N,
              const std::complex<double> *alpha,
              const std::complex<double> *X,
              const int *incX,
@@ -46,7 +46,7 @@ void zaxpy_i(const int *N,
     zaxpy_(N, alpha, X, incX, Y, incY);
 }
 
-void zhegvx_i(const int *itype,
+extern "C" void zhegvx_i(const int *itype,
               const char *jobz,
               const char *range,
               const char *uplo,

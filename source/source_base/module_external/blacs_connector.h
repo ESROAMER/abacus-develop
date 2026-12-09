@@ -29,7 +29,12 @@
 #ifndef BLACS_CONNECTOR_H
 #define BLACS_CONNECTOR_H
 
+#ifdef MKL_ILP64
+#include "abacus_mkl_bindings.h"
+#endif
+
 #include <complex>
+#include <stdexcept>
 
 extern "C"
 {
@@ -69,6 +74,10 @@ class BlacsConnector
 public:
     static inline void get(int context, int what, int& value)
     {
+        if (what == 1)
+        {
+            throw std::invalid_argument("Cblacs_get message range requires two output integers");
+        }
         Cblacs_get(context, what, &value);
     }
 
@@ -149,10 +158,15 @@ void Cxgebr2d(int ConTxt, char *scope, char *top, int m, int n, T *A, int lda, i
 
 #ifdef __MPI
 #include <mpi.h>
+#ifdef MKL_ILP64
+using BlacsHandle = MKL_INT;
+#else
+using BlacsHandle = int;
+#endif
 extern "C"
 {
-    int Csys2blacs_handle(MPI_Comm SysCtxt);
-    MPI_Comm Cblacs2sys_handle(int BlacsCtxt);
+    BlacsHandle Csys2blacs_handle(MPI_Comm SysCtxt);
+    MPI_Comm Cblacs2sys_handle(BlacsHandle BlacsCtxt);
 }
 #endif // __MPI
 

@@ -1,6 +1,10 @@
 #ifndef SCALAPACK_CONNECTOR_H
 #define SCALAPACK_CONNECTOR_H
 
+#ifdef MKL_ILP64
+#include "abacus_mkl_bindings.h"
+#endif
+
 #include <limits>
 // =========================================================
 // Tolerances for LAPACK/ScaLAPACK eigenvalue routines
@@ -122,7 +126,7 @@ extern "C"
     void pzgesv_(
             const int *n, const int *nrhs,
             const std::complex<double> *A, const int *ia, const int *ja, const int *desca,
-            int *ipiv, std::complex<double>* B, const int* ib, const int* jb, const int*descb, const int *info
+            int *ipiv, std::complex<double>* B, const int* ib, const int* jb, const int*descb, int *info
         );
 
     void pdgesv_(
@@ -167,7 +171,7 @@ extern "C"
     void pzgetri_(
         const int *n, 
         const std::complex<double> *A, const int *ia, const int *ja, const int *desca,
-        int *ipiv, const std::complex<double> *work, const int *lwork, const int *iwork, const int *liwork, const int *info);
+        int *ipiv, const std::complex<double> *work, const int *lwork, int *iwork, const int *liwork, int *info);
 
     void pzgeadd_(
         const char *transa,
@@ -420,7 +424,7 @@ public:
     void getri(
         const int n, 
         const std::complex<double> *A, const int ia, const int ja, const int *desca, int *ipiv, 
-        const std::complex<double> *work, const int *lwork, const int *iwork, const int *liwork, int *info)
+        const std::complex<double> *work, const int *lwork, int *iwork, const int *liwork, int *info)
     {
         pzgetri_(&n, A, &ia, &ja, desca, ipiv, work, lwork, iwork, liwork, info);
     }

@@ -26,8 +26,8 @@ namespace dense
 std::size_t SerialGvWorkspace::storage_bytes() const
 {
     return h_.buffer().GetAllocatedBytes() + g_.buffer().GetAllocatedBytes() + work_.buffer().GetAllocatedBytes() +
-           real_work_.buffer().GetAllocatedBytes() + int_work_.capacity() * sizeof(int) +
-           failures_.capacity() * sizeof(int);
+           real_work_.buffer().GetAllocatedBytes() + int_work_.capacity() * sizeof(Integer) +
+           failures_.capacity() * sizeof(Integer);
 }
 
 int SerialGvWorkspace::solve(
@@ -35,15 +35,20 @@ int SerialGvWorkspace::solve(
 {
     ModuleBase::timer::Scope timer("SerialGvWorkspace", "solve");
     const int64_t square = static_cast<int64_t>(dimension) * dimension;
-    const int type = 1;
+    const Integer n = dimension;
+    const Integer last = wanted;
+    const Integer one = 1;
     const char job = 'V';
     const char range = 'I';
     const char triangle = 'U';
-    const double bound = 0;
-    const double tolerance = 0;
-    const int first = 1;
-    int found = 0;
-    int info = 0;
+    const double zero = 0;
+    Integer found = 0;
+    Integer info = 0;
+    const auto solve_selected = [&](Wide* work, Integer lwork) {
+        zhegvx_(&one, &job, &range, &triangle, &n, h_.data<Wide>(), &n, g_.data<Wide>(), &n,
+                &zero, &zero, &one, &last, &zero, &found, values, vectors, &n, work, &lwork,
+                real_work_.data<double>(), int_work_.data(), failures_.data(), &info);
+    };
     if (dimension > capacity_dimension_)
     {
         h_.resize({square});
@@ -52,43 +57,20 @@ int SerialGvWorkspace::solve(
         real_work_.resize({real_work_size});
         int_work_.resize(static_cast<std::size_t>(5) * dimension);
         failures_.resize(dimension);
-        const int query_size = -1;
         Wide query(0);
-        ct::lapackConnector::hegvx(type,
-            job,
-            range,
-            triangle,
-            dimension,
-            h_.data<Wide>(),
-            dimension,
-            g_.data<Wide>(),
-            dimension,
-            bound,
-            bound,
-            first,
-            wanted,
-            tolerance,
-            &found,
-            values,
-            vectors,
-            dimension,
-            &query,
-            query_size,
-            real_work_.data<double>(),
-            int_work_.data(),
-            failures_.data(),
-            info);
+        solve_selected(&query, -1);
         if (info != 0)
         {
-            return info;
+            return static_cast<int>(info);
         }
         const double requested = query.real();
-        if (!std::isfinite(requested) || requested > std::numeric_limits<int>::max() ||
-            dimension > std::numeric_limits<int>::max() / 2)
+        if (!std::isfinite(requested) || requested < 1 ||
+            requested >= std::ldexp(1.0, std::numeric_limits<Integer>::digits) ||
+            n > std::numeric_limits<Integer>::max() / 2)
         {
             return -1001;
         }
-        work_size_ = std::max(2 * dimension, static_cast<int>(requested));
+        work_size_ = std::max<Integer>(2 * n, static_cast<Integer>(requested));
         work_.resize({work_size_});
         capacity_dimension_ = dimension;
     }
@@ -96,35 +78,16 @@ int SerialGvWorkspace::solve(
     ModuleBase::Memory::record("RR::serial_gv", bytes, false);
     std::copy_n(h, square, h_.data<Wide>());
     std::copy_n(g, square, g_.data<Wide>());
-    ct::lapackConnector::hegvx(type,
-        job,
-        range,
-        triangle,
-        dimension,
-        h_.data<Wide>(),
-        dimension,
-        g_.data<Wide>(),
-        dimension,
-        bound,
-        bound,
-        first,
-        wanted,
-        tolerance,
-        &found,
-        values,
-        vectors,
-        dimension,
-        work_.data<Wide>(),
-        work_size_,
-        real_work_.data<double>(),
-        int_work_.data(),
-        failures_.data(),
-        info);
+    solve_selected(work_.data<Wide>(), work_size_);
     if (info == 0 && found != wanted)
     {
         return -1002;
     }
-    return info;
+    if (info > std::numeric_limits<int>::max())
+    {
+        throw std::overflow_error("LAPACK status exceeds the solver's int interface");
+    }
+    return static_cast<int>(info);
 }
 
 #ifdef __MPI

@@ -8,6 +8,8 @@
 #include <cassert>
 #include <cmath>
 #include <numeric>
+#include <limits>
+#include <stdexcept>
 #include <utility>
 
 Parallel_Blkcyclic::~Parallel_Blkcyclic()
@@ -103,7 +105,7 @@ MPI_Comm Parallel_Blkcyclic::comm() const
         return MPI_COMM_NULL;
     }
 
-    int sys_ctxt = 0;
+    BlacsHandle sys_ctxt = 0;
     Cblacs_get(ictxt_, BLACS_WHAT_SYSTEM_CONTEXT, &sys_ctxt);
     // blacs_get with "what" = 10 takes a BLACS context and returns the index
     // of the associated system context (MPI communicator) that can be used by
@@ -128,9 +130,14 @@ void Parallel_Blkcyclic::init_grid(const MPI_Comm comm, const bool swap_grid)
     }
 
     // initialize the BLACS grid accordingly
-    ictxt_ = Csys2blacs_handle(comm);
+    BlacsHandle context = Csys2blacs_handle(comm);
     char order = 'R'; // row-major
-    Cblacs_gridinit(&ictxt_, &order, nrproc_, ncproc_);
+    Cblacs_gridinit(&context, &order, nrproc_, ncproc_);
+    if (context > std::numeric_limits<int>::max() || context < std::numeric_limits<int>::min())
+    {
+        throw std::overflow_error("BLACS grid context exceeds descriptor integer range");
+    }
+    ictxt_ = static_cast<int>(context);
     Cblacs_gridinfo(ictxt_, &nrproc_, &ncproc_, &irproc_, &icproc_);
 }
 

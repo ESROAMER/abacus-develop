@@ -134,7 +134,7 @@ endif()
 
 # BLAS and FFTW libraries
 if(MKL_FOUND)
-  set(ABACUS_BLAS_VENDOR "MKL")
+  set(ABACUS_BLAS_VENDOR "MKL (${MKL_INTERFACE})")
   set(ABACUS_FFTW_VERSION "Using MKL")
   set(ABACUS_MKL_SUPPORT "yes (version unknown)")
   find_path(

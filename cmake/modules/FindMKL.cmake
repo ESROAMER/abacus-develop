@@ -1,7 +1,9 @@
 # Find the oneMKL components used by ABACUS.
 #
-# ABACUS uses the LP64 BLAS/LAPACK, FFTW3 and, with MPI, BLACS/ScaLAPACK
-# interfaces directly.  This module therefore provides complete link closures:
+# LP64 uses the original Fortran interfaces. With MKL_INTERFACE=ilp64,
+# Python generates width conversions from the same declarations at configure
+# time. MPI retains its C ABI; select an ELPA built for the same math width.
+# This module provides the complete link closures:
 #
 #   abacus::mkl              BLAS, LAPACK and FFTW3 compatibility interfaces
 #   abacus::mkl_scalapack    abacus::mkl plus BLACS, ScaLAPACK and MPI
@@ -10,6 +12,7 @@
 # Search roots: MKLROOT, MKL_ROOT, or the MKLROOT environment variable.
 #
 # Optional cache variables:
+#   MKL_INTERFACE  lp64 (default) or ilp64
 #   MKL_LINK       AUTO (default), static, or dynamic
 #   MKL_MPI        AUTO (default), openmpi, intelmpi, or mpich
 #
@@ -33,19 +36,19 @@ if(TARGET abacus::mkl)
   return()
 endif()
 
-# ABACUS declares and calls LP64 Fortran-style symbols directly, so ILP64 is not
-# ABI-compatible with its integer arguments.
-if(DEFINED MKL_INTERFACE)
-  string(TOLOWER "${MKL_INTERFACE}" _mkl_integer_interface)
-  if(NOT _mkl_integer_interface STREQUAL "lp64")
-    message(FATAL_ERROR "ABACUS supports only MKL_INTERFACE=lp64.")
-  endif()
+set(MKL_INTERFACE
+    lp64
+    CACHE STRING "oneMKL integer interface: lp64 or ilp64")
+set_property(CACHE MKL_INTERFACE PROPERTY STRINGS lp64 ilp64)
+string(TOLOWER "${MKL_INTERFACE}" _mkl_integer)
+if(NOT _mkl_integer MATCHES "^(lp64|ilp64)$")
+  message(FATAL_ERROR "MKL_INTERFACE must be lp64 or ilp64.")
 endif()
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-  set(_mkl_interface_name mkl_gf_lp64)
+  set(_mkl_interface_name mkl_gf_${_mkl_integer})
 else()
-  set(_mkl_interface_name mkl_intel_lp64)
+  set(_mkl_interface_name mkl_intel_${_mkl_integer})
 endif()
 
 set(_mkl_root_hints "${MKLROOT}" "${MKL_ROOT}" "$ENV{MKLROOT}")
@@ -99,7 +102,7 @@ if(ENABLE_MPI)
     message(FATAL_ERROR "MKL_MPI must be AUTO, openmpi, intelmpi, or mpich.")
   endif()
 
-  set(_mkl_blacs_name mkl_blacs_${_mkl_mpi}_lp64)
+  set(_mkl_blacs_name mkl_blacs_${_mkl_mpi}_${_mkl_integer})
 endif()
 
 # These are result variables of this finder, not user configuration inputs.
@@ -180,7 +183,7 @@ find_library(
 if(ENABLE_MPI)
   find_library(
     _abacus_mkl_scalapack
-    NAMES mkl_scalapack_lp64
+    NAMES mkl_scalapack_${_mkl_integer}
     PATHS ${_mkl_root_hints}
     PATH_SUFFIXES lib/intel64 lib
     NO_DEFAULT_PATH)
@@ -267,10 +270,48 @@ if(MKL_FOUND)
   _mkl_link_group(_mkl_base ${_mkl_base_archives})
 
   # Imported interfaces also propagate into dependency compile/link probes.
+  set(_mkl_serial_bridge)
+  set(_mkl_cluster_bridge)
+  if(_mkl_integer STREQUAL "ilp64")
+    find_package(Python3 3.6 REQUIRED COMPONENTS Interpreter)
+    set(_source "${CMAKE_CURRENT_LIST_DIR}/../../source")
+    set(_generator "${CMAKE_CURRENT_LIST_DIR}/../generate_mkl_interface.py")
+    set(_generated "${CMAKE_CURRENT_BINARY_DIR}/mkl-abi")
+    file(MAKE_DIRECTORY "${_generated}")
+    set(_mode)
+    set(_groups serial)
+    if(ENABLE_MPI)
+      set(_mode --mpi)
+      list(APPEND _groups cluster)
+    endif()
+    execute_process(COMMAND "${Python3_EXECUTABLE}" "${_generator}" "${_source}"
+                            "${_generated}" ${_mode} RESULT_VARIABLE _status)
+    if(NOT _status EQUAL 0)
+      message(FATAL_ERROR "Could not generate the MKL ILP64 interfaces.")
+    endif()
+    file(STRINGS "${_generated}/inputs.txt" _headers)
+    set_property(
+      DIRECTORY
+      APPEND
+      PROPERTY CMAKE_CONFIGURE_DEPENDS "${_generator}" ${_headers})
+    foreach(_group IN LISTS _groups)
+      set(_bridge abacus_mkl_${_group}_integer)
+      add_library(${_bridge} STATIC "${_generated}/abacus_mkl_${_group}.cpp")
+      set_target_properties(${_bridge} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+      target_compile_features(${_bridge} PRIVATE cxx_std_11)
+      target_compile_definitions(${_bridge} PRIVATE MKL_ILP64)
+      target_include_directories(
+        ${_bridge} PRIVATE "${MKL_INCLUDE}"
+                           "${_source}/source_base/module_external")
+      set(_mkl_${_group}_bridge ${_bridge})
+    endforeach()
+  endif()
+
   add_library(abacus::mkl INTERFACE IMPORTED GLOBAL)
   target_include_directories(abacus::mkl INTERFACE "${MKL_INCLUDE}"
-                                                 "${MKL_FFTW_INCLUDE}")
-  target_link_libraries(abacus::mkl INTERFACE ${_mkl_base} ${_mkl_runtime})
+                                                   "${MKL_FFTW_INCLUDE}")
+  target_link_libraries(abacus::mkl INTERFACE ${_mkl_serial_bridge}
+                                              ${_mkl_base} ${_mkl_runtime})
 
   if(ENABLE_MPI)
     add_library(abacus_mkl_scalapack INTERFACE)
@@ -281,16 +322,35 @@ if(MKL_FOUND)
       _mkl_link_group(_mkl_cluster ${MKL_SCALAPACK} ${MKL_BLACS}
                       ${_mkl_base_archives})
       target_link_libraries(
-        abacus_mkl_scalapack INTERFACE ${_mkl_cluster} MPI::MPI_CXX
-                                       ${_mkl_runtime})
+        abacus_mkl_scalapack
+        INTERFACE ${_mkl_cluster_bridge} ${_mkl_serial_bridge} ${_mkl_cluster}
+                  MPI::MPI_CXX ${_mkl_runtime})
     else()
       target_link_libraries(
-        abacus_mkl_scalapack INTERFACE ${MKL_SCALAPACK} ${MKL_BLACS}
-                                       abacus::mkl MPI::MPI_CXX)
+        abacus_mkl_scalapack INTERFACE ${_mkl_cluster_bridge} ${MKL_SCALAPACK}
+                                       ${MKL_BLACS} abacus::mkl MPI::MPI_CXX)
     endif()
     set(MKL_LIBRARIES abacus::mkl_scalapack)
   else()
     set(MKL_LIBRARIES abacus::mkl)
+  endif()
+  if(_mkl_serial_bridge)
+    if(MSVC)
+      set(_mkl_include_flag /FI)
+    else()
+      set(_mkl_include_flag -include)
+    endif()
+    foreach(_target IN ITEMS abacus::mkl abacus_mkl_scalapack)
+      if(TARGET ${_target})
+        target_include_directories(${_target} INTERFACE "${_generated}")
+        target_compile_definitions(${_target} INTERFACE MKL_ILP64)
+        target_compile_options(
+          ${_target}
+          INTERFACE
+            "$<$<COMPILE_LANGUAGE:CXX>:${_mkl_include_flag}${_generated}/abacus_mkl_bindings.h>"
+        )
+      endif()
+    endforeach()
   endif()
 endif()
 

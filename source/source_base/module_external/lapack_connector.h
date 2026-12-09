@@ -22,6 +22,7 @@
 #ifndef LAPACK_CONNECTOR_HPP
 #define LAPACK_CONNECTOR_HPP
 
+#include "source_base/module_container/base/third_party/lapack.h"
 #include <new>
 #include <stdexcept>
 #include <iostream>
@@ -63,102 +64,8 @@
 // If you need a LAPACK function that is not included here, feel free to add its declaration as needed.
 extern "C"
 {
-// === Generalized Hermitian-definite eigenproblems ===
-void dsygvd_(const int* itype, const char* jobz, const char* uplo, const int* n,
-             double* a, const int* lda,
-             double* b, const int* ldb,
-             double* w,
-             double* work, const int* lwork,
-             int* iwork, const int* liwork,
-             int* info);
-
-void chegvd_(const int* itype, const char* jobz, const char* uplo, const int* n,
-             std::complex<float>* a, const int* lda,
-             std::complex<float>* b, const int* ldb,
-             float* w,
-             std::complex<float>* work, const int* lwork,
-             float* rwork, const int* lrwork,
-             int* iwork, const int* liwork,
-             int* info);
-
-void zhegvd_(const int* itype, const char* jobz, const char* uplo, const int* n,
-             std::complex<double>* a, const int* lda,
-             std::complex<double>* b, const int* ldb,
-             double* w,
-             std::complex<double>* work, const int* lwork,
-             double* rwork, const int* lrwork,
-             int* iwork, const int* liwork,
-             int* info);
-
-// === Selected eigenvalues/vectors: standard Hermitian ===
-
-void dsyevx_(const char* jobz, const char* range, const char* uplo, const int* n,
-             double* a, const int* lda,
-             const double* vl, const double* vu,
-             const int* il, const int* iu,
-             const double* abstol,
-             int* m, double* w, double* z, const int* ldz,
-             double* work, const int* lwork,
-             int* iwork, int* ifail,
-             int* info);
-
-void cheevx_(const char* jobz, const char* range, const char* uplo, const int* n,
-             std::complex<float>* a, const int* lda,
-             const float* vl, const float* vu,
-             const int* il, const int* iu,
-             const float* abstol,
-             int* m, float* w, std::complex<float>* z, const int* ldz,
-             std::complex<float>* work, const int* lwork,
-             float* rwork, int* iwork, int* ifail,
-             int* info);
-
-void zheevx_(const char* jobz, const char* range, const char* uplo, const int* n,
-             std::complex<double>* a, const int* lda,
-             const double* vl, const double* vu,
-             const int* il, const int* iu,
-             const double* abstol,
-             int* m, double* w, std::complex<double>* z, const int* ldz,
-             std::complex<double>* work, const int* lwork,
-             double* rwork, int* iwork, int* ifail,
-             int* info);
 
 // === Selected eigenvalues/vectors: generalized Hermitian ===
-
-void dsygvx_(const int* itype, const char* jobz, const char* range, const char* uplo,
-             const int* n,
-             double* a, const int* lda,
-             double* b, const int* ldb,
-             const double* vl, const double* vu,
-             const int* il, const int* iu,
-             const double* abstol,
-             int* m, double* w, double* z, const int* ldz,
-             double* work, const int* lwork,
-             int* iwork, int* ifail,
-             int* info);
-
-void chegvx_(const int* itype, const char* jobz, const char* range, const char* uplo,
-             const int* n,
-             std::complex<float>* a, const int* lda,
-             std::complex<float>* b, const int* ldb,
-             const float* vl, const float* vu,
-             const int* il, const int* iu,
-             const float* abstol,
-             int* m, float* w, std::complex<float>* z, const int* ldz,
-             std::complex<float>* work, const int* lwork,
-             float* rwork, int* iwork, int* ifail,
-             int* info);
-
-void zhegvx_(const int* itype, const char* jobz, const char* range, const char* uplo,
-             const int* n,
-             std::complex<double>* a, const int* lda,
-             std::complex<double>* b, const int* ldb,
-             const double* vl, const double* vu,
-             const int* il, const int* iu,
-             const double* abstol,
-             int* m, double* w, std::complex<double>* z, const int* ldz,
-             std::complex<double>* work, const int* lwork,
-             double* rwork, int* iwork, int* ifail,
-             int* info);
 
 #ifdef __DSP
 void cpack_zhegvx_driver(const int* itype, const char* jobz, const char* range, const char* uplo,
@@ -176,27 +83,12 @@ void cpack_zhegvx_driver(const int* itype, const char* jobz, const char* range, 
 
 // === Generalized Hermitian: all eigenvalues (simple driver) ===
 
-void dsygv_(const int* itype, const char* jobz, const char* uplo, const int* n,
-            double* a, const int* lda,
-            double* b, const int* ldb,
-            double* w,
-            double* work, const int* lwork,
-            int* info);
-
 void chegv_(const int* itype, const char* jobz, const char* uplo, const int* n,
             std::complex<float>* a, const int* lda,
             std::complex<float>* b, const int* ldb,
             float* w,
             std::complex<float>* work, const int* lwork,
             float* rwork,
-            int* info);
-
-void zhegv_(const int* itype, const char* jobz, const char* uplo, const int* n,
-            std::complex<double>* a, const int* lda,
-            std::complex<double>* b, const int* ldb,
-            double* w,
-            std::complex<double>* work, const int* lwork,
-            double* rwork,
             int* info);
 
 // === Standard Hermitian eigenproblem ===
@@ -210,58 +102,6 @@ void zhegv_(const int* itype, const char* jobz, const char* uplo, const int* n,
                 float* work,
                 const int* lwork,
                 int* info);
-    void dsyev_(const char* jobz,
-                const char* uplo,
-                const int* n,
-                double* a,
-                const int* lda,
-                double* w,
-                double* work,
-                const int* lwork,
-                int* info);
-
-void cheev_(const char* jobz, const char* uplo, const int* n,
-            std::complex<float>* a, const int* lda,
-            float* w,
-            std::complex<float>* work, const int* lwork,
-            float* rwork,
-            int* info);
-
-void zheev_(const char* jobz, const char* uplo, const int* n,
-            std::complex<double>* a, const int* lda,
-            double* w,
-            std::complex<double>* work, const int* lwork,
-            double* rwork,
-            int* info);
-
-// === General (non-Hermitian) eigenproblem ===
-
-void dgeev_(const char* jobvl, const char* jobvr, const int* n,
-            double* a, const int* lda,
-            double* wr, double* wi,
-            double* vl, const int* ldvl,
-            double* vr, const int* ldvr,
-            double* work, const int* lwork,
-            int* info);
-
-void zgeev_(const char* jobvl, const char* jobvr, const int* n,
-            std::complex<double>* a, const int* lda,
-            std::complex<double>* w,
-            std::complex<double>* vl, const int* ldvl,
-            std::complex<double>* vr, const int* ldvr,
-            std::complex<double>* work, const int* lwork,
-            double* rwork,
-            int* info);
-
-// === Matrix inversion (LU) ===
-
-void dgetrf_(const int* m, const int* n, double* a, const int* lda,
-             int* ipiv, int* info);
-
-void dgetri_(const int* n, double* a, const int* lda,
-             const int* ipiv,
-             double* work, const int* lwork,
-             int* info);
 
 // === Symmetric indefinite inversion (Bunch-Kaufman) ===
 
@@ -270,29 +110,6 @@ void dsytrf_(const char* uplo, const int* n, double* a, const int* lda,
 
 void dsytri_(const char* uplo, const int* n, double* a, const int* lda,
              const int* ipiv, double* work, int* info);
-
-// === Cholesky factorization & inversion ===
-
-void spotrf_(const char* uplo, const int* n, float* a, const int* lda, int* info);
-void dpotrf_(const char* uplo, const int* n, double* a, const int* lda, int* info);
-void cpotrf_(const char* uplo, const int* n, std::complex<float>* a, const int* lda, int* info);
-void zpotrf_(const char* uplo, const int* n, std::complex<double>* a, const int* lda, int* info);
-
-void spotri_(const char* uplo, const int* n, float* a, const int* lda, int* info);
-void dpotri_(const char* uplo, const int* n, double* a, const int* lda, int* info);
-void cpotri_(const char* uplo, const int* n, std::complex<float>* a, const int* lda, int* info);
-void zpotri_(const char* uplo, const int* n, std::complex<double>* a, const int* lda, int* info);
-
-// === Complex LU inversion ===
-
-void zgetrf_(const int* m, const int* n, std::complex<double>* a, const int* lda,
-             int* ipiv, int* info);
-
-void zgetri_(const int* n, std::complex<double>* a, const int* lda,
-             const int* ipiv,
-             std::complex<double>* work, const int* lwork,
-             int* info);
-
 
 // === Tridiagonal eigen solvers ===
 
@@ -339,8 +156,9 @@ double zlange_(const char* norm, const int* m, const int* n, const std::complex<
 }  // extern "C"
 
 #ifdef GATHER_INFO
+#undef zhegvx_
 #define zhegvx_ zhegvx_i
-void zhegvx_i(const int* itype,
+extern "C" void zhegvx_i(const int* itype,
               const char* jobz,
               const char* range,
               const char* uplo,

@@ -16,6 +16,10 @@
 #ifndef BASE_THIRD_PARTY_LAPACK_H_
 #define BASE_THIRD_PARTY_LAPACK_H_
 
+#ifdef MKL_ILP64
+#include "abacus_mkl_bindings.h"
+#endif
+
 #include <complex>
 
 

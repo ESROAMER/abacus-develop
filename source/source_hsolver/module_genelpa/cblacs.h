@@ -5,7 +5,12 @@
     // Initialization
 #include "mpi.h"
 #include <complex>
+#ifdef MKL_ILP64
+#include <mkl_types.h>
+MKL_INT Csys2blacs_handle(MPI_Comm SysCtxt);
+#else
 int Csys2blacs_handle(MPI_Comm SysCtxt);
+#endif
 void Cblacs_pinfo(int *myid, int *nprocs);
 void Cblacs_get(int icontxt, int what, int *val);
 void Cblacs_gridinit(int* icontxt, char *layout, int nprow, int npcol);

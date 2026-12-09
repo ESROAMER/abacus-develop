@@ -1,6 +1,7 @@
 #ifndef HSOLVER_DENSE_EIGENSOLVER_H
 #define HSOLVER_DENSE_EIGENSOLVER_H
 
+#include "source_base/module_container/base/third_party/blas.h"
 #include "source_base/module_container/ATen/core/tensor.h"
 #include <complex>
 #include <cstddef>
@@ -27,14 +28,15 @@ struct SerialGvWorkspace
     std::size_t storage_bytes() const;
 
   private:
+    using Integer = container::BlasConnector::Integer;
     int capacity_dimension_ = 0;
-    int work_size_ = 0;
+    Integer work_size_ = 0;
     ct::Tensor h_{ct::DataType::DT_COMPLEX_DOUBLE, ct::DeviceType::CpuDevice, {0}};
     ct::Tensor g_{ct::DataType::DT_COMPLEX_DOUBLE, ct::DeviceType::CpuDevice, {0}};
     ct::Tensor work_{ct::DataType::DT_COMPLEX_DOUBLE, ct::DeviceType::CpuDevice, {0}};
     ct::Tensor real_work_{ct::DataType::DT_DOUBLE, ct::DeviceType::CpuDevice, {0}};
-    std::vector<int> int_work_;
-    std::vector<int> failures_;
+    std::vector<Integer> int_work_;
+    std::vector<Integer> failures_;
 };
 
 /** ScaLAPACK generalized eigensolver with reusable block-cyclic storage and workspace.
