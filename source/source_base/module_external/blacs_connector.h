@@ -31,11 +31,16 @@
 
 #include <complex>
 #include <type_traits>
+#ifdef MKL_ILP64
+#include <limits>
+#include <stdexcept>
+#endif
 #include "blas_int.h"
 
-// BLACS takes the context and dimensions by value for these routines.
+// Native BLACS integer arguments follow the selected math ABI.
 extern "C"
 {
+    void Cblacs_gridinit(BlasInt* context, char* layout, BlasInt nprow, BlasInt npcol);
     void Cblacs_gridexit(BlasInt context);
     void Cblacs_exit(BlasInt not_done);
     void Cblacs_barrier(BlasInt context, char* scope);
@@ -71,7 +76,6 @@ extern "C"
     void Cblacs_gridmap(int* icontxt, int *usermap, int ldumap, int nprow, int npcol);
         // Informational and Miscellaneous
     void Cblacs_gridinfo(int icontxt, int* nprow, int *npcol, int *myprow, int *mypcol);
-    void Cblacs_gridinit(int* icontxt, char* layout, int nprow, int npcol);
     int Cblacs_pnum(int icontxt, int prow, int pcol);
     void Cblacs_pcoord(int icontxt, int pnum, int *prow, int *pcol);
 
@@ -88,6 +92,23 @@ extern "C"
 class BlacsConnector
 {
 public:
+    // Transfer a newly created grid into ABACUS's int-based descriptor.
+    // Release an unrepresentable valid grid while its full handle is available.
+    static int checked_grid_context(BlasInt context)
+    {
+#ifdef MKL_ILP64
+        if (context < std::numeric_limits<int>::min() || context > std::numeric_limits<int>::max())
+        {
+            if (context >= 0)
+            {
+                Cblacs_gridexit(context);
+            }
+            throw std::overflow_error("BLACS grid context does not fit in int");
+        }
+#endif
+        return static_cast<int>(context);
+    }
+
     static inline void get(int context, int what, int& value)
     {
         Cblacs_get(context, what, &value);
@@ -109,6 +130,16 @@ public:
         Cblacs_gridinfo(context, &nprow, &npcol, &myprow, &mypcol);
     }
 };
+
+#ifdef MKL_ILP64
+// Compatibility for callers that already store the input context in an int.
+inline void Cblacs_gridinit(int* context, char* layout, int nprow, int npcol)
+{
+    BlasInt native_context = *context;
+    Cblacs_gridinit(&native_context, layout, nprow, npcol);
+    *context = BlacsConnector::checked_grid_context(native_context);
+}
+#endif
 
 // unified interface for broadcast
 template <typename T>
@@ -172,9 +203,7 @@ void Cxgebr2d(int ConTxt, char *scope, char *top, int m, int n, T *A, int lda, i
 #include <mpi.h>
 extern "C"
 {
-#ifndef MKL_ILP64
-    int Csys2blacs_handle(MPI_Comm SysCtxt);
-#endif
+    BlasInt Csys2blacs_handle(MPI_Comm comm);
     MPI_Comm Cblacs2sys_handle(BlasInt context);
 }
 #endif // __MPI

@@ -4,6 +4,8 @@
 #include "source_base/module_external/blacs_connector.h"
 
 #include <gtest/gtest.h>
+#include <limits>
+#include <stdexcept>
 #include <type_traits>
 
 TEST(BlasAbi, GemmUsesCallerLeadingDimension)
@@ -36,4 +38,16 @@ TEST(BlasAbi, BlacsByValueArgumentsUseMathIntegerWidth)
     EXPECT_TRUE((std::is_same<decltype(&Cdgebs2d), Send>::value));
     EXPECT_TRUE((std::is_same<decltype(&Cdgebr2d), Receive>::value));
     EXPECT_TRUE((std::is_same<decltype(&Cblacs_gridexit), void (*)(BlasInt)>::value));
+}
+
+TEST(BlasAbi, GridContextFitsDescriptor)
+{
+    const int lowest = std::numeric_limits<int>::min();
+    const int highest = std::numeric_limits<int>::max();
+    EXPECT_EQ(-1, BlacsConnector::checked_grid_context(-1));
+    EXPECT_EQ(lowest, BlacsConnector::checked_grid_context(lowest));
+    EXPECT_EQ(highest, BlacsConnector::checked_grid_context(highest));
+#ifdef MKL_ILP64
+    EXPECT_THROW(BlacsConnector::checked_grid_context(static_cast<BlasInt>(lowest) - 1), std::overflow_error);
+#endif
 }

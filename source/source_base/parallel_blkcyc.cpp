@@ -103,7 +103,7 @@ MPI_Comm Parallel_Blkcyclic::comm() const
         return MPI_COMM_NULL;
     }
 
-    int sys_ctxt = 0;
+    BlasInt sys_ctxt = 0;
     Cblacs_get(ictxt_, BLACS_WHAT_SYSTEM_CONTEXT, &sys_ctxt);
     // blacs_get with "what" = 10 takes a BLACS context and returns the index
     // of the associated system context (MPI communicator) that can be used by
@@ -128,9 +128,10 @@ void Parallel_Blkcyclic::init_grid(const MPI_Comm comm, const bool swap_grid)
     }
 
     // initialize the BLACS grid accordingly
-    ictxt_ = Csys2blacs_handle(comm);
+    BlasInt context = Csys2blacs_handle(comm);
     char order = 'R'; // row-major
-    Cblacs_gridinit(&ictxt_, &order, nrproc_, ncproc_);
+    Cblacs_gridinit(&context, &order, nrproc_, ncproc_);
+    ictxt_ = BlacsConnector::checked_grid_context(context);
     Cblacs_gridinfo(ictxt_, &nrproc_, &ncproc_, &irproc_, &icproc_);
 }
 

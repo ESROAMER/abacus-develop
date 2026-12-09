@@ -4,25 +4,16 @@
 #include <vector>
 #include "blas_int.h"
 
-#ifdef __MPI
-#include <mpi.h>
-#endif
-
 extern "C"
 {
 void abacus_mkl_Cblacs_pinfo(MKL_INT*, MKL_INT*) __asm__("Cblacs_pinfo");
-void abacus_mkl_Cblacs_get(MKL_INT, MKL_INT, MKL_INT*) __asm__("Cblacs_get");
+void Cblacs_get(BlasInt context, BlasInt what, BlasInt* value);
 void abacus_mkl_Cblacs_gridinfo(MKL_INT, MKL_INT*, MKL_INT*, MKL_INT*, MKL_INT*) __asm__("Cblacs_gridinfo");
-void abacus_mkl_Cblacs_gridinit(MKL_INT*, char*, MKL_INT, MKL_INT) __asm__("Cblacs_gridinit");
 MKL_INT abacus_mkl_Cblacs_pnum(MKL_INT, MKL_INT, MKL_INT) __asm__("Cblacs_pnum");
 void abacus_mkl_Cblacs_pcoord(MKL_INT, MKL_INT, MKL_INT*, MKL_INT*) __asm__("Cblacs_pcoord");
 
 void abacus_mkl_Cigebs2d(MKL_INT, char*, char*, MKL_INT, MKL_INT, MKL_INT*, MKL_INT) __asm__("Cigebs2d");
 void abacus_mkl_Cigebr2d(MKL_INT, char*, char*, MKL_INT, MKL_INT, MKL_INT*, MKL_INT, MKL_INT, MKL_INT) __asm__("Cigebr2d");
-
-#ifdef __MPI
-MKL_INT abacus_mkl_Csys2blacs_handle(MPI_Comm) __asm__("Csys2blacs_handle");
-#endif
 }
 
 extern "C" void abacus_mkl_gridmap(MKL_INT*, MKL_INT*, MKL_INT, MKL_INT, MKL_INT) __asm__("Cblacs_gridmap");
@@ -62,7 +53,7 @@ inline void Cblacs_pinfo(int* myid, int* nprocs)
 inline void Cblacs_get(int icontxt, int what, int* val)
 {
     MKL_INT val64 = 0;
-    abacus_mkl_Cblacs_get(static_cast<MKL_INT>(icontxt), static_cast<MKL_INT>(what), &val64);
+    Cblacs_get(icontxt, what, &val64);
     *val = static_cast<int>(val64);
 }
 
@@ -74,13 +65,6 @@ inline void Cblacs_gridinfo(int icontxt, int* nprow, int* npcol, int* myprow, in
     *npcol = static_cast<int>(npcol64);
     *myprow = static_cast<int>(myprow64);
     *mypcol = static_cast<int>(mypcol64);
-}
-
-inline void Cblacs_gridinit(int* icontxt, char* layout, int nprow, int npcol)
-{
-    MKL_INT context64 = static_cast<MKL_INT>(*icontxt);
-    abacus_mkl_Cblacs_gridinit(&context64, layout, static_cast<MKL_INT>(nprow), static_cast<MKL_INT>(npcol));
-    *icontxt = static_cast<int>(context64);
 }
 
 inline int Cblacs_pnum(int icontxt, int prow, int pcol)
@@ -95,14 +79,6 @@ inline void Cblacs_pcoord(int icontxt, int pnum, int* prow, int* pcol)
     *prow = static_cast<int>(prow64);
     *pcol = static_cast<int>(pcol64);
 }
-
-#ifdef __MPI
-inline int Csys2blacs_handle(MPI_Comm sys_ctxt)
-{
-    return static_cast<int>(abacus_mkl_Csys2blacs_handle(sys_ctxt));
-}
-
-#endif
 
 inline void Cigebs2d(int ctxt, char* scope, char* top, int m, int n, int* a, int lda)
 {
