@@ -40,6 +40,7 @@
 // Native BLACS integer arguments follow the selected math ABI.
 extern "C"
 {
+    void Cblacs_gridmap(BlasInt* context, BlasInt* map, BlasInt stride, BlasInt rows, BlasInt cols);
     void Cblacs_gridinit(BlasInt* context, char* layout, BlasInt nprow, BlasInt npcol);
     void Cblacs_gridexit(BlasInt context);
     void Cblacs_exit(BlasInt not_done);
@@ -73,7 +74,6 @@ extern "C"
 {
     void Cblacs_pinfo(int *myid, int *nprocs);
     void Cblacs_get(int icontxt, int what, int *val);
-    void Cblacs_gridmap(int* icontxt, int *usermap, int ldumap, int nprow, int npcol);
         // Informational and Miscellaneous
     void Cblacs_gridinfo(int icontxt, int* nprow, int *npcol, int *myprow, int *mypcol);
     int Cblacs_pnum(int icontxt, int prow, int pcol);
@@ -122,7 +122,14 @@ public:
     // BLACS reads usermap in column-major order with the supplied leading dimension.
     static inline void gridmap(int& context, int* usermap, int ldumap, int nprow, int npcol)
     {
+#ifdef MKL_ILP64
+        auto packed = blacs_detail::pack(usermap, nprow, npcol, ldumap);
+        BlasInt native_context = context;
+        Cblacs_gridmap(&native_context, packed.data(), nprow, nprow, npcol);
+        context = checked_grid_context(native_context);
+#else
         Cblacs_gridmap(&context, usermap, ldumap, nprow, npcol);
+#endif
     }
 
     static inline void gridinfo(int context, int& nprow, int& npcol, int& myprow, int& mypcol)
@@ -132,6 +139,11 @@ public:
 };
 
 #ifdef MKL_ILP64
+inline void Cblacs_gridmap(int* context, int* map, int stride, int rows, int cols)
+{
+    BlacsConnector::gridmap(*context, map, stride, rows, cols);
+}
+
 // Compatibility for callers that already store the input context in an int.
 inline void Cblacs_gridinit(int* context, char* layout, int nprow, int npcol)
 {

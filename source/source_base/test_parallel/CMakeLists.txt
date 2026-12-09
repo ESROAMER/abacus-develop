@@ -65,7 +65,7 @@ endif()
 addtest(
   TARGET MODULE_BASE_blacs_connector
   LIBS parameter MPI::MPI_CXX ${BLACS_LIB}
-  SOURCES blacs_connector_test.cpp)
+  SOURCES blacs_connector_test.cpp ../unittests/test_blacs_connector.cpp)
 abacus_copy_test_files(blacs_connector_test.sh)
 add_test(
   NAME MODULE_BASE_blacs_connector_test

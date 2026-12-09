@@ -16,30 +16,43 @@ void abacus_mkl_Cigebs2d(MKL_INT, char*, char*, MKL_INT, MKL_INT, MKL_INT*, MKL_
 void abacus_mkl_Cigebr2d(MKL_INT, char*, char*, MKL_INT, MKL_INT, MKL_INT*, MKL_INT, MKL_INT, MKL_INT) __asm__("Cigebr2d");
 }
 
-extern "C" void abacus_mkl_gridmap(MKL_INT*, MKL_INT*, MKL_INT, MKL_INT, MKL_INT) __asm__("Cblacs_gridmap");
 extern "C" void abacus_mkl_igsum2d(MKL_INT, char*, char*, MKL_INT, MKL_INT, MKL_INT*, MKL_INT, MKL_INT, MKL_INT) __asm__("Cigsum2d");
 
-inline void Cblacs_gridmap(int* context, int* map, int stride, int rows, int cols)
+namespace blacs_detail
 {
-    MKL_INT wide_context = *context;
-    std::vector<MKL_INT> packed(static_cast<std::size_t>(rows) * cols);
-    for (int j = 0; j < cols; ++j)
-        for (int i = 0; i < rows; ++i)
-            packed[static_cast<std::size_t>(j) * rows + i] = map[static_cast<std::size_t>(j) * stride + i];
-    abacus_mkl_gridmap(&wide_context, packed.data(), rows, rows, cols);
-    *context = static_cast<int>(wide_context);
+// BLACS reads a column-major integer matrix. Skip the caller's padding.
+inline std::vector<BlasInt> pack(const int* src, int rows, int cols, int lda)
+{
+    std::vector<BlasInt> packed(static_cast<std::size_t>(rows) * cols);
+    for (int col = 0; col < cols; ++col)
+    {
+        const auto j = static_cast<std::size_t>(col);
+        for (int row = 0; row < rows; ++row)
+        {
+            packed[j * rows + row] = src[j * lda + row];
+        }
+    }
+    return packed;
 }
+
+inline void unpack(const std::vector<BlasInt>& packed, int* dst, int rows, int cols, int lda)
+{
+    for (int col = 0; col < cols; ++col)
+    {
+        const auto j = static_cast<std::size_t>(col);
+        for (int row = 0; row < rows; ++row)
+        {
+            dst[j * lda + row] = static_cast<int>(packed[j * rows + row]);
+        }
+    }
+}
+} // namespace blacs_detail
 
 inline void Cigsum2d(int ctxt, char* scope, char* top, int m, int n, int* a, int lda, int rdest, int cdest)
 {
-    std::vector<MKL_INT> packed(static_cast<std::size_t>(m) * n);
-    for (int j = 0; j < n; ++j)
-        for (int i = 0; i < m; ++i)
-            packed[static_cast<std::size_t>(j) * m + i] = a[static_cast<std::size_t>(j) * lda + i];
+    auto packed = blacs_detail::pack(a, m, n, lda);
     abacus_mkl_igsum2d(ctxt, scope, top, m, n, packed.data(), m, rdest, cdest);
-    for (int j = 0; j < n; ++j)
-        for (int i = 0; i < m; ++i)
-            a[static_cast<std::size_t>(j) * lda + i] = static_cast<int>(packed[static_cast<std::size_t>(j) * m + i]);
+    blacs_detail::unpack(packed, a, m, n, lda);
 }
 
 inline void Cblacs_pinfo(int* myid, int* nprocs)
@@ -82,21 +95,15 @@ inline void Cblacs_pcoord(int icontxt, int pnum, int* prow, int* pcol)
 
 inline void Cigebs2d(int ctxt, char* scope, char* top, int m, int n, int* a, int lda)
 {
-    // Integer payloads, not only dimensions, use MKL_INT in ILP64 BLACS.
-    std::vector<MKL_INT> buffer(static_cast<std::size_t>(m) * n);
-    for (int j = 0; j < n; ++j)
-        for (int i = 0; i < m; ++i)
-            buffer[static_cast<std::size_t>(j) * m + i] = a[static_cast<std::size_t>(j) * lda + i];
-    abacus_mkl_Cigebs2d(static_cast<MKL_INT>(ctxt), scope, top, static_cast<MKL_INT>(m), static_cast<MKL_INT>(n), buffer.data(), static_cast<MKL_INT>(m));
+    auto packed = blacs_detail::pack(a, m, n, lda);
+    abacus_mkl_Cigebs2d(ctxt, scope, top, m, n, packed.data(), m);
 }
 
 inline void Cigebr2d(int ctxt, char* scope, char* top, int m, int n, int* a, int lda, int rsrc, int csrc)
 {
-    std::vector<MKL_INT> buffer(static_cast<std::size_t>(m) * n);
-    abacus_mkl_Cigebr2d(static_cast<MKL_INT>(ctxt), scope, top, static_cast<MKL_INT>(m), static_cast<MKL_INT>(n), buffer.data(), static_cast<MKL_INT>(m), static_cast<MKL_INT>(rsrc), static_cast<MKL_INT>(csrc));
-    for (int j = 0; j < n; ++j)
-        for (int i = 0; i < m; ++i)
-            a[static_cast<std::size_t>(j) * lda + i] = static_cast<int>(buffer[static_cast<std::size_t>(j) * m + i]);
+    std::vector<BlasInt> packed(static_cast<std::size_t>(m) * n);
+    abacus_mkl_Cigebr2d(ctxt, scope, top, m, n, packed.data(), m, rsrc, csrc);
+    blacs_detail::unpack(packed, a, m, n, lda);
 }
 
 #endif
