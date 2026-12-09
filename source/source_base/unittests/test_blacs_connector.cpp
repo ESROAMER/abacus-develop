@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <stdexcept>
 #include <vector>
 
 TEST(BlacsConnector, StridedIntegerBroadcastAndSum)
@@ -62,4 +63,42 @@ TEST(BlacsConnector, StridedIntegerBroadcastAndSum)
         }
     }
     Cblacs_gridexit(context);
+}
+
+TEST(BlacsConnector, QueryWritesExactlyTheRequestedValues)
+{
+    int rank = 0;
+    int size = 0;
+    BlacsConnector::pinfo(rank, size);
+    BlasInt grid = Csys2blacs_handle(MPI_COMM_WORLD);
+    char order = 'R';
+    Cblacs_gridinit(&grid, &order, 1, size);
+    const int context = BlacsConnector::checked_grid_context(grid);
+    constexpr int guard = -127;
+
+    for (const int what : {0, 1, 10})
+    {
+        std::array<BlasInt, 2> native = {{-101, -102}};
+        Cblacs_get(grid, what, native.data());
+        std::array<int, 4> actual = {{guard, -101, -102, guard}};
+        Cblacs_get(context, what, &actual[1]);
+        EXPECT_EQ(guard, actual.front());
+        EXPECT_EQ(native[0], actual[1]);
+        EXPECT_EQ(guard, actual.back());
+
+        int scalar = guard;
+        if (what == 1)
+        {
+            EXPECT_EQ(native[1], actual[2]);
+            EXPECT_THROW(BlacsConnector::get(context, what, scalar), std::invalid_argument);
+            EXPECT_EQ(guard, scalar);
+        }
+        else
+        {
+            EXPECT_EQ(-102, actual[2]);
+            BlacsConnector::get(context, what, scalar);
+            EXPECT_EQ(native[0], scalar);
+        }
+    }
+    Cblacs_gridexit(grid);
 }

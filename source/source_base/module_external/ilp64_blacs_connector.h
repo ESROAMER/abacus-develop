@@ -7,7 +7,6 @@
 extern "C"
 {
 void abacus_mkl_Cblacs_pinfo(MKL_INT*, MKL_INT*) __asm__("Cblacs_pinfo");
-void Cblacs_get(BlasInt context, BlasInt what, BlasInt* value);
 void abacus_mkl_Cblacs_gridinfo(MKL_INT, MKL_INT*, MKL_INT*, MKL_INT*, MKL_INT*) __asm__("Cblacs_gridinfo");
 MKL_INT abacus_mkl_Cblacs_pnum(MKL_INT, MKL_INT, MKL_INT) __asm__("Cblacs_pnum");
 void abacus_mkl_Cblacs_pcoord(MKL_INT, MKL_INT, MKL_INT*, MKL_INT*) __asm__("Cblacs_pcoord");
@@ -61,13 +60,6 @@ inline void Cblacs_pinfo(int* myid, int* nprocs)
     abacus_mkl_Cblacs_pinfo(&myid64, &nprocs64);
     *myid = static_cast<int>(myid64);
     *nprocs = static_cast<int>(nprocs64);
-}
-
-inline void Cblacs_get(int icontxt, int what, int* val)
-{
-    MKL_INT val64 = 0;
-    Cblacs_get(icontxt, what, &val64);
-    *val = static_cast<int>(val64);
 }
 
 inline void Cblacs_gridinfo(int icontxt, int* nprow, int* npcol, int* myprow, int* mypcol)

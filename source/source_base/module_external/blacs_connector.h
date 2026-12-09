@@ -30,16 +30,17 @@
 #define BLACS_CONNECTOR_H
 
 #include <complex>
+#include <stdexcept>
 #include <type_traits>
 #ifdef MKL_ILP64
 #include <limits>
-#include <stdexcept>
 #endif
 #include "blas_int.h"
 
 // Native BLACS integer arguments follow the selected math ABI.
 extern "C"
 {
+    void Cblacs_get(BlasInt context, BlasInt what, BlasInt* value);
     void Cblacs_gridmap(BlasInt* context, BlasInt* map, BlasInt stride, BlasInt rows, BlasInt cols);
     void Cblacs_gridinit(BlasInt* context, char* layout, BlasInt nprow, BlasInt npcol);
     void Cblacs_gridexit(BlasInt context);
@@ -67,13 +68,35 @@ extern "C"
                   std::complex<double>* a, BlasInt lda, BlasInt rsrc, BlasInt csrc);
 }
 
+namespace blacs_detail
+{
+constexpr int message_id_range = 1;
+}
+
 #ifdef MKL_ILP64
 #include "ilp64_blacs_connector.h"
+
+inline void Cblacs_get(int context, int what, int* value)
+{
+    const bool range = what == blacs_detail::message_id_range;
+    // Message IDs are nonnegative. Preserve caller storage when the backend
+    // leaves this optional range unanswered, without reading output-only slots.
+    constexpr BlasInt no_id = -1;
+    BlasInt native[2] = {range ? no_id : 0, no_id};
+    Cblacs_get(context, what, native);
+    if (!range || native[0] != no_id)
+    {
+        value[0] = static_cast<int>(native[0]);
+    }
+    if (range && native[1] != no_id)
+    {
+        value[1] = static_cast<int>(native[1]);
+    }
+}
 #else
 extern "C"
 {
     void Cblacs_pinfo(int *myid, int *nprocs);
-    void Cblacs_get(int icontxt, int what, int *val);
         // Informational and Miscellaneous
     void Cblacs_gridinfo(int icontxt, int* nprow, int *npcol, int *myprow, int *mypcol);
     int Cblacs_pnum(int icontxt, int prow, int pcol);
@@ -111,6 +134,10 @@ public:
 
     static inline void get(int context, int what, int& value)
     {
+        if (what == blacs_detail::message_id_range)
+        {
+            throw std::invalid_argument("BLACS message ID range requires two output integers");
+        }
         Cblacs_get(context, what, &value);
     }
 
