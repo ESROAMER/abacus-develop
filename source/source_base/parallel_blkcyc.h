@@ -1,6 +1,7 @@
 #ifndef PARALLEL_BLKCYC
 #define PARALLEL_BLKCYC
 
+#include "source_base/module_external/math_int.h"
 #include <array>
 #include <cstddef>
 #include <vector>
@@ -120,21 +121,21 @@ class Parallel_Blkcyclic
     int bind_descriptor(const int nrglb,
                         const int ncglb,
                         const int nb,
-                        const int ictxt);
+                        const MathInt ictxt);
 
-    const int* desc() const
+    const MathInt* desc() const
     {
         return desc_.data();
     }
 
-    int ictxt() const
+    MathInt ictxt() const
     {
         return ictxt_;
     }
 
     MPI_Comm comm() const;
 
-    int* desc()
+    MathInt* desc()
     {
         return desc_.data();
     }
@@ -147,7 +148,7 @@ class Parallel_Blkcyclic
     int set(const int nrglb,
             const int ncglb,
             const int nb,
-            const int ictxt);
+            const MathInt ictxt);
 #endif
 
   private:
@@ -167,8 +168,8 @@ class Parallel_Blkcyclic
     int ncproc_ = 0;
 
 #ifdef __MPI
-    int ictxt_ = UNOWNED_BLACS_CONTEXT;
-    std::array<int, DESC_SIZE> desc_ = {};
+    MathInt ictxt_ = UNOWNED_BLACS_CONTEXT;
+    std::array<MathInt, DESC_SIZE> desc_ = {};
 #endif
 
     std::vector<int> irglb2loc_;

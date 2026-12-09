@@ -68,14 +68,14 @@ class LapackConnectorTest : public testing::Test
         // Ensure that B is positive definite
     }
 
-    int itype;
+    MathInt itype;
     char jobz;
     char uplo;
-    int n;
-    int lda;
-    int ldb;
-    int lwork;
-    int info;
+    MathInt n;
+    MathInt lda;
+    MathInt ldb;
+    MathInt lwork;
+    MathInt info;
     // matrices A and B are column-major
     std::vector<std::complex<double>> A;
     std::vector<std::complex<double>> B;
@@ -101,7 +101,7 @@ TEST_F(LapackConnectorTest, ZHEGV)
            &lwork,
            &rwork_query,
            &info);
-    lwork = static_cast<int>(work_query.real());
+    lwork = static_cast<MathInt>(work_query.real());
     std::vector<std::complex<double>> work(lwork);
     // std::vector<double> rwork(static_cast<int>(rwork_query));
     // the above line is not working as rwork_query will return -nan

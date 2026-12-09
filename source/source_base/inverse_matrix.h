@@ -1,6 +1,7 @@
 #ifndef INVERSE_MATRIX_H
 #define INVERSE_MATRIX_H
 
+#include "source_base/module_external/math_int.h"
 #include "global_function.h"
 #include "complexmatrix.h"
 namespace ModuleBase
@@ -24,7 +25,7 @@ class Inverse_Matrix_Complex
     int lwork=0;
     std::complex<double> *work2=nullptr;
     double* rwork=nullptr;
-    int info=0;
+    MathInt info=0;
     bool allocate=false; //mohan add 2012-04-02
 
     ModuleBase::ComplexMatrix EA;

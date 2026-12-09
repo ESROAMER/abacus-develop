@@ -8,7 +8,7 @@ addtest(
 addtest(
   TARGET MODULE_BASE_blas_connector
   LIBS parameter base device
-  SOURCES blas_connector_test.cpp blas_connector_additional_test.cpp)
+  SOURCES ../unittests/test_blas_connector.cpp blas_connector_additional_test.cpp)
 addtest(
   TARGET MODULE_BASE_atom_in
   LIBS parameter
@@ -137,7 +137,7 @@ addtest(
 addtest(
   TARGET MODULE_BASE_lapack_connector
   LIBS parameter base device
-  SOURCES lapack_connector_test.cpp)
+  SOURCES ../unittests/test_lapack_connector.cpp)
 
 addtest(
   TARGET MODULE_BASE_opt_cg
@@ -214,7 +214,7 @@ addtest(
 
 addtest(
   TARGET MODULE_BASE_math_lib_info
-  SOURCES math_lib_info_test.cpp
+  SOURCES ../unittests/test_math_lib_info.cpp
   LIBS parameter base device)
 
 addtest(

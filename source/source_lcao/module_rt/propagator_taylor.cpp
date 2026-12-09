@@ -73,7 +73,7 @@ void Propagator::compute_propagator_taylor(const int nlocal,
     }
 
     // set rank0
-    int info = 0;
+    MathInt info = 0;
     int naroc[2] = {0, 0}; // maximum number of row or column
 
     for (int iprow = 0; iprow < layout_.nrproc(); ++iprow)
@@ -116,13 +116,13 @@ void Propagator::compute_propagator_taylor(const int nlocal,
 
     //->>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
     // invert Stmp
-    int* ipiv = new int[layout_.size()];
+    MathInt* ipiv = new MathInt[layout_.size()];
     // (3.1) compute ipiv
     ScalapackConnector::getrf(nlocal, nlocal, Sinv, 1, 1, layout_.desc(), ipiv, &info);
-    int lwork = -1;
-    int liwotk = -1;
+    MathInt lwork = -1;
+    MathInt liwork = -1;
     std::vector<std::complex<double>> work(1, 0);
-    std::vector<int> iwork(1, 0);
+    std::vector<MathInt> iwork(1, 0);
     // (3.2) compute work
     ScalapackConnector::getri(nlocal,
                               Sinv,
@@ -133,12 +133,12 @@ void Propagator::compute_propagator_taylor(const int nlocal,
                               work.data(),
                               &lwork,
                               iwork.data(),
-                              &liwotk,
+                              &liwork,
                               &info);
     lwork = work[0].real();
     work.resize(lwork, 0);
-    liwotk = iwork[0];
-    iwork.resize(liwotk, 0);
+    liwork = iwork[0];
+    iwork.resize(liwork, 0);
     ScalapackConnector::getri(nlocal,
                               Sinv,
                               1,
@@ -148,7 +148,7 @@ void Propagator::compute_propagator_taylor(const int nlocal,
                               work.data(),
                               &lwork,
                               iwork.data(),
-                              &liwotk,
+                              &liwork,
                               &info);
     assert(0 == info);
 

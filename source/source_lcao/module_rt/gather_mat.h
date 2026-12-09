@@ -1,6 +1,7 @@
 #ifndef GATHER_MAT_H
 #define GATHER_MAT_H
 
+#include "source_base/module_external/math_int.h"
 #include "source_base/parallel_blkcyc.h"
 #include "source_base/module_external/scalapack_connector.h" // Cpxgemr2d
 #include "source_hamilt/matrixblock.h"
@@ -15,7 +16,7 @@ struct Matrix_g
     std::shared_ptr<T> p;
     size_t row;
     size_t col;
-    std::shared_ptr<int> desc;
+    std::shared_ptr<MathInt> desc;
 };
 
 #ifdef __MPI
@@ -23,7 +24,7 @@ struct Matrix_g
 template <typename T>
 void gatherMatrix(const int myid, const int root_proc, const hamilt::MatrixBlock<T>& mat_l, Matrix_g<T>& mat_g)
 {
-    const int* desca = mat_l.desc; // Obtain the descriptor of the local matrix
+    const MathInt* desca = mat_l.desc; // Obtain the descriptor of the local matrix
     int ctxt = desca[1];           // BLACS context
     int nrows = desca[2];          // Global matrix row number
     int ncols = desca[3];          // Global matrix column number
@@ -38,18 +39,18 @@ void gatherMatrix(const int myid, const int root_proc, const hamilt::MatrixBlock
     }
 
     // Set the descriptor of the global matrix
-    mat_g.desc.reset(new int[9]{1, ctxt, nrows, ncols, nrows, ncols, 0, 0, nrows});
+    mat_g.desc.reset(new MathInt[9]{1, ctxt, nrows, ncols, nrows, ncols, 0, 0, nrows}, std::default_delete<MathInt[]>());
     mat_g.row = nrows;
     mat_g.col = ncols;
 
     // Call the Cpxgemr2d function in ScaLAPACK to collect the matrix data
-    Cpxgemr2d(nrows, ncols, mat_l.p, 1, 1, const_cast<int*>(desca), mat_g.p.get(), 1, 1, mat_g.desc.get(), ctxt);
+    Cpxgemr2d(nrows, ncols, mat_l.p, 1, 1, const_cast<MathInt*>(desca), mat_g.p.get(), 1, 1, mat_g.desc.get(), ctxt);
 }
 
 template <typename T>
 void distributeMatrix(hamilt::MatrixBlock<T>& mat_l, const module_rt::Matrix_g<T>& mat_g)
 {
-    const int* desc_local = mat_l.desc; // Obtain the descriptor of the local matrix
+    const MathInt* desc_local = mat_l.desc; // Obtain the descriptor of the local matrix
     int ctxt = desc_local[1];           // BLACS context
     int nrows = desc_local[2];          // Global matrix row number
     int ncols = desc_local[3];          // Global matrix column number
@@ -61,7 +62,7 @@ void distributeMatrix(hamilt::MatrixBlock<T>& mat_l, const module_rt::Matrix_g<T
     }
 
     // Call the Cpxgemr2d function in ScaLAPACK to distribute the matrix data
-    Cpxgemr2d(nrows, ncols, mat_g.p.get(), 1, 1, mat_g.desc.get(), mat_l.p, 1, 1, const_cast<int*>(desc_local), ctxt);
+    Cpxgemr2d(nrows, ncols, mat_g.p.get(), 1, 1, mat_g.desc.get(), mat_l.p, 1, 1, const_cast<MathInt*>(desc_local), ctxt);
 }
 
 template <typename T>
@@ -71,7 +72,7 @@ void gatherPsi(const int myid,
                const Parallel_Blkcyclic& wfc_layout,
                module_rt::Matrix_g<T>& psi_g)
 {
-    const int* desc_psi = wfc_layout.desc(); // Obtain the descriptor from the wavefunction layout
+    const MathInt* desc_psi = wfc_layout.desc(); // Obtain the descriptor from the wavefunction layout
     int ctxt = desc_psi[1];                  // BLACS context
     int nrows = desc_psi[2];                 // Global matrix row number
     int ncols = desc_psi[3];                 // Global matrix column number
@@ -86,24 +87,24 @@ void gatherPsi(const int myid,
     }
 
     // Set the descriptor of the global psi
-    psi_g.desc.reset(new int[9]{1, ctxt, nrows, ncols, nrows, ncols, 0, 0, nrows});
+    psi_g.desc.reset(new MathInt[9]{1, ctxt, nrows, ncols, nrows, ncols, 0, 0, nrows}, std::default_delete<MathInt[]>());
     psi_g.row = nrows;
     psi_g.col = ncols;
 
     // Call the Cpxgemr2d function in ScaLAPACK to collect the matrix data
-    Cpxgemr2d(nrows, ncols, psi_l, 1, 1, const_cast<int*>(desc_psi), psi_g.p.get(), 1, 1, psi_g.desc.get(), ctxt);
+    Cpxgemr2d(nrows, ncols, psi_l, 1, 1, const_cast<MathInt*>(desc_psi), psi_g.p.get(), 1, 1, psi_g.desc.get(), ctxt);
 }
 
 template <typename T>
 void distributePsi(const Parallel_Blkcyclic& wfc_layout, T* psi_l, const module_rt::Matrix_g<T>& psi_g)
 {
-    const int* desc_psi = wfc_layout.desc(); // Obtain the descriptor from the wavefunction layout
+    const MathInt* desc_psi = wfc_layout.desc(); // Obtain the descriptor from the wavefunction layout
     int ctxt = desc_psi[1];                  // BLACS context
     int nrows = desc_psi[2];                 // Global matrix row number
     int ncols = desc_psi[3];                 // Global matrix column number
 
     // Call the Cpxgemr2d function in ScaLAPACK to distribute the matrix data
-    Cpxgemr2d(nrows, ncols, psi_g.p.get(), 1, 1, psi_g.desc.get(), psi_l, 1, 1, const_cast<int*>(desc_psi), ctxt);
+    Cpxgemr2d(nrows, ncols, psi_g.p.get(), 1, 1, psi_g.desc.get(), psi_l, 1, 1, const_cast<MathInt*>(desc_psi), ctxt);
 }
 //------------------------ MPI gathering and distributing functions ------------------------//
 

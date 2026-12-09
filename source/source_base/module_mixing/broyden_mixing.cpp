@@ -144,7 +144,7 @@ void Broyden_Mixing::tem_cal_coef(const Mixing_Data& mdata, std::function<double
         double* work = new double[std::max(1, 3 * ndim_cal_dF - 1)];   // workspace
         char uu = 'U';
         char vv = 'V';
-        int info = 0;
+        MathInt info = 0;
         int lwork = std::max(1, 3 * ndim_cal_dF - 1);
         // gamma means the coeficients for mixing
         // but now gamma store <dFi|Fm>, namely c
@@ -159,12 +159,12 @@ void Broyden_Mixing::tem_cal_coef(const Mixing_Data& mdata, std::function<double
         std::vector<double> eigenvalues(ndim_cal_dF);
         dsyev_(&vv,
                &uu,
-               &ndim_cal_dF,
+               math_input(&ndim_cal_dF),
                beta_tmp.c,
-               &ndim_cal_dF,
+               math_input(&ndim_cal_dF),
                eigenvalues.data(),
                work,
-               &lwork,
+               math_input(&lwork),
                &info);
         if (info != 0)
         {

@@ -76,10 +76,10 @@ void Inverse_Matrix_Complex::using_zheev( const ModuleBase::ComplexMatrix &Sin, 
 
 void Inverse_Matrix_Real(const int dim, const double* in, double* out)
 {
-    int info = 0;
+    MathInt info = 0;
     int lda = dim;
     int lwork = 64 * dim;
-    int* ipiv = new int[dim];
+    MathInt* ipiv = new MathInt[dim];
     double* work = new double[lwork];
 
     for (int i = 0; i < dim; i++)
@@ -90,13 +90,13 @@ void Inverse_Matrix_Real(const int dim, const double* in, double* out)
         }
     }
 
-    dgetrf_(&dim, &dim, out, &lda, ipiv, &info);
+    dgetrf_(math_input(&dim), math_input(&dim), out, math_input(&lda), ipiv, &info);
     if (info != 0)
     {
         std::cout << "ERROR: LAPACK dgetrf error, info = " << info << std::endl;
         exit(1);
     }
-    dgetri_(&dim, out, &lda, ipiv, work, &lwork, &info);
+    dgetri_(math_input(&dim), out, math_input(&lda), ipiv, work, math_input(&lwork), &info);
     if (info != 0)
     {
         std::cout << "ERROR: LAPACK dgetri error, info = " << info << std::endl;

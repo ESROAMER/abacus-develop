@@ -55,7 +55,7 @@ template <typename inputT>
 Diag_CusolverMP_gvd<inputT>::Diag_CusolverMP_gvd(const MPI_Comm mpi_comm,
                                                  const int narows,
                                                  const int nacols,
-                                                 const int* desc)
+                                                 const MathInt* desc)
 {
     /// constructor implementation
     this->cblacs_ctxt = desc[1];

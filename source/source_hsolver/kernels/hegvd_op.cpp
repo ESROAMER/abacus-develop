@@ -27,7 +27,7 @@ struct hegvd_op<T, base_device::DEVICE_CPU>
         {
             vcc[i] = hcc[i];
         }
-        int info = 0;
+        MathInt info = 0;
         // SYGVD needs more WORK than HEGVD when eigenvectors are requested.
         const bool real_problem = std::is_same<T, Real>::value;
         int lwork = real_problem ? 1 + 6 * nstart + 2 * nstart * nstart : 2 * nstart + nstart * nstart;
@@ -38,8 +38,8 @@ struct hegvd_op<T, base_device::DEVICE_CPU>
         Real* rwork = new Real[lrwork];
         std::fill(rwork, rwork + lrwork, Real(0));
 
-        int liwork = 3 + 5 * nstart;
-        int* iwork = new int[liwork];
+        MathInt liwork = 3 + 5 * nstart;
+        MathInt* iwork = new MathInt[liwork];
         std::fill(iwork, iwork + liwork, 0);
 
         //===========================
@@ -105,7 +105,7 @@ struct hegvd_op<T, base_device::DEVICE_CPU>
 //             vcc[i] = hcc[i];
 //         }
 
-//         int info = 0;
+//         MathInt info = 0;
 
 //         int lwork = 2 * nbase - 1;
 //         T* work = new T[lwork];
@@ -171,12 +171,12 @@ struct heevx_op<T, base_device::DEVICE_CPU>
             aux[ii] = hcc[ii];
         }
 
-        int info = 0;
+        MathInt info = 0;
         int lwork = -1;
         T* work = new T[1];
         Real* rwork = new Real[7 * nstart];
-        int* iwork = new int[5 * nstart];
-        int* ifail = new int[nstart];
+        MathInt* iwork = new MathInt[5 * nstart];
+        MathInt* ifail = new MathInt[nstart];
 
         // When lwork = -1, the demension of work will be assumed
         // Assume the denmension of work by output work[0]
@@ -260,7 +260,7 @@ struct hegvx_op<T, base_device::DEVICE_CPU>
                     T* vcc)
     {
 
-        int info = 0;
+        MathInt info = 0;
 
         int mm = m;
 
@@ -268,8 +268,8 @@ struct hegvx_op<T, base_device::DEVICE_CPU>
 
         T* work = new T[1];
         Real* rwork = new Real[7 * nbase];
-        int* iwork = new int[5 * nbase];
-        int* ifail = new int[nbase];
+        MathInt* iwork = new MathInt[5 * nbase];
+        MathInt* ifail = new MathInt[nbase];
 
         lapackConnector::hegvx(
             1,     // ITYPE = 1:  A*x = (lambda)*B*x

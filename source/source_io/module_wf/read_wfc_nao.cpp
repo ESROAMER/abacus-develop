@@ -588,11 +588,11 @@ bool ModuleIO::read_wfc_nao(
                   ctot.data(),
                   1,
                   1,
-                  const_cast<int*>(pv_glb.desc()),
+                  const_cast<MathInt*>(pv_glb.desc()),
                   psid.get_pointer(),
                   1,
                   1,
-                  const_cast<int*>(ParaV.desc_wfc),
+                  const_cast<MathInt*>(ParaV.desc_wfc),
                   pv_glb.ictxt());
         Parallel_Common::bcast_double(&ekb(ik, 0), nbands);
         Parallel_Common::bcast_double(&wg(ik, 0), nbands);

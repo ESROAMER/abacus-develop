@@ -184,8 +184,8 @@ TEST(ReadWfcLcaoTest, Cpzgemr2dUseTest)
     // the following function can do the scattering-gathering automatically.
     // a double counterpart is pdgemr2d_, int counterpart is pigemr2d_
     // Those in C style are Cpzgemr2d, Cdgemr2d, Cigemr2d...
-    Cpxgemr2d(nbands, nbasis, lowf_glb.data(), 1, 1, const_cast<int*>(para2d_glb.desc()), lowf_loc.data(), 1, 1,
-              const_cast<int*>(para2d_test.desc()), para2d_glb.ictxt());
+    Cpxgemr2d(nbands, nbasis, lowf_glb.data(), 1, 1, para2d_glb.desc(), lowf_loc.data(), 1, 1,
+              para2d_test.desc(), para2d_glb.ictxt());
     // what will happen if impose a row-major processor grid onto a column-major matrix?
     // you can get correct results, expect each block is column-major.
     // Have a look:
@@ -257,8 +257,8 @@ TEST(ReadWfcLcaoTest, Cpzgemr2dUseTest)
     Parallel_Blkcyclic para2d_glb_prime;
     para2d_glb_prime.init(nbasis, nbands, std::max(nbands, nbasis), MPI_COMM_WORLD, false);
     lowf_loc.resize(para2d_test_prime.nrloc() * para2d_test_prime.ncloc());
-    Cpxgemr2d(nbasis, nbands, lowf_glb.data(), 1, 1, const_cast<int*>(para2d_glb_prime.desc()), lowf_loc.data(), 1, 1,
-              const_cast<int*>(para2d_test_prime.desc()), para2d_glb_prime.ictxt());
+    Cpxgemr2d(nbasis, nbands, lowf_glb.data(), 1, 1, para2d_glb_prime.desc(), lowf_loc.data(), 1, 1,
+              para2d_test_prime.desc(), para2d_glb_prime.ictxt());
     MPI_Barrier(MPI_COMM_WORLD);
     sizes_loc = {4 * 4 * 3, 4 * 4 * 2, 4 * 4 + 4 * 2, 4 * 4};
     reals = {{0, 1, 2, 3, 8, 9}, {4, 5, 6, 7}, {0, 1, 2, 3, 8, 9}, {4, 5, 6, 7}};
@@ -396,8 +396,8 @@ TEST(ReadWfcLcaoTest, Cpdgemr2dUseTest)
     Parallel_Blkcyclic para2d_glb;
     para2d_glb.init(nbasis, nbands, std::max(nbands, nbasis), MPI_COMM_WORLD, false);
     lowf_loc.resize(para2d_test.nrloc() * para2d_test.ncloc());
-    Cpxgemr2d(nbasis, nbands, lowf_glb.data(), 1, 1, const_cast<int*>(para2d_glb.desc()), lowf_loc.data(), 1, 1,
-              const_cast<int*>(para2d_test.desc()), para2d_glb.ictxt());
+    Cpxgemr2d(nbasis, nbands, lowf_glb.data(), 1, 1, para2d_glb.desc(), lowf_loc.data(), 1, 1,
+              para2d_test.desc(), para2d_glb.ictxt());
     MPI_Barrier(MPI_COMM_WORLD);
     std::vector<int> sizes_loc = {4 * 4 * 3, 4 * 4 * 2, 4 * 4 + 4 * 2, 4 * 4};
     for (int i = 0; i < nprocs; i++)
@@ -422,8 +422,8 @@ TEST(ReadWfcLcaoTest, Cpdgemr2dUseTest)
     Parallel_Blkcyclic para2d_glb_prime;
     para2d_glb_prime.init(nbands, nbasis, std::max(nbands, nbasis), MPI_COMM_WORLD, false);
     lowf_loc.resize(para2d_test_prime.nrloc() * para2d_test_prime.ncloc());
-    Cpxgemr2d(nbands, nbasis, lowf_glb.data(), 1, 1, const_cast<int*>(para2d_glb_prime.desc()), lowf_loc.data(), 1, 1,
-              const_cast<int*>(para2d_test_prime.desc()), para2d_glb_prime.ictxt());
+    Cpxgemr2d(nbands, nbasis, lowf_glb.data(), 1, 1, para2d_glb_prime.desc(), lowf_loc.data(), 1, 1,
+              para2d_test_prime.desc(), para2d_glb_prime.ictxt());
     MPI_Barrier(MPI_COMM_WORLD);
     sizes_loc = {4 * 4 * 3, 4 * 4 + 4 * 2, 4 * 4 * 2, 4 * 4};
     for (int i = 0; i < nprocs; i++)

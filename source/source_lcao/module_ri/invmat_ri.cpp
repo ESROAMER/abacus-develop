@@ -32,7 +32,7 @@ void Inverse_Matrix<Tdata>::cal_inverse(const Method& method, const double& thre
 template <typename Tdata>
 void Inverse_Matrix<Tdata>::using_potrf()
 {
-    int info;
+    MathInt info;
     LapackConnector::potrf('U', A.shape[0], A.ptr(), A.shape[0], info);
     if (info)
         throw std::range_error("info=" + std::to_string(info) + "\n" + std::string(__FILE__) + " line "
@@ -55,7 +55,7 @@ struct InverseMatrixTraits<double>
 {
     using matrix_type = ModuleBase::matrix;
     using value_type = double;
-    static void syev(RI::Tensor<double>& A, value_type* w, int& info)
+    static void syev(RI::Tensor<double>& A, value_type* w, MathInt& info)
     {
         ABFs_Construct::PCA::tensor_syev('V', 'U', A, w, info);
     }
@@ -68,7 +68,7 @@ struct InverseMatrixTraits<std::complex<double>>
 {
     using matrix_type = ModuleBase::ComplexMatrix;
     using value_type = double; // eigenvalues are always real
-    static void syev(RI::Tensor<std::complex<double>>& A, value_type* w, int& info)
+    static void syev(RI::Tensor<std::complex<double>>& A, value_type* w, MathInt& info)
     {
         ABFs_Construct::PCA::tensor_syev('V', 'U', A, w, info);
     }
@@ -81,7 +81,7 @@ struct InverseMatrixTraits<float>
 {
     using matrix_type = ModuleBase::matrix;
     using value_type = float;
-    static void syev(RI::Tensor<float>& A, value_type* w, int& info)
+    static void syev(RI::Tensor<float>& A, value_type* w, MathInt& info)
     {
         ABFs_Construct::PCA::tensor_syev('V', 'U', A, w, info);
     }
@@ -94,7 +94,7 @@ struct InverseMatrixTraits<std::complex<float>>
 {
     using matrix_type = ModuleBase::ComplexMatrix;
     using value_type = float;
-    static void syev(RI::Tensor<std::complex<float>>& A, value_type* w, int& info)
+    static void syev(RI::Tensor<std::complex<float>>& A, value_type* w, MathInt& info)
     {
         ABFs_Construct::PCA::tensor_syev('V', 'U', A, w, info);
     }
@@ -107,7 +107,7 @@ void Inverse_Matrix<T>::using_syev(const double& threshold_condition_number)
     using traits = InverseMatrixTraits<T>;
     using val_t = typename traits::value_type;
 
-    int info;
+    MathInt info;
     std::vector<val_t> eigen_value(A.shape[0]);
 
     traits::syev(A, eigen_value.data(), info);
@@ -151,7 +151,7 @@ std::array<RI::Tensor<T>, 3> Inverse_Matrix<T>::cal_inverse_with_derivatives(
     using real_type = typename traits::value_type;
     const std::size_t n = A.shape[0];
     std::vector<real_type> eigenvalues(n);
-    int info = 0;
+    MathInt info = 0;
     traits::syev(A, eigenvalues.data(), info);
     if (info != 0)
     {

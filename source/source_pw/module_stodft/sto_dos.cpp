@@ -1,6 +1,10 @@
 #include "sto_dos.h"
 
 #include "source_base/fs_compat.h"
+#include "source_base/module_container/base/third_party/blas.h"
+
+#include <limits>
+#include <stdexcept>
 #include "source_base/parallel_comm.h"
 #include "source_base/parallel_reduce.h"
 #include "source_base/timer.h"
@@ -99,9 +103,14 @@ void Sto_DOS<FPTYPE, Device>::caldos(const double sigmain, const double de, cons
     }
     else
     {
-        spolyv.resize(dos_nche * dos_nche, 0);
+        spolyv.resize(static_cast<std::size_t>(dos_nche) * dos_nche, 0);
         int nchip_new = ceil((double)this->p_stowf->nchip_max / npart);
-        allorderchi.resize(nchip_new * npwx * dos_nche);
+        const std::size_t rows = static_cast<std::size_t>(nchip_new) * npwx;
+        if (dos_nche > 0 && rows > allorderchi.max_size() / dos_nche)
+        {
+            throw std::length_error("Sto_DOS polynomial workspace is too large");
+        }
+        allorderchi.resize(rows * dos_nche);
     }
     ModuleBase::timer::start("Sto_DOS", "Tracepoly");
     std::cout << "1. TracepolyA:" << std::endl;
@@ -155,13 +164,20 @@ void Sto_DOS<FPTYPE, Device>::caldos(const double sigmain, const double de, cons
                     nchipk_new++;
                     start_nchipk = ipart * nchipk_new;
                 }
-                ModuleBase::GlobalFunc::ZEROS(allorderchi.data(), nchipk_new * npwx * dos_nche);
-                std::complex<double>* tmpchi = pchi + start_nchipk * npwx;
+                const std::size_t rows = static_cast<std::size_t>(nchipk_new) * npwx;
+                ModuleBase::GlobalFunc::ZEROS(allorderchi.data(), rows * dos_nche);
+                std::complex<double>* tmpchi = pchi + static_cast<std::size_t>(start_nchipk) * npwx;
                 che.calpolyvec_complex(hchi_norm, tmpchi, allorderchi.data(), npw, npwx, nchipk_new);
                 double* vec_all = (double*)allorderchi.data();
-                int LDA = npwx * nchipk_new * 2;
-                int M = npwx * nchipk_new * 2;
-                BlasConnector::gemm(normal, trans, N, N, M, kweight, vec_all, LDA, vec_all, LDA, one, spolyv.data(), N);
+                using Integer = container::BlasConnector::Integer;
+                if (rows > static_cast<std::size_t>(std::numeric_limits<Integer>::max()) / 2)
+                {
+                    throw std::overflow_error("Sto_DOS Gram matrix exceeds the BLAS integer range");
+                }
+                const Integer leading = static_cast<Integer>(2 * rows);
+                // Column-major Gram matrix of the real and imaginary plane-wave coefficients.
+                container::BlasConnector::gemm(trans, normal, N, N, leading, kweight, vec_all, leading,
+                                               vec_all, leading, one, spolyv.data(), N);
             }
         }
     }

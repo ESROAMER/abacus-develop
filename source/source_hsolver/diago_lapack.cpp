@@ -27,6 +27,28 @@ void check_lapack_layout(const ModuleBase::MatrixBlock<T>& h_mat,
                 + " local blocks. Please use ScaLAPACK or ELPA for distributed matrices.");
     }
 }
+// Keep the diagnostics consumed by DiagoLapack::post_processing in their public int format.
+template <class Integer>
+std::pair<int, std::vector<int>> selected_eigen_result(Integer info, Integer found, const std::vector<Integer>& ifail)
+{
+    const int status = static_cast<int>(info);
+    if (info <= 0) {
+        return {status, {}};
+    }
+    if (info & 1) {
+        return {status, std::vector<int>(ifail.begin(), ifail.end())};
+    }
+    if (info & 2) {
+        return {status, {0, 0}}; // Serial LAPACK has no ScaLAPACK cluster indices.
+    }
+    if (info & 4) {
+        return {status, {static_cast<int>(found), 0}};
+    }
+    if (info & 16) {
+        return {status, std::vector<int>(ifail.begin(), ifail.end())};
+    }
+    throw std::runtime_error("info = " + std::to_string(info) + ".\n" + __FILE__ + " line " + std::to_string(__LINE__));
+}
 } // namespace
 template <>
 void DiagoLapack<double>::diag(ModuleBase::MatrixBlock<double>& h_mat,
@@ -108,46 +130,25 @@ std::pair<int, std::vector<int>> DiagoLapack<T>::dsygvx_once(const int ncol,
     memcpy(s_tmp.c, s_mat, sizeof(double) * ncol * nrow);
 
     const char jobz = 'V', range = 'I', uplo = 'U';
-    const int itype = 1, il = 1, iu = this->nbands, one = 1;
-    int M = 0, NZ = 0, lwork = -1, liwork = -1, info = 0;
+    const MathInt itype = 1;
+    const MathInt il = 1;
+    const MathInt iu = this->nbands;
+    MathInt M = 0;
+    MathInt lwork = -1;
+    MathInt info = 0;
     double vl = 0, vu = 0;
-    const double abstol = LAPACK_ABSTOL, orfac = LAPACK_ORFAC;
+    const double abstol = LAPACK_ABSTOL;
     std::vector<double> work(3, 0);
-    std::vector<int> iwork(1, 0);
-    std::vector<int> ifail(this->nlocal, 0);
-    // iclustr/gap are ScaLAPACK-only outputs; the serial LAPACK call below never
-    // writes them, so gap is dropped and iclustr is kept merely as a zero-filled
-    // single-process placeholder for the info & 2 branch of post_processing().
-    std::vector<int> iclustr(2, 0);
+    std::vector<MathInt> iwork(1, 0);
+    std::vector<MathInt> ifail(this->nlocal, 0);
 
-    // LAPACK dsygvx signature:
-    // (ITYPE, JOBZ, RANGE, UPLO, N, A, LDA, B, LDB, VL, VU, IL, IU,
-    //  ABSTOL, M, W, Z, LDZ, WORK, LWORK, IWORK, IFAIL, INFO)
-    int n = this->nlocal;
-    int lda = n, ldb = n, ldz = n;
-    dsygvx_(&itype,
-        &jobz,
-        &range,
-        &uplo,
-        &n,
-        h_tmp.c,
-        &lda,
-        s_tmp.c,
-        &ldb,
-        &vl,
-        &vu,
-        &il,
-        &iu,
-        &abstol,
-        &M,
-        ekb,
-        wfc_2d.get_pointer(),
-        &ldz,
-        work.data(),
-        &lwork,
-        iwork.data(),
-        ifail.data(),
-        &info);
+    const MathInt n = this->nlocal;
+    const auto solve = [&]() {
+        dsygvx_(&itype, &jobz, &range, &uplo, &n, h_tmp.c, &n, s_tmp.c, &n, &vl, &vu,
+            &il, &iu, &abstol, &M, ekb, wfc_2d.get_pointer(), &n, work.data(), &lwork,
+            iwork.data(), ifail.data(), &info);
+    };
+    solve();
     if (info) {
         throw std::runtime_error("info = " + ModuleBase::GlobalFunc::TO_STRING(info) + ".\n"
                                  + std::string(__FILE__) + " line "
@@ -155,53 +156,14 @@ std::pair<int, std::vector<int>> DiagoLapack<T>::dsygvx_once(const int ncol,
     }
 
     // Query returned optimal lwork in work[0]
-    lwork = static_cast<int>(work[0]);
-    work.resize(std::max(lwork, 3), 0);
+    lwork = static_cast<MathInt>(work[0]);
+    work.resize(std::max<MathInt>(lwork, 3), 0);
     // LAPACK integer workspace: use conservative size (5*N)
-    liwork = std::max(1, 5 * n);
-    iwork.resize(liwork, 0);
+    iwork.resize(std::max<std::size_t>(1, 5 * static_cast<std::size_t>(n)));
 
-    dsygvx_(&itype,
-            &jobz,
-            &range,
-            &uplo,
-            &n,
-            h_tmp.c,
-            &lda,
-            s_tmp.c,
-            &ldb,
-            &vl,
-            &vu,
-            &il,
-            &iu,
-            &abstol,
-            &M,
-            ekb,
-            wfc_2d.get_pointer(),
-            &ldz,
-            work.data(),
-            &lwork,
-            iwork.data(),
-            ifail.data(),
-            &info);
+    solve();
 
-    if (info == 0) {
-        return std::make_pair(info, std::vector<int>{});
-    } else if (info < 0) {
-        return std::make_pair(info, std::vector<int>{});
-    } else if (info % 2) {
-        return std::make_pair(info, ifail);
-    } else if (info / 2 % 2) {
-        return std::make_pair(info, iclustr);
-    } else if (info / 4 % 2) {
-        return std::make_pair(info, std::vector<int>{M, NZ});
-    } else if (info / 16 % 2) {
-        return std::make_pair(info, ifail);
-    } else {
-        throw std::runtime_error("info = " + ModuleBase::GlobalFunc::TO_STRING(info) + ".\n"
-                                 + std::string(__FILE__) + " line "
-                                 + std::to_string(__LINE__));
-    }
+    return selected_eigen_result(info, M, ifail);
 }
 
 template <typename T>
@@ -212,60 +174,44 @@ std::pair<int, std::vector<int>> DiagoLapack<T>::zhegvx_once(const int ncol,
                                 double* const ekb,
                                 psi::Psi<std::complex<double>>& wfc_2d) const
 {
+#ifdef __DSP
+    using SolverInt = int; // C_PACK uses its own 32-bit ABI.
+#else
+    using SolverInt = MathInt;
+#endif
     ModuleBase::ComplexMatrix h_tmp(ncol, nrow, false);
     memcpy(h_tmp.c, h_mat, sizeof(std::complex<double>) * ncol * nrow);
     ModuleBase::ComplexMatrix s_tmp(ncol, nrow, false);
     memcpy(s_tmp.c, s_mat, sizeof(std::complex<double>) * ncol * nrow);
 
     const char jobz = 'V', range = 'I', uplo = 'U';
-    const int itype = 1, il = 1, iu = this->nbands, one = 1;
-    int M = 0, NZ = 0, lwork = -1, lrwork = -1, liwork = -1, info = 0;
-    const double abstol = LAPACK_ABSTOL, orfac = LAPACK_ORFAC;
+    const SolverInt itype = 1;
+    const SolverInt il = 1;
+    const SolverInt iu = this->nbands;
+    SolverInt M = 0;
+    SolverInt lwork = -1;
+    std::size_t lrwork = 0;
+    SolverInt info = 0;
+    const double abstol = LAPACK_ABSTOL;
     
     const double vl = 0, vu = 0;
     std::vector<std::complex<double>> work(1, 0);
     std::vector<double> rwork(3, 0);
-    std::vector<int> iwork(1, 0);
-    std::vector<int> ifail(this->nlocal, 0);
-    // iclustr/gap are ScaLAPACK-only outputs; the serial LAPACK call below never
-    // writes them, so gap is dropped and iclustr is kept merely as a zero-filled
-    // single-process placeholder for the info & 2 branch of post_processing().
-    std::vector<int> iclustr(2, 0);
+    std::vector<SolverInt> iwork(1, 0);
+    std::vector<SolverInt> ifail(this->nlocal, 0);
 
-    // LAPACK zhegvx signature:
-    // (ITYPE, JOBZ, RANGE, UPLO, N, A, LDA, B, LDB, VL, VU, IL, IU,
-    //  ABSTOL, M, W, Z, LDZ, WORK, LWORK, RWORK, IWORK, IFAIL, INFO)
-    int n = this->nlocal;
-    int lda = n, ldb = n, ldz = n;
+    const SolverInt n = this->nlocal;
+    const auto solve = [&]() {
 #ifdef __DSP
-    cpack_zhegvx_driver(
+        cpack_zhegvx_driver(
 #else
-    zhegvx_(
+        zhegvx_(
 #endif
-        &itype,
-        &jobz,
-        &range,
-        &uplo,
-        &n,
-        h_tmp.c,
-        &lda,
-        s_tmp.c,
-        &ldb,
-        &vl,
-        &vu,
-        &il,
-        &iu,
-        &abstol,
-        &M,
-        ekb,
-        wfc_2d.get_pointer(),
-        &ldz,
-        work.data(),
-        &lwork,
-        rwork.data(),
-        iwork.data(),
-        ifail.data(),
-        &info);
+            &itype, &jobz, &range, &uplo, &n, h_tmp.c, &n, s_tmp.c, &n, &vl, &vu,
+            &il, &iu, &abstol, &M, ekb, wfc_2d.get_pointer(), &n, work.data(), &lwork,
+            rwork.data(), iwork.data(), ifail.data(), &info);
+    };
+    solve();
     if (info) {
         throw std::runtime_error("info=" + ModuleBase::GlobalFunc::TO_STRING(info) + ". "
                                  + std::string(__FILE__) + " line "
@@ -273,62 +219,17 @@ std::pair<int, std::vector<int>> DiagoLapack<T>::zhegvx_once(const int ncol,
     }
 
     // Query returned optimal lwork in work[0]
-    lwork = static_cast<int>(work[0].real());
-    work.resize(std::max(lwork, 1), 0);
+    lwork = static_cast<SolverInt>(work[0].real());
+    work.resize(std::max<SolverInt>(lwork, 1), 0);
     // rwork: choose conservative size. Use baseline 7*N plus degeneracy margin
-    lrwork = std::max(3, 7 * n + this->degeneracy_max * n);
+    lrwork = std::max<std::size_t>(3, (7 + static_cast<std::size_t>(this->degeneracy_max)) * n);
     rwork.resize(lrwork, 0);
     // LAPACK integer workspace: use conservative size (5*N)
-    liwork = std::max(1, 5 * n);
-    iwork.resize(liwork, 0);
+    iwork.resize(std::max<std::size_t>(1, 5 * static_cast<std::size_t>(n)));
 
-#ifdef __DSP
-    cpack_zhegvx_driver(
-#else
-    zhegvx_(
-#endif
-            &itype,
-            &jobz,
-            &range,
-            &uplo,
-            &n,
-            h_tmp.c,
-            &lda,
-            s_tmp.c,
-            &ldb,
-            &vl,
-            &vu,
-            &il,
-            &iu,
-            &abstol,
-            &M,
-            ekb,
-            wfc_2d.get_pointer(),
-            &ldz,
-            work.data(),
-            &lwork,
-            rwork.data(),
-            iwork.data(),
-            ifail.data(),
-            &info);
+    solve();
 
-    if (info == 0) {
-        return std::make_pair(info, std::vector<int>{});
-    } else if (info < 0) {
-        return std::make_pair(info, std::vector<int>{});
-    } else if (info % 2) {
-        return std::make_pair(info, ifail);
-    } else if (info / 2 % 2) {
-        return std::make_pair(info, iclustr);
-    } else if (info / 4 % 2) {
-        return std::make_pair(info, std::vector<int>{M, NZ});
-    } else if (info / 16 % 2) {
-        return std::make_pair(info, ifail);
-    } else {
-        throw std::runtime_error("info = " + ModuleBase::GlobalFunc::TO_STRING(info) + ".\n"
-                                 + std::string(__FILE__) + " line "
-                                 + std::to_string(__LINE__));
-    }
+    return selected_eigen_result(info, M, ifail);
 }
 
 template <typename T>

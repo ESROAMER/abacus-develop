@@ -323,11 +323,11 @@ void write_wfc_nao(const int out_type,
                   psi.get_pointer(),
                   1,
                   1,
-                  const_cast<int*>(pv.desc_wfc),
+                  const_cast<MathInt*>(pv.desc_wfc),
                   ctot.data(),
                   1,
                   1,
-                  const_cast<int*>(pv_glb.desc()),
+                  const_cast<MathInt*>(pv_glb.desc()),
                   pv_glb.ictxt());
 #else
         for (int ib = 0; ib < nbands; ib++)

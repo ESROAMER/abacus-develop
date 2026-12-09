@@ -68,7 +68,7 @@ void check_projection(const std::string& method, bool distributed, T phase, int 
 
     Parallel_Blkcyclic input_layout;
     Parallel_Blkcyclic output_layout;
-    const int* desc = nullptr;
+    const MathInt* desc = nullptr;
     if (distributed)
     {
         input_layout.init(order, order, block, MPI_COMM_WORLD, false);
@@ -218,7 +218,7 @@ void check_full_rank_elpa_fallback(const std::string& method, bool compact)
 
     Parallel_Blkcyclic layout;
     layout.init(order, order, 1, MPI_COMM_WORLD, false);
-    const int* desc = layout.desc();
+    const MathInt* desc = layout.desc();
     const int context = layout.ictxt();
     Parallel_Blkcyclic output;
     output.bind_descriptor(order, bands, 1, context);

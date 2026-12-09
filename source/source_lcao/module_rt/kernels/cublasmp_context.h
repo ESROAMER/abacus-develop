@@ -2,6 +2,7 @@
 #define CUBLASMP_CONTEXT_H
 
 #ifdef __MPI
+#include "source_base/module_external/math_int.h"
 #include <mpi.h>
 #endif
 
@@ -60,7 +61,7 @@ struct CublasMpResources
 // API functions are only visible when cuBLASMp is enabled.
 #ifdef __CUBLASMP
 
-inline void init_cublasmp_resources(CublasMpResources& res, MPI_Comm mpi_comm, const int* desc)
+inline void init_cublasmp_resources(CublasMpResources& res, MPI_Comm mpi_comm, const MathInt* desc)
 {
     if (res.is_initialized)
     {

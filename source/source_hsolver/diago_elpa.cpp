@@ -77,7 +77,7 @@ void DiagoElpa<std::complex<double>>::diag(
                    (const int)this->nbands,
                    (const int)h_mat.row,
                    (const int)h_mat.col,
-                   (const int*)h_mat.desc);
+                   h_mat.desc);
     this->overlap_factor
         = 0; // for k pointer, the decomposed s_mat can not be reused
     ModuleBase::timer::start("DiagoElpa", "elpa_solve");
@@ -113,7 +113,7 @@ void DiagoElpa<double>::diag(ModuleBase::MatrixBlock<double>& h_mat,
                    (const int)this->nbands,
                    (const int)h_mat.row,
                    (const int)h_mat.col,
-                   (const int*)h_mat.desc);
+                   h_mat.desc);
     ModuleBase::timer::start("DiagoElpa", "elpa_solve");
     es.generalized_eigenvector(h_mat.p,
                                s_mat.p,
@@ -147,7 +147,7 @@ void DiagoElpa<std::complex<double>>::diag_pool(ModuleBase::MatrixBlock<std::com
                    (const int)this->nbands,
                    (const int)h_mat.row,
                    (const int)h_mat.col,
-                   (const int*)h_mat.desc);
+                   h_mat.desc);
     this->overlap_factor
         = 0; // for k pointer, the decomposed s_mat can not be reused
     ModuleBase::timer::start("DiagoElpa", "elpa_solve");
@@ -177,7 +177,7 @@ void DiagoElpa<double>::diag_pool(ModuleBase::MatrixBlock<double>& h_mat,
                    (const int)this->nbands,
                    (const int)h_mat.row,
                    (const int)h_mat.col,
-                   (const int*)h_mat.desc);
+                   h_mat.desc);
     ModuleBase::timer::start("DiagoElpa", "elpa_solve");
     es.generalized_eigenvector(h_mat.p,
                                s_mat.p,

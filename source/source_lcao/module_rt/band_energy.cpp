@@ -31,9 +31,9 @@ void gather_eij(const Parallel_Blkcyclic& mo_repr_layout,
     const bool is_root = mo_repr_layout.blacs_in_this_processor(0, 0);
     const size_t buffer_size = is_root ? static_cast<size_t>(nband) * nband : 1;
     std::vector<std::complex<double>> gathered(buffer_size);
-    int source_desc[9];
+    MathInt source_desc[9];
     std::copy(mo_repr_layout.desc(), mo_repr_layout.desc() + 9, source_desc);
-    int target_desc[9] = {1, source_desc[1], nband, nband, nband, nband, 0, 0, nband};
+    MathInt target_desc[9] = {1, source_desc[1], nband, nband, nband, nband, 0, 0, nband};
     // All grid ranks participate, including ranks whose running log is closed.
     Cpxgemr2d(nband, nband, mo_hamilt, 1, 1, source_desc, gathered.data(), 1, 1, target_desc, source_desc[1]);
     if (is_root)
@@ -81,7 +81,7 @@ void compute_ekb(const Parallel_Blkcyclic& matrix_layout,
         gather_eij(mo_repr_layout, nband, mo_hamilt, output_info, ofs_running);
     }
 
-    int info = 0;
+    MathInt info = 0;
     int naroc[2] = {0, 0};
 
     assert(nband > 0);

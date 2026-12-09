@@ -638,10 +638,10 @@ void hamilt::DeltaSpin<hamilt::OperatorLCAO<TK, TR>>::cal_PI_sub(
         // A^H: conjugate transpose of A (nbands × r)
         // B: D_I (r × nbands)
         // Result: nbands × nbands
-        zgemm_("C", "N", &nbands_global, &nbands_global, &r,
-               &one, D_I.data(), &r,
-               D_I.data(), &r,
-               &zero_c, PI_sub[iat].data(), &nbands_global);
+        zgemm_("C", "N", math_input(&nbands_global), math_input(&nbands_global), math_input(&r),
+               &one, D_I.data(), math_input(&r),
+               D_I.data(), math_input(&r),
+               &zero_c, PI_sub[iat].data(), math_input(&nbands_global));
     }
 }
 

@@ -19,173 +19,175 @@
 // =========================================================
 
 #ifdef __MPI
+#include "blacs_connector.h"
 
 #include <complex>
 
+#include "source_base/module_external/math_int.h"
 extern "C"
 {
-    int numroc_( const int *n, const int *nb, const int *iproc, const int *srcproc, const int *nprocs );
+    MathInt numroc_( const MathInt *n, const MathInt *nb, const MathInt *iproc, const MathInt *srcproc, const MathInt *nprocs );
     void descinit_( 
-        int *desc, 
-        const int *m, const int *n, const int *mb, const int *nb, const int *irsrc, const int *icsrc, 
-        const int *ictxt, const int *lld, int *info);
+        MathInt *desc,
+        const MathInt *m, const MathInt *n, const MathInt *mb, const MathInt *nb, const MathInt *irsrc, const MathInt *icsrc,
+        const MathInt *ictxt, const MathInt *lld, MathInt *info);
     
-    void pddot_(int* n, double* dot, double* x, int* ix, int* jx, int* descx, int* incx,
-        double* y, int* iy, int* jy, int* descy, int* incy);
-    void pzdotc_(int* n, std::complex<double>* dot, std::complex<double>* x, int* ix, int* jx, int* descx, int* incx,
-        std::complex<double>* y, int* iy, int* jy, int* descy, int* incy);
+    void pddot_(const MathInt* n, double* dot, double* x, const MathInt* ix, const MathInt* jx, MathInt* descx, const MathInt* incx,
+        double* y, const MathInt* iy, const MathInt* jy, MathInt* descy, const MathInt* incy);
+    void pzdotc_(const MathInt* n, std::complex<double>* dot, std::complex<double>* x, const MathInt* ix, const MathInt* jx, MathInt* descx, const MathInt* incx,
+        std::complex<double>* y, const MathInt* iy, const MathInt* jy, MathInt* descy, const MathInt* incy);
 
-    void pdpotrf_(char *uplo, int *n, double *a, int *ia, int *ja, int *desca, int *info);
-//	void pzpotrf_(char *uplo, int *n, double _Complex *a, int *ia, int *ja, int *desca, int *info);
-    void pzpotrf_(char *uplo, int *n, std::complex<double> *a, int *ia, int *ja, int *desca, int *info);
+    void pdpotrf_(char *uplo, const MathInt *n, double *a, const MathInt *ia, const MathInt *ja, MathInt *desca, MathInt *info);
+//	void pzpotrf_(char *uplo, const MathInt *n, double _Complex *a, const MathInt *ia, const MathInt *ja, MathInt *desca, MathInt *info);
+    void pzpotrf_(char *uplo, const MathInt *n, std::complex<double> *a, const MathInt *ia, const MathInt *ja, MathInt *desca, MathInt *info);
 
-    void pdtran_(const int* m, const int* n,
-        const double* alpha, const double* a, const int* ia, const int* ja, const  int* desca,
-        const double* beta, double* c, const int* ic, const int* jc, const int* descc);
-    void pztranu_(const int *m,const int*n,
-        const std::complex<double>* alpha, const std::complex<double>* a, const int* ia, const int* ja, const int* desca,
-        const std::complex<double> *beta , std::complex<double> *c, const int *ic, const int *jc, const int *descc);
-    void pztranc_(const int *m, const int *n,
-        const std::complex<double> *alpha, const std::complex<double> *a, const int *ia, const int *ja, const int *desca,
-        const std::complex<double> *beta, std::complex<double> *c, const int *ic, const int *jc, const int *descc);
+    void pdtran_(const MathInt* m, const MathInt* n,
+        const double* alpha, const double* a, const MathInt* ia, const MathInt* ja, const  MathInt* desca,
+        const double* beta, double* c, const MathInt* ic, const MathInt* jc, const MathInt* descc);
+    void pztranu_(const MathInt *m,const MathInt*n,
+        const std::complex<double>* alpha, const std::complex<double>* a, const MathInt* ia, const MathInt* ja, const MathInt* desca,
+        const std::complex<double> *beta , std::complex<double> *c, const MathInt *ic, const MathInt *jc, const MathInt *descc);
+    void pztranc_(const MathInt *m, const MathInt *n,
+        const std::complex<double> *alpha, const std::complex<double> *a, const MathInt *ia, const MathInt *ja, const MathInt *desca,
+        const std::complex<double> *beta, std::complex<double> *c, const MathInt *ic, const MathInt *jc, const MathInt *descc);
 
-    void pdlacpy_(const char* uplo, const int* m, const int* n,
-        const double* a, const int* ia, const int* ja, const int* desca,
-        double* b, const int* ib, const int* jb, const int* descb);
-    void pzlacpy_(const char* uplo, const int* m, const int* n,
-        const std::complex<double>* a, const int* ia, const int* ja, const int* desca,
-        std::complex<double>* b, const int* ib, const int* jb, const int* descb);
+    void pdlacpy_(const char* uplo, const MathInt* m, const MathInt* n,
+        const double* a, const MathInt* ia, const MathInt* ja, const MathInt* desca,
+        double* b, const MathInt* ib, const MathInt* jb, const MathInt* descb);
+    void pzlacpy_(const char* uplo, const MathInt* m, const MathInt* n,
+        const std::complex<double>* a, const MathInt* ia, const MathInt* ja, const MathInt* desca,
+        std::complex<double>* b, const MathInt* ib, const MathInt* jb, const MathInt* descb);
 
     double pdlange_(const char* norm,
-        const int* m, const int* n,
-        const double* a, const int* ia, const int* ja, const int* desca,
+        const MathInt* m, const MathInt* n,
+        const double* a, const MathInt* ia, const MathInt* ja, const MathInt* desca,
         double* work);
 
     double pzlange_(const char* norm,
-        const int* m, const int* n,
-        const std::complex<double>* a, const int* ia, const int* ja, const int* desca,
+        const MathInt* m, const MathInt* n,
+        const std::complex<double>* a, const MathInt* ia, const MathInt* ja, const MathInt* desca,
         double* work);
     
     void pzgemv_(
         const char *transa,
-        const int *M, const int *N,
+        const MathInt *M, const MathInt *N,
         const double *alpha,
-        const std::complex<double> *A, const int *IA, const int *JA, const int *DESCA,
-        const std::complex<double> *B, const int *IB, const int *JB, const int *DESCB, const int *K, 
-        const double *beta, std::complex<double> *C, const int *IC, const int *JC, const int *DESCC,const int *L);
+        const std::complex<double> *A, const MathInt *IA, const MathInt *JA, const MathInt *DESCA,
+        const std::complex<double> *B, const MathInt *IB, const MathInt *JB, const MathInt *DESCB, const MathInt *K,
+        const double *beta, std::complex<double> *C, const MathInt *IC, const MathInt *JC, const MathInt *DESCC,const MathInt *L);
     void pdgemv_(
         const char *transa,
-        const int *M, const int *N,
+        const MathInt *M, const MathInt *N,
         const double *alpha,
-        const double *A, const int *IA, const int *JA, const int *DESCA,
-        const double *B, const int *IB, const int *JB, const int *DESCB, const int *K, 
-        const double *beta, double *C, const int *IC, const int *JC, const int *DESCC,const int *L);
+        const double *A, const MathInt *IA, const MathInt *JA, const MathInt *DESCA,
+        const double *B, const MathInt *IB, const MathInt *JB, const MathInt *DESCB, const MathInt *K,
+        const double *beta, double *C, const MathInt *IC, const MathInt *JC, const MathInt *DESCC,const MathInt *L);
     // C = a * A.? * B.? + b * C
     void pdgemm_(
         const char *transa, const char *transb,
-        const int *M, const int *N, const int *K,
+        const MathInt *M, const MathInt *N, const MathInt *K,
         const double *alpha,
-        const double *A, const int *IA, const int *JA, const int *DESCA,
-        const double *B, const int *IB, const int *JB, const int *DESCB,
+        const double *A, const MathInt *IA, const MathInt *JA, const MathInt *DESCA,
+        const double *B, const MathInt *IB, const MathInt *JB, const MathInt *DESCB,
         const double *beta,
-        double *C, const int *IC, const int *JC, const int *DESCC);
+        double *C, const MathInt *IC, const MathInt *JC, const MathInt *DESCC);
     void pzgemm_(
         const char *transa, const char *transb,
-        const int *M, const int *N, const int *K,
+        const MathInt *M, const MathInt *N, const MathInt *K,
         const std::complex<double> *alpha,
-        const std::complex<double> *A, const int *IA, const int *JA, const int *DESCA,
-        const std::complex<double> *B, const int *IB, const int *JB, const int *DESCB,
+        const std::complex<double> *A, const MathInt *IA, const MathInt *JA, const MathInt *DESCA,
+        const std::complex<double> *B, const MathInt *IB, const MathInt *JB, const MathInt *DESCB,
         const std::complex<double> *beta,
-        std::complex<double> *C, const int *IC, const int *JC, const int *DESCC);
-    void pdsymm_(const char* side, const char* uplo, const int* m, const int* n,
-        const double* alpha, const double* a, const int* ia, const int* ja, const int* desca,
-        const double* b, const int* ib, const int* jb, const int* descb,
-        const double* beta, double* c, const int* ic, const int* jc, const int* descc);
-    void pdtrmm_(char *side , char *uplo , char *transa , char *diag , int *m , int *n ,
-        double *alpha , double *a , int *ia , int *ja , int *desca ,
-        double *b , int *ib , int *jb , int *descb );
-//	void pztrmm_(char *side , char *uplo , char *transa , char *diag , int *m , int *n ,
-//		double *alpha , double _Complex *a , int *ia , int *ja , int *desca ,
-//		double _Complex *b , int *ib , int *jb , int *descb );
-    void pztrmm_(char *side , char *uplo , char *transa , char *diag , int *m , int *n ,
-        std::complex<double> *alpha , std::complex<double> *a , int *ia , int *ja , int *desca ,
-        std::complex<double> *b , int *ib , int *jb , int *descb );
-    void pzhemm_(const char* side, const char* uplo, const int* m, const int* n,
-        const std::complex<double>* alpha, const std::complex<double>* a, const int* ia, const int* ja, const int* desca,
-        const std::complex<double>* b, const int* ib, const int* jb, const int* descb,
-        const std::complex<double>* beta, std::complex<double>* c, const int* ic, const int* jc, const int* descc);
+        std::complex<double> *C, const MathInt *IC, const MathInt *JC, const MathInt *DESCC);
+    void pdsymm_(const char* side, const char* uplo, const MathInt* m, const MathInt* n,
+        const double* alpha, const double* a, const MathInt* ia, const MathInt* ja, const MathInt* desca,
+        const double* b, const MathInt* ib, const MathInt* jb, const MathInt* descb,
+        const double* beta, double* c, const MathInt* ic, const MathInt* jc, const MathInt* descc);
+    void pdtrmm_(char *side , char *uplo , char *transa , char *diag , const MathInt *m , const MathInt *n ,
+        double *alpha , double *a , const MathInt *ia , const MathInt *ja , MathInt *desca ,
+        double *b , const MathInt *ib , const MathInt *jb , MathInt *descb );
+//	void pztrmm_(char *side , char *uplo , char *transa , char *diag , const MathInt *m , const MathInt *n ,
+//		double *alpha , double _Complex *a , const MathInt *ia , const MathInt *ja , MathInt *desca ,
+//		double _Complex *b , const MathInt *ib , const MathInt *jb , MathInt *descb );
+    void pztrmm_(char *side , char *uplo , char *transa , char *diag , const MathInt *m , const MathInt *n ,
+        std::complex<double> *alpha , std::complex<double> *a , const MathInt *ia , const MathInt *ja , MathInt *desca ,
+        std::complex<double> *b , const MathInt *ib , const MathInt *jb , MathInt *descb );
+    void pzhemm_(const char* side, const char* uplo, const MathInt* m, const MathInt* n,
+        const std::complex<double>* alpha, const std::complex<double>* a, const MathInt* ia, const MathInt* ja, const MathInt* desca,
+        const std::complex<double>* b, const MathInt* ib, const MathInt* jb, const MathInt* descb,
+        const std::complex<double>* beta, std::complex<double>* c, const MathInt* ic, const MathInt* jc, const MathInt* descc);
     void pzgetrf_(
-        const int *M, const int *N, 
-        std::complex<double> *A, const int *IA, const int *JA, const int *DESCA,
-        int *ipiv,  int *info);
+        const MathInt *M, const MathInt *N,
+        std::complex<double> *A, const MathInt *IA, const MathInt *JA, const MathInt *DESCA,
+        MathInt *ipiv,  MathInt *info);
     
     void pzgesv_(
-            const int *n, const int *nrhs,
-            const std::complex<double> *A, const int *ia, const int *ja, const int *desca,
-            int *ipiv, std::complex<double>* B, const int* ib, const int* jb, const int*descb, const int *info
+            const MathInt *n, const MathInt *nrhs,
+            const std::complex<double> *A, const MathInt *ia, const MathInt *ja, const MathInt *desca,
+            MathInt *ipiv, std::complex<double>* B, const MathInt* ib, const MathInt* jb, const MathInt*descb, MathInt *info
         );
 
     void pdgesv_(
-            const int *n, const int *nrhs,
-            double *A, const int *ia, const int *ja, const int *desca,
-            int *ipiv, double* B, const int* ib, const int* jb, const int*descb, int *info
+            const MathInt *n, const MathInt *nrhs,
+            double *A, const MathInt *ia, const MathInt *ja, const MathInt *desca,
+            MathInt *ipiv, double* B, const MathInt* ib, const MathInt* jb, const MathInt*descb, MathInt *info
         );
 
-    void pdpotrs_(const char* uplo, const int* n, const int* nrhs,
-        const double* A, const int* ia, const int* ja, const int* desca,
-        double* B, const int* ib, const int* jb, const int* descb, int* info);
+    void pdpotrs_(const char* uplo, const MathInt* n, const MathInt* nrhs,
+        const double* A, const MathInt* ia, const MathInt* ja, const MathInt* desca,
+        double* B, const MathInt* ib, const MathInt* jb, const MathInt* descb, MathInt* info);
 
-    void pzpotrs_(const char* uplo, const int* n, const int* nrhs,
-        const std::complex<double>* A, const int* ia, const int* ja, const int* desca,
-        std::complex<double>* B, const int* ib, const int* jb, const int* descb, int* info);
+    void pzpotrs_(const char* uplo, const MathInt* n, const MathInt* nrhs,
+        const std::complex<double>* A, const MathInt* ia, const MathInt* ja, const MathInt* desca,
+        std::complex<double>* B, const MathInt* ib, const MathInt* jb, const MathInt* descb, MathInt* info);
 
-    void pdsygvx_(const int* itype, const char* jobz, const char* range, const char* uplo,
-        const int* n, double* A, const int* ia, const int* ja, const int*desca, double* B, const int* ib, const int* jb, const int*descb,
-        const double* vl, const double* vu, const int* il, const int* iu,
-        const double* abstol, int* m, int* nz, double* w, const double*orfac, double* Z, const int* iz, const int* jz, const int*descz,
-        double* work, int* lwork, int*iwork, int*liwork, int* ifail, int*iclustr, double*gap, int* info);
+    void pdsygvx_(const MathInt* itype, const char* jobz, const char* range, const char* uplo,
+        const MathInt* n, double* A, const MathInt* ia, const MathInt* ja, const MathInt*desca, double* B, const MathInt* ib, const MathInt* jb, const MathInt*descb,
+        const double* vl, const double* vu, const MathInt* il, const MathInt* iu,
+        const double* abstol, MathInt* m, MathInt* nz, double* w, const double*orfac, double* Z, const MathInt* iz, const MathInt* jz, const MathInt*descz,
+        double* work, const MathInt* lwork, MathInt*iwork, const MathInt*liwork, MathInt* ifail, MathInt*iclustr, double*gap, MathInt* info);
 
-    void pzhegvx_(const int* itype, const char* jobz, const char* range, const char* uplo,
-        const int* n, std::complex<double>* A, const int* ia, const int* ja, const int*desca, std::complex<double>* B, const int* ib, const int* jb, const int*descb,
-        const double* vl, const double* vu, const int* il, const int* iu,
-        const double* abstol, int* m, int* nz, double* w, const double*orfac, std::complex<double>* Z, const int* iz, const int* jz, const int*descz,
-        std::complex<double>* work, int* lwork, double* rwork, int* lrwork, int*iwork, int*liwork, int* ifail, int*iclustr, double*gap, int* info);
+    void pzhegvx_(const MathInt* itype, const char* jobz, const char* range, const char* uplo,
+        const MathInt* n, std::complex<double>* A, const MathInt* ia, const MathInt* ja, const MathInt*desca, std::complex<double>* B, const MathInt* ib, const MathInt* jb, const MathInt*descb,
+        const double* vl, const double* vu, const MathInt* il, const MathInt* iu,
+        const double* abstol, MathInt* m, MathInt* nz, double* w, const double*orfac, std::complex<double>* Z, const MathInt* iz, const MathInt* jz, const MathInt*descz,
+        std::complex<double>* work, const MathInt* lwork, double* rwork, const MathInt* lrwork, MathInt*iwork, const MathInt*liwork, MathInt* ifail, MathInt*iclustr, double*gap, MathInt* info);
 
-    void pssygvx_(const int* itype, const char* jobz, const char* range, const char* uplo,
-        const int* n, float* A, const int* ia, const int* ja, const int*desca, float* B, const int* ib, const int* jb, const int*descb,
-        const float* vl, const float* vu, const int* il, const int* iu,
-        const float* abstol, int* m, int* nz, float* w, const float*orfac, float* Z, const int* iz, const int* jz, const int*descz,
-        float* work, int* lwork, int*iwork, int*liwork, int* ifail, int*iclustr, float*gap, int* info);
+    void pssygvx_(const MathInt* itype, const char* jobz, const char* range, const char* uplo,
+        const MathInt* n, float* A, const MathInt* ia, const MathInt* ja, const MathInt*desca, float* B, const MathInt* ib, const MathInt* jb, const MathInt*descb,
+        const float* vl, const float* vu, const MathInt* il, const MathInt* iu,
+        const float* abstol, MathInt* m, MathInt* nz, float* w, const float*orfac, float* Z, const MathInt* iz, const MathInt* jz, const MathInt*descz,
+        float* work, const MathInt* lwork, MathInt*iwork, const MathInt*liwork, MathInt* ifail, MathInt*iclustr, float*gap, MathInt* info);
         
-    void pchegvx_(const int* itype, const char* jobz, const char* range, const char* uplo,
-        const int* n, std::complex<float>* A, const int* ia, const int* ja, const int*desca, std::complex<float>* B, const int* ib, const int* jb, const int*descb,
-        const float* vl, const float* vu, const int* il, const int* iu,
-        const float* abstol, int* m, int* nz, float* w, const float*orfac, std::complex<float>* Z, const int* iz, const int* jz, const int*descz,
-        std::complex<float>* work, int* lwork, float* rwork, int* lrwork, int*iwork, int*liwork, int* ifail, int*iclustr, float*gap, int* info);
+    void pchegvx_(const MathInt* itype, const char* jobz, const char* range, const char* uplo,
+        const MathInt* n, std::complex<float>* A, const MathInt* ia, const MathInt* ja, const MathInt*desca, std::complex<float>* B, const MathInt* ib, const MathInt* jb, const MathInt*descb,
+        const float* vl, const float* vu, const MathInt* il, const MathInt* iu,
+        const float* abstol, MathInt* m, MathInt* nz, float* w, const float*orfac, std::complex<float>* Z, const MathInt* iz, const MathInt* jz, const MathInt*descz,
+        std::complex<float>* work, const MathInt* lwork, float* rwork, const MathInt* lrwork, MathInt*iwork, const MathInt*liwork, MathInt* ifail, MathInt*iclustr, float*gap, MathInt* info);
 
 
     void pzgetri_(
-        const int *n, 
-        const std::complex<double> *A, const int *ia, const int *ja, const int *desca,
-        int *ipiv, const std::complex<double> *work, const int *lwork, const int *iwork, const int *liwork, const int *info);
+        const MathInt *n,
+        const std::complex<double> *A, const MathInt *ia, const MathInt *ja, const MathInt *desca,
+        MathInt *ipiv, const std::complex<double> *work, const MathInt *lwork, MathInt *iwork, const MathInt *liwork, MathInt *info);
 
     void pzgeadd_(
         const char *transa,
-        const int *m, const int *n,
+        const MathInt *m, const MathInt *n,
         const std::complex<double> *alpha,
-        const std::complex<double> *a, const int *ia, const int *ja, const int *desca,
+        const std::complex<double> *a, const MathInt *ia, const MathInt *ja, const MathInt *desca,
                         const std::complex<double> *beta,
-        const std::complex<double> *c, const int *ic, const int *jc, const int *descc);
+        const std::complex<double> *c, const MathInt *ic, const MathInt *jc, const MathInt *descc);
 
-    void pdgemr2d_(const int *M, const int *N,
-        double *A, const int *IA, const int *JA, const int *DESCA, 
-        double *B, const int *IB, const int *JB, const int *DESCB,
-        const int *ICTXT);			   
+    void pdgemr2d_(const MathInt *M, const MathInt *N,
+        double *A, const MathInt *IA, const MathInt *JA, const MathInt *DESCA,
+        double *B, const MathInt *IB, const MathInt *JB, const MathInt *DESCB,
+        const MathInt *ICTXT);
         
-    void pzgemr2d_(const int *M, const int *N,
-        std::complex<double> *A, const int *IA, const int *JA, const int *DESCA, 
-        std::complex<double> *B, const int *IB, const int *JB, const int *DESCB,
-        const int *ICTXT);
+    void pzgemr2d_(const MathInt *M, const MathInt *N,
+        std::complex<double> *A, const MathInt *IA, const MathInt *JA, const MathInt *DESCA,
+        std::complex<double> *B, const MathInt *IB, const MathInt *JB, const MathInt *DESCB,
+        const MathInt *ICTXT);
 
     // Scalapack wrappers to copy 2D blocks of data
     // more info: 
@@ -194,23 +196,23 @@ extern "C"
     // https://netlib.org/scalapack/explore-html/d5/dd4/pzgemr_8c.html
     // https://netlib.org/scalapack/explore-html/d5/deb/psgemr_8c.html
     // https://netlib.org/scalapack/explore-html/d4/dad/pcgemr_8c.html
-    void Cpigemr2d (int m, int n, int *ptrmyblock, int ia, int ja, int *ma, int *ptrmynewblock, int ib, int jb, int *mb, int globcontext);
-    void Cpdgemr2d (int m, int n, double *ptrmyblock, int ia, int ja, int *ma, double *ptrmynewblock, int ib, int jb, int *mb, int globcontext);
-    void Cpzgemr2d (int m, int n, std::complex<double> *ptrmyblock, int ia, int ja, int *ma, std::complex<double> *ptrmynewblock, int ib, int jb, int *mb, int globcontext);
-    void Cpsgemr2d (int m, int n, float *ptrmyblock, int ia, int ja, int *ma, float *ptrmynewblock, int ib, int jb, int *mb, int globcontext);
-    void Cpcgemr2d (int m, int n, std::complex<float> *ptrmyblock, int ia, int ja, int *ma, std::complex<float> *ptrmynewblock, int ib, int jb, int *mb, int globcontext);
+    void Cpigemr2d (MathInt m, MathInt n, MathInt *ptrmyblock, MathInt ia, MathInt ja, MathInt *ma, MathInt *ptrmynewblock, MathInt ib, MathInt jb, MathInt *mb, MathInt globcontext);
+    void Cpdgemr2d (MathInt m, MathInt n, double *ptrmyblock, MathInt ia, MathInt ja, MathInt *ma, double *ptrmynewblock, MathInt ib, MathInt jb, MathInt *mb, MathInt globcontext);
+    void Cpzgemr2d (MathInt m, MathInt n, std::complex<double> *ptrmyblock, MathInt ia, MathInt ja, MathInt *ma, std::complex<double> *ptrmynewblock, MathInt ib, MathInt jb, MathInt *mb, MathInt globcontext);
+    void Cpsgemr2d (MathInt m, MathInt n, float *ptrmyblock, MathInt ia, MathInt ja, MathInt *ma, float *ptrmynewblock, MathInt ib, MathInt jb, MathInt *mb, MathInt globcontext);
+    void Cpcgemr2d (MathInt m, MathInt n, std::complex<float> *ptrmyblock, MathInt ia, MathInt ja, MathInt *ma, std::complex<float> *ptrmynewblock, MathInt ib, MathInt jb, MathInt *mb, MathInt globcontext);
 }
 
     template <typename T>
     struct block2d_data_type
     {
-        constexpr static bool value = std::is_same<T, double>::value || std::is_same<T, std::complex<double>>::value || std::is_same<T, float>::value || std::is_same<T, std::complex<float>>::value || std::is_same<T, int>::value;
+        constexpr static bool value = std::is_same<T, double>::value || std::is_same<T, std::complex<double>>::value || std::is_same<T, float>::value || std::is_same<T, std::complex<float>>::value || std::is_same<T, MathInt>::value;
     };
 
 
     /**
      * Copies a 2D block of data from matrix A to matrix B using the Scalapack library.
-     * This function supports different data types: double, std::complex<double>, float, std::complex<float>, and int.
+     * This function supports different data types: double, std::complex<double>, float, std::complex<float>, and MathInt.
      *
      * @tparam T The data type of the matrices A and B.
      * @param M The number of rows of matrix A.
@@ -226,23 +228,74 @@ extern "C"
      * @param ICTXT The context identifier.
      */
     template <typename T>
-    typename std::enable_if<block2d_data_type<T>::value,void>::type Cpxgemr2d(int M, int N, T *A, int IA, int JA, int *DESCA, T *B, int IB, int JB, int *DESCB, int ICTXT)
+    typename std::enable_if<block2d_data_type<T>::value,void>::type Cpxgemr2d(MathInt M, MathInt N, T *A, MathInt IA, MathInt JA, MathInt *DESCA, T *B, MathInt IB, MathInt JB, MathInt *DESCB, MathInt ICTXT)
     {
         if (std::is_same<T,double>::value) Cpdgemr2d(M, N, reinterpret_cast<double*>(A),IA, JA, DESCA,reinterpret_cast<double*>(B),IB,JB, DESCB,ICTXT);
         if (std::is_same<T,std::complex<double>>::value) Cpzgemr2d(M, N, reinterpret_cast<std::complex<double>*>(A),IA, JA, DESCA,reinterpret_cast<std::complex<double>*>(B),IB,JB, DESCB,ICTXT);
         if (std::is_same<T,float>::value) Cpsgemr2d(M, N, reinterpret_cast<float*>(A),IA, JA, DESCA,reinterpret_cast<float*>(B),IB,JB, DESCB,ICTXT);
         if (std::is_same<T,std::complex<float>>::value) Cpcgemr2d(M, N, reinterpret_cast<std::complex<float>*>(A),IA, JA, DESCA,reinterpret_cast<std::complex<float>*>(B),IB,JB, DESCB,ICTXT);
-        if (std::is_same<T,int>::value) Cpigemr2d(M, N, reinterpret_cast<int*>(A),IA, JA, DESCA,reinterpret_cast<int*>(B),IB,JB, DESCB,ICTXT);
+        if (std::is_same<T,MathInt>::value) Cpigemr2d(M, N, reinterpret_cast<MathInt*>(A),IA, JA, DESCA,reinterpret_cast<MathInt*>(B),IB,JB, DESCB,ICTXT);
     };
     
+
+#ifdef MKL_ILP64
+namespace scalapack_detail
+{
+struct LocalIntegerBlock
+{
+    MathInt first = 0;
+    MathInt rows = 0;
+    MathInt cols = 0;
+    MathInt stride = 1;
+    std::vector<MathInt> values{0};
+
+    LocalIntegerBlock(const MathInt* d, MathInt ia, MathInt ja, MathInt m, MathInt n)
+    {
+        if (d[1] < 0 || m == 0 || n == 0) return;
+        MathInt nr, nc, r, c;
+        Cblacs_gridinfo(d[1], &nr, &nc, &r, &c);
+        if (r < 0 || c < 0) return;
+        --ia;
+        --ja;
+        const MathInt end_row = ia + m;
+        const MathInt end_col = ja + n;
+        const MathInt i = numroc_(&ia, d + 4, &r, d + 6, &nr);
+        const MathInt j = numroc_(&ja, d + 5, &c, d + 7, &nc);
+        rows = numroc_(&end_row, d + 4, &r, d + 6, &nr) - i;
+        cols = numroc_(&end_col, d + 5, &c, d + 7, &nc) - j;
+        stride = d[8];
+        first = j * stride + i;
+        if (rows && cols) values.resize(first + (cols - 1) * stride + rows);
+    }
+    template <class From, class To> void copy(const From* src, To* dst) const
+    {
+        if (!rows || !cols) return;
+        for (MathInt j = 0; j < cols; ++j)
+        {
+            const MathInt offset = first + j * stride;
+            std::copy_n(src + offset, rows, dst + offset);
+        }
+    }
+};
+}
+inline void Cpxgemr2d(MathInt m, MathInt n, int* a, MathInt ia, MathInt ja, MathInt* da,
+                     int* b, MathInt ib, MathInt jb, MathInt* db, MathInt context)
+{
+    scalapack_detail::LocalIntegerBlock src(da, ia, ja, m, n);
+    scalapack_detail::LocalIntegerBlock dst(db, ib, jb, m, n);
+    src.copy(a, src.values.data());
+    Cpigemr2d(m, n, src.values.data(), ia, ja, da, dst.values.data(), ib, jb, db, context);
+    dst.copy(dst.values.data(), b);
+}
+#endif
 
 class ScalapackConnector
 {
 public:
     // Preserve the block-cyclic descriptor layout and local column-major leading dimension.
     static inline
-    void descinit(int* desc, const int m, const int n, const int mb, const int nb,
-                  const int irsrc, const int icsrc, const int ictxt, const int lld, int& info)
+    void descinit(MathInt* desc, const MathInt m, const MathInt n, const MathInt mb, const MathInt nb,
+                  const MathInt irsrc, const MathInt icsrc, const MathInt ictxt, const MathInt lld, MathInt& info)
     {
         descinit_(desc, &m, &n, &mb, &nb, &irsrc, &icsrc, &ictxt, &lld, &info);
     }
@@ -250,43 +303,43 @@ public:
     static inline
     void geadd(
         const char transa,
-        const int m, const int n,
+        const MathInt m, const MathInt n,
         const std::complex<double> alpha,
-        const std::complex<double> *a, const int ia, const int ja, const int *desca,
+        const std::complex<double> *a, const MathInt ia, const MathInt ja, const MathInt *desca,
         const std::complex<double> beta,
-        const std::complex<double> *c, const int ic, const int jc, const int *descc)
+        const std::complex<double> *c, const MathInt ic, const MathInt jc, const MathInt *descc)
     {
         pzgeadd_(&transa, &m, &n, &alpha, a, &ia, &ja, desca, &beta, c, &ic, &jc, descc);
     }
 
     static inline
-    void dot(int n,
+    void dot(MathInt n,
         double& dot,
         double* a,
-        int ia,
-        int ja,
-        int inca,
+        MathInt ia,
+        MathInt ja,
+        MathInt inca,
         double* b,
-        int ib,
-        int jb,
-        int incb,
-        int* desc)
+        MathInt ib,
+        MathInt jb,
+        MathInt incb,
+        MathInt* desc)
     {
         pddot_(&n, &dot, a, &ia, &ja, desc, &inca, b, &ib, &jb, desc, &incb);
     }
 
     static inline
-    void dot(int n,
+    void dot(MathInt n,
         std::complex<double>& dotc,
         std::complex<double>* a,
-        int ia,
-        int ja,
-        int inca,
+        MathInt ia,
+        MathInt ja,
+        MathInt inca,
         std::complex<double>* b,
-        int ib,
-        int jb,
-        int incb,
-        int* desc)
+        MathInt ib,
+        MathInt jb,
+        MathInt incb,
+        MathInt* desc)
     {
         pzdotc_(&n, &dotc, a, &ia, &ja, desc, &inca, b, &ib, &jb, desc, &incb);
     }
@@ -294,12 +347,12 @@ public:
     static inline
         void gemm(
             const char transa, const char transb,
-            const int M, const int N, const int K,
+            const MathInt M, const MathInt N, const MathInt K,
             const double alpha,
-            const double* A, const int IA, const int JA, const int* DESCA,
-            const double* B, const int IB, const int JB, const int* DESCB,
+            const double* A, const MathInt IA, const MathInt JA, const MathInt* DESCA,
+            const double* B, const MathInt IB, const MathInt JB, const MathInt* DESCB,
             const double beta,
-            double* C, const int IC, const int JC, const int* DESCC)
+            double* C, const MathInt IC, const MathInt JC, const MathInt* DESCC)
     {
         pdgemm_(&transa, &transb, &M, &N, &K, &alpha, A, &IA, &JA, DESCA,
             B, &IB, &JB, DESCB, &beta, C, &IC, &JC, DESCC);
@@ -308,27 +361,27 @@ public:
     static inline
     void gemm(
         const char transa, const char transb,
-        const int M, const int N, const int K,
+        const MathInt M, const MathInt N, const MathInt K,
         const std::complex<double> alpha,
-        const std::complex<double> *A, const int IA, const int JA, const int *DESCA,
-        const std::complex<double> *B, const int IB, const int JB, const int *DESCB,
+        const std::complex<double> *A, const MathInt IA, const MathInt JA, const MathInt *DESCA,
+        const std::complex<double> *B, const MathInt IB, const MathInt JB, const MathInt *DESCB,
         const std::complex<double> beta,
-        std::complex<double> *C, const int IC, const int JC, const int *DESCC)
+        std::complex<double> *C, const MathInt IC, const MathInt JC, const MathInt *DESCC)
     {
         pzgemm_(&transa, &transb, &M, &N, &K, &alpha, A, &IA, &JA, DESCA, 
             B, &IB, &JB, DESCB, &beta, C, &IC, &JC, DESCC);
     }
 
     static inline
-    void gemm(char transa, char transb, int M, int N, int K,
+    void gemm(char transa, char transb, MathInt M, MathInt N, MathInt K,
         double alpha,
         double* A,
         double* B,
         double beta,
         double* C,
-        int* DESC)
+        MathInt* DESC)
     {
-        int isrc = 1;
+        MathInt isrc = 1;
         pdgemm_(&transa,
                 &transb,
                 &M,
@@ -351,16 +404,16 @@ public:
     }
 
     static inline
-    void gemm(char transa, char transb, int M, int N, int K,
+    void gemm(char transa, char transb, MathInt M, MathInt N, MathInt K,
         std::complex<double> alpha,
         std::complex<double>* A,
         std::complex<double>* B,
         std::complex<double> beta,
         std::complex<double>* C,
-        int* DESC)
+        MathInt* DESC)
     {
         
-        int isrc = 1;
+        MathInt isrc = 1;
         pzgemm_(&transa,
             &transb,
             &M,
@@ -383,11 +436,11 @@ public:
     }
 
     static inline
-    void symm(char side, char uplo, int m, int n, double alpha,
-              const double* a, const int* desca, const double* b, const int* descb,
-              double beta, double* c, const int* descc)
+    void symm(char side, char uplo, MathInt m, MathInt n, double alpha,
+              const double* a, const MathInt* desca, const double* b, const MathInt* descb,
+              double beta, double* c, const MathInt* descc)
     {
-        const int one = 1;
+        const MathInt one = 1;
         pdsymm_(&side, &uplo, &m, &n, &alpha, a, &one, &one, desca, b, &one, &one, descb,
                 &beta, c, &one, &one, descc);
     }
@@ -395,126 +448,126 @@ public:
     static inline 
     void symm(char side,
         char uplo,
-        int m,
-        int n,
+        MathInt m,
+        MathInt n,
         double alpha,
         double* a,
         double* b,
         double beta,
         double* c,
-        int* desc)
+        MathInt* desc)
     {
         symm(side, uplo, m, n, alpha, a, desc, b, desc, beta, c, desc);
     }
 
     static inline
     void getrf(
-        const int M, const int N, 
-        std::complex<double> *A, const int IA, const int JA, const int *DESCA,
-        int *ipiv,  int *info) //fix a bug: info is output and we must use int*
+        const MathInt M, const MathInt N,
+        std::complex<double> *A, const MathInt IA, const MathInt JA, const MathInt *DESCA,
+        MathInt *ipiv,  MathInt *info) //fix a bug: info is output and we must use MathInt*
     {
         pzgetrf_(&M, &N, A, &IA, &JA, DESCA, ipiv, info);
     }
 
     static inline
     void getri(
-        const int n, 
-        const std::complex<double> *A, const int ia, const int ja, const int *desca, int *ipiv, 
-        const std::complex<double> *work, const int *lwork, const int *iwork, const int *liwork, int *info)
+        const MathInt n,
+        const std::complex<double> *A, const MathInt ia, const MathInt ja, const MathInt *desca, MathInt *ipiv,
+        const std::complex<double> *work, const MathInt *lwork, MathInt *iwork, const MathInt *liwork, MathInt *info)
     {
         pzgetri_(&n, A, &ia, &ja, desca, ipiv, work, lwork, iwork, liwork, info);
     }
 
     static inline
     void gesv(
-        const int n, const int nrhs,
-        const std::complex<double> *A, const int ia, const int ja, const int *desca,
-        int *ipiv, std::complex<double>* B, const int ib, const int jb, const int*descb, int *info)
+        const MathInt n, const MathInt nrhs,
+        const std::complex<double> *A, const MathInt ia, const MathInt ja, const MathInt *desca,
+        MathInt *ipiv, std::complex<double>* B, const MathInt ib, const MathInt jb, const MathInt*descb, MathInt *info)
     {
         pzgesv_(&n, &nrhs, A, &ia, &ja, desca, ipiv, B, &ib, &jb, descb, info);
     }
 
     static inline
     void gesv(
-        const int n, const int nrhs,
-        double *A, const int ia, const int ja, const int *desca,
-        int *ipiv, double* B, const int ib, const int jb, const int*descb, int *info)
+        const MathInt n, const MathInt nrhs,
+        double *A, const MathInt ia, const MathInt ja, const MathInt *desca,
+        MathInt *ipiv, double* B, const MathInt ib, const MathInt jb, const MathInt*descb, MathInt *info)
     {
         pdgesv_(&n, &nrhs, A, &ia, &ja, desca, ipiv, B, &ib, &jb, descb, info);
     }
 
     static inline
     void potrs(
-        const char uplo, const int n, const int nrhs,
-        const double* A, const int ia, const int ja, const int* desca,
-        double* B, const int ib, const int jb, const int* descb, int* info)
+        const char uplo, const MathInt n, const MathInt nrhs,
+        const double* A, const MathInt ia, const MathInt ja, const MathInt* desca,
+        double* B, const MathInt ib, const MathInt jb, const MathInt* descb, MathInt* info)
     {
         pdpotrs_(&uplo, &n, &nrhs, A, &ia, &ja, desca, B, &ib, &jb, descb, info);
     }
 
     static inline
     void potrs(
-        const char uplo, const int n, const int nrhs,
-        const std::complex<double>* A, const int ia, const int ja, const int* desca,
-        std::complex<double>* B, const int ib, const int jb, const int* descb, int* info)
+        const char uplo, const MathInt n, const MathInt nrhs,
+        const std::complex<double>* A, const MathInt ia, const MathInt ja, const MathInt* desca,
+        std::complex<double>* B, const MathInt ib, const MathInt jb, const MathInt* descb, MathInt* info)
     {
         pzpotrs_(&uplo, &n, &nrhs, A, &ia, &ja, desca, B, &ib, &jb, descb, info);
     }
 
     static inline
     void tranu(
-        const int m, const int n,
-        const double alpha, const double *a, const int ia, const int ja, const int *desca,
-        const double beta, double *c, const int ic, const int jc, const int *descc)
+        const MathInt m, const MathInt n,
+        const double alpha, const double *a, const MathInt ia, const MathInt ja, const MathInt *desca,
+        const double beta, double *c, const MathInt ic, const MathInt jc, const MathInt *descc)
     {
         pdtran_(&m, &n, &alpha, a, &ia, &ja, desca, &beta, c, &ic, &jc, descc);
     }
     static inline
     void tranu(
-        const int m, const int n,
-        const std::complex<double> alpha, const std::complex<double> *a, const int ia, const int ja, const int *desca,
-        const std::complex<double> beta, std::complex<double> *c, const int ic, const int jc, const int *descc)
+        const MathInt m, const MathInt n,
+        const std::complex<double> alpha, const std::complex<double> *a, const MathInt ia, const MathInt ja, const MathInt *desca,
+        const std::complex<double> beta, std::complex<double> *c, const MathInt ic, const MathInt jc, const MathInt *descc)
     {
         pztranu_(&m, &n, &alpha, a, &ia, &ja, desca, &beta, c, &ic, &jc, descc);
     }
     static inline
     void tranc(
-        const int m, const int n,
-        const double alpha, const double *a, const int ia, const int ja, const int *desca,
-        const double beta, double *c, const int ic, const int jc, const int *descc)
+        const MathInt m, const MathInt n,
+        const double alpha, const double *a, const MathInt ia, const MathInt ja, const MathInt *desca,
+        const double beta, double *c, const MathInt ic, const MathInt jc, const MathInt *descc)
     {
         pdtran_(&m, &n, &alpha, a, &ia, &ja, desca, &beta, c, &ic, &jc, descc);
     }
     static inline
     void tranc(
-        const int m, const int n,
-        const std::complex<double> alpha, const std::complex<double> *a, const int ia, const int ja, const int *desca,
-        const std::complex<double> beta, std::complex<double> *c, const int ic, const int jc, const int *descc)
+        const MathInt m, const MathInt n,
+        const std::complex<double> alpha, const std::complex<double> *a, const MathInt ia, const MathInt ja, const MathInt *desca,
+        const std::complex<double> beta, std::complex<double> *c, const MathInt ic, const MathInt jc, const MathInt *descc)
     {
         pztranc_(&m, &n, &alpha, a, &ia, &ja, desca, &beta, c, &ic, &jc, descc);
     }
 
     static inline
-    void lacpy(char uplo, int m, int n, const double* a, const int* desca,
-               double* b, const int* descb)
+    void lacpy(char uplo, MathInt m, MathInt n, const double* a, const MathInt* desca,
+               double* b, const MathInt* descb)
     {
-        const int one = 1;
+        const MathInt one = 1;
         pdlacpy_(&uplo, &m, &n, a, &one, &one, desca, b, &one, &one, descb);
     }
 
     static inline
-    void lacpy(char uplo, int m, int n, const std::complex<double>* a, const int* desca,
-               std::complex<double>* b, const int* descb)
+    void lacpy(char uplo, MathInt m, MathInt n, const std::complex<double>* a, const MathInt* desca,
+               std::complex<double>* b, const MathInt* descb)
     {
-        const int one = 1;
+        const MathInt one = 1;
         pzlacpy_(&uplo, &m, &n, a, &one, &one, desca, b, &one, &one, descb);
     }
 
     static inline
     double lange(
         const char norm,
-        const int m, const int n,
-        const double* a, const int ia, const int ja, const int* desca,
+        const MathInt m, const MathInt n,
+        const double* a, const MathInt ia, const MathInt ja, const MathInt* desca,
         double* work)
     {
         return pdlange_(&norm, &m, &n, a, &ia, &ja, desca, work);
@@ -522,27 +575,27 @@ public:
     static inline
     double lange(
         const char norm,
-        const int m, const int n,
-        const std::complex<double>* a, const int ia, const int ja, const int* desca,
+        const MathInt m, const MathInt n,
+        const std::complex<double>* a, const MathInt ia, const MathInt ja, const MathInt* desca,
         double* work)
     {
         return pzlange_(&norm, &m, &n, a, &ia, &ja, desca, work);
     }
 
     static inline
-    int potrf(char uplo, int na, double* U, int* desc)
+    MathInt potrf(char uplo, MathInt na, double* U, MathInt* desc)
     {
-        int isrc = 1;
-        int info;
+        MathInt isrc = 1;
+        MathInt info;
         pdpotrf_(&uplo, &na, U, &isrc, &isrc, desc, &info);
         return info;
     }
 
     static inline
-    int potrf(char uplo, int na, std::complex<double>* U, int* desc)
+    MathInt potrf(char uplo, MathInt na, std::complex<double>* U, MathInt* desc)
     {
-        int isrc = 1;
-        int info;
+        MathInt isrc = 1;
+        MathInt info;
         pzpotrf_(&uplo, &na, U, &isrc, &isrc, desc, &info);
         return info;
     }
@@ -552,14 +605,14 @@ public:
         char uplo,
         char trans,
         char diag,
-        int m,
-        int n,
+        MathInt m,
+        MathInt n,
         double alpha,
         double* a,
         double* b,
-        int* desc)
+        MathInt* desc)
     {
-        int isrc = 1;
+        MathInt isrc = 1;
         pdtrmm_(&side, &uplo, &trans, &diag, &m, &n, &alpha, a, &isrc, &isrc, desc, b, &isrc, &isrc, desc);
     }
 
@@ -568,31 +621,31 @@ public:
         char uplo,
         char trans,
         char diag,
-        int m,
-        int n,
+        MathInt m,
+        MathInt n,
         std::complex<double> alpha,
         std::complex<double>* a,
         std::complex<double>* b,
-        int* desc)
+        MathInt* desc)
     {
-        int isrc = 1;
+        MathInt isrc = 1;
         pztrmm_(&side, &uplo, &trans, &diag, &m, &n, &alpha, a, &isrc, &isrc, desc, b, &isrc, &isrc, desc);
     }
 
     static inline
-    void hemm(char side, char uplo, int m, int n, double alpha,
-              const double* a, const int* desca, const double* b, const int* descb,
-              double beta, double* c, const int* descc)
+    void hemm(char side, char uplo, MathInt m, MathInt n, double alpha,
+              const double* a, const MathInt* desca, const double* b, const MathInt* descb,
+              double beta, double* c, const MathInt* descc)
     {
         symm(side, uplo, m, n, alpha, a, desca, b, descb, beta, c, descc);
     }
 
     static inline
-    void hemm(char side, char uplo, int m, int n, std::complex<double> alpha,
-              const std::complex<double>* a, const int* desca, const std::complex<double>* b, const int* descb,
-              std::complex<double> beta, std::complex<double>* c, const int* descc)
+    void hemm(char side, char uplo, MathInt m, MathInt n, std::complex<double> alpha,
+              const std::complex<double>* a, const MathInt* desca, const std::complex<double>* b, const MathInt* descb,
+              std::complex<double> beta, std::complex<double>* c, const MathInt* descc)
     {
-        const int one = 1;
+        const MathInt one = 1;
         pzhemm_(&side, &uplo, &m, &n, &alpha, a, &one, &one, desca, b, &one, &one, descb,
                 &beta, c, &one, &one, descc);
     }
@@ -600,13 +653,13 @@ public:
     static inline
     void hemm(char side,
         char uplo,
-        int na,
+        MathInt na,
         std::complex<double> alpha,
         std::complex<double>* a,
         std::complex<double>* b,
         std::complex<double> beta,
         std::complex<double>* c,
-        int* desc)
+        MathInt* desc)
     {
         hemm(side, uplo, na, na, alpha, a, desc, b, desc, beta, c, desc);
     }

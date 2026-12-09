@@ -508,11 +508,11 @@ bool ModuleIO::read_dmk(const int nspin,
                 dmk_global.data(),
                 1,
                 1,
-                const_cast<int*>(pv_glb.desc()),
+                const_cast<MathInt*>(pv_glb.desc()),
                 dmk_read[index_k].data(),
                 1,
                 1,
-                const_cast<int*>(pv.desc()),
+                const_cast<MathInt*>(pv.desc()),
                 pv_glb.ictxt());
 #else
             dmk_read[index_k] = dmk_global;
@@ -590,11 +590,11 @@ void ModuleIO::write_dmk(const std::vector<std::vector<T>>& dmk,
             const_cast<T*>(dmk[ik + nk * ispin].data()),
             1,
             1,
-            const_cast<int*>(pv.desc()),
+            const_cast<MathInt*>(pv.desc()),
             dmk_global.data(),
             1,
             1,
-            const_cast<int*>(pv_glb.desc()),
+            const_cast<MathInt*>(pv_glb.desc()),
             pv_glb.ictxt());
 #else
             dmk_global = dmk[ik + nk * ispin];

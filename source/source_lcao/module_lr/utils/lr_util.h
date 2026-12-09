@@ -205,7 +205,7 @@ namespace LR_Util
         const bool openshell);
 #ifdef __MPI
     // pack the process to setup 2d divion reusing blacs_ctxt of an existing 2d-matrix
-    void setup_2d_division(Parallel_Blkcyclic& pv, int nb, int gr, int gc, const int& blacs_ctxt_in);
+    void setup_2d_division(Parallel_Blkcyclic& pv, int nb, int gr, int gc, const MathInt& blacs_ctxt_in);
 
     /// @brief Struct to get MPI_traits for different data types
     template <typename T>

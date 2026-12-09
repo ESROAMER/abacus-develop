@@ -73,15 +73,15 @@ std::vector<ModuleBase::matrix> ModuleIO::cal_pdos(
 
             const double one_float = 1.0;
             const double zero_float = 0.0;
-            const int one_int = 1;
+            const MathInt one_int = 1;
 
             const double* sk = dynamic_cast<const hamilt::HamiltLCAO<double, double>*>(p_ham)->getSk();
 
 #ifdef __MPI
             const char T_char = 'T';
             pdgemv_(&T_char,
-                    &nlocal,
-                    &nlocal,
+                    math_input(&nlocal),
+                    math_input(&nlocal),
                     &one_float,
                     sk,
                     &one_int,
@@ -89,13 +89,13 @@ std::vector<ModuleBase::matrix> ModuleIO::cal_pdos(
                     pv.para_2d().desc(),
                     ppsi,
                     &one_int,
-                    &nb,
+                    math_input(&nb),
                     pv.para_2d().desc(),
                     &one_int,
                     &zero_float,
                     mulk[0].c,
                     &one_int,
-                    &nb,
+                    math_input(&nb),
                     pv.para_2d().desc(),
                     &one_int);
 #else

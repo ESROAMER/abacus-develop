@@ -49,7 +49,7 @@ bool cholesky_rank_transform(const ct::Tensor& gram, const int m, const double r
         upper = std::max(upper, sum);
     }
     transform = gram;
-    int info = 0;
+    MathInt info = 0;
     ct::lapackConnector::potrf('U', m, transform.data<std::complex<double>>(), m, info);
     if (info != 0)
     {
@@ -155,7 +155,7 @@ int DiagoLOBPCG<T, Device>::repair_basis(const HSOperator<T, Device>& op, const 
             : algebra_.cross_tensor(n, n, reference_columns, reference_columns, reference.x, reference.sx);
     const std::size_t reference_bytes = reference_factor.buffer().GetAllocatedBytes();
     ModuleBase::Memory::record("LOBPCG::recovery_reference", reference_bytes, false);
-    int factor_info = 0;
+    MathInt factor_info = 0;
     if (comm_.rank == 0)
     {
         if (finite_projection(reference_factor))

@@ -54,7 +54,7 @@ TEST(Parallel_BlkcyclicTest, DefaultConstruction)
     EXPECT_FALSE(distribution.is_serial());
 #ifdef __MPI
     EXPECT_EQ(distribution.ictxt(), UNOWNED_BLACS_CONTEXT);
-    const int* const descriptor = distribution.desc();
+    const MathInt* const descriptor = distribution.desc();
     for (int i = 0; i < DESC_SIZE; ++i)
     {
         EXPECT_EQ(descriptor[i], 0);
@@ -133,7 +133,7 @@ TEST(Parallel_BlkcyclicTest, MpiInitializationAndIndexMaps)
     const int process_count = Parallel_Common::comm_size(MPI_COMM_WORLD);
     EXPECT_EQ(distribution.nrproc() * distribution.ncproc(), process_count);
 
-    const int* const descriptor = distribution.desc();
+    const MathInt* const descriptor = distribution.desc();
     ASSERT_NE(descriptor, nullptr);
     EXPECT_EQ(descriptor[DESC_DTYPE], 1);
     EXPECT_EQ(descriptor[DESC_ICTXT], distribution.ictxt());
@@ -234,7 +234,7 @@ TEST(Parallel_BlkcyclicTest, RebindingOwnedContextKeepsGridAlive)
     const int is_degenerate = distribution.bind_descriptor(30, 35, 1, original_context);
     EXPECT_EQ(is_degenerate, 0);
 
-    const int* const descriptor = distribution.desc();
+    const MathInt* const descriptor = distribution.desc();
     EXPECT_EQ(distribution.ictxt(), original_context);
     EXPECT_EQ(descriptor[DESC_DTYPE], 1);
     EXPECT_EQ(descriptor[DESC_ICTXT], original_context);

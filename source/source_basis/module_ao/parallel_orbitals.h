@@ -1,5 +1,6 @@
 #ifndef _PARALLEL_ORBITALS_H_
 #define _PARALLEL_ORBITALS_H_
+#include "source_base/module_external/math_int.h"
 #include "source_base/parallel_blkcyc.h"
 #include <cstddef>
 #include <fstream>
@@ -59,7 +60,7 @@ public:
     std::vector<std::size_t> nlocstart;
     
 #ifdef __MPI
-    int desc_wfc[9]; //for wfc, nlocal*nbands
+    MathInt desc_wfc[9]; //for wfc, nlocal*nbands
 
     /// set the local sizes of the wavefunction and the MO representation
     int set_wfc_and_mo_sizes(const int& nmo/**< number of MOs*/,

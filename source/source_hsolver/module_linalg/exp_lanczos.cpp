@@ -124,7 +124,7 @@ bool ExpLanczos<T, Device>::diagonalize(
     // Only the real symmetric tridiagonal projection is diagonalized.
     const char job = 'V';
     const char upper = 'U';
-    int info = 0;
+    MathInt info = 0;
     ct::lapackConnector::heev(
         job, upper, count, small_vectors_.data(), count, small_values_.data(), small_work_.data(), work_size, info);
     ModuleBase::timer::end("ExpLanczos", "diagonalize");

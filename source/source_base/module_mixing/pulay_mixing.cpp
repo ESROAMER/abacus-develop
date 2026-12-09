@@ -132,13 +132,13 @@ void Pulay_Mixing::tem_cal_coef(const Mixing_Data& mdata, std::function<double(F
         }
 
         double* work = new double[ndim_use];
-        int* iwork = new int[ndim_use];
+        MathInt* iwork = new MathInt[ndim_use];
         char uu = 'U';
-        int info;
-        dsytrf_(&uu, &ndim_use, beta_tmp.c, &ndim_use, iwork, work, &ndim_use, &info);
+        MathInt info;
+        dsytrf_(&uu, math_input(&ndim_use), beta_tmp.c, math_input(&ndim_use), iwork, work, math_input(&ndim_use), &info);
         if (info != 0)
             ModuleBase::WARNING_QUIT("Charge_Mixing", "Error when factorizing beta.");
-        dsytri_(&uu, &ndim_use, beta_tmp.c, &ndim_use, iwork, work, &info);
+        dsytri_(&uu, math_input(&ndim_use), beta_tmp.c, math_input(&ndim_use), iwork, work, &info);
         if (info != 0)
             ModuleBase::WARNING_QUIT("Charge_Mixing", "Error when DSYTRI beta.");
         for (int i = 0; i < ndim_use; ++i)

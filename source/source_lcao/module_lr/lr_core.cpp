@@ -68,13 +68,13 @@ void Core<T>::read_chg(Charge& chg)
 }
 
 template <typename T>
-void Core<T>::fill_z_win(const int* desc_src, const bool first)
+void Core<T>::fill_z_win(const MathInt* desc_src, const bool first)
 {
     this->fill_z(desc_src, *this->refs.kv, this->refs.inp->cal_force, first, *this->refs.log);
 }
 
 template <typename T>
-void Core<T>::fill_z(const int* desc_src, const K_Vectors& kv, const bool cal_force, const bool first,
+void Core<T>::fill_z(const MathInt* desc_src, const K_Vectors& kv, const bool cal_force, const bool first,
                      std::ostream& log)
 {
     ModuleBase::TITLE("LR::Core", "fill_z");
@@ -111,8 +111,8 @@ void Core<T>::refresh_gs(const KsBands<T>& bands, const K_Vectors& kv, const Inp
         this->gs.psi->fix_k(ik);
         const int first_band = start_band + 1;
         Cpxgemr2d(this->dim.nbasis, this->dim.nbands, this->gs.psi_all->get_pointer(), 1, first_band,
-                  const_cast<int*>(bands.pv->desc_wfc), this->gs.psi->get_pointer(), 1, 1,
-                  const_cast<int*>(this->amp.para_c.desc()), this->amp.para_c.ictxt());
+                  const_cast<MathInt*>(bands.pv->desc_wfc), this->gs.psi->get_pointer(), 1, 1,
+                  const_cast<MathInt*>(this->amp.para_c.desc()), this->amp.para_c.ictxt());
 #else
         // serial: each band is `nbasis` contiguous coefficients, so the window is a plain
         // band-by-band copy
@@ -818,10 +818,10 @@ template void Core<double>::read_wfc();
 template void Core<std::complex<double>>::read_wfc();
 template void Core<double>::read_chg(Charge&);
 template void Core<std::complex<double>>::read_chg(Charge&);
-template void Core<double>::fill_z(const int*, const K_Vectors&, bool, bool, std::ostream&);
-template void Core<std::complex<double>>::fill_z(const int*, const K_Vectors&, bool, bool, std::ostream&);
-template void Core<double>::fill_z_win(const int*, bool);
-template void Core<std::complex<double>>::fill_z_win(const int*, bool);
+template void Core<double>::fill_z(const MathInt*, const K_Vectors&, bool, bool, std::ostream&);
+template void Core<std::complex<double>>::fill_z(const MathInt*, const K_Vectors&, bool, bool, std::ostream&);
+template void Core<double>::fill_z_win(const MathInt*, bool);
+template void Core<std::complex<double>>::fill_z_win(const MathInt*, bool);
 template void Core<double>::refresh_gs(const KsBands<double>&, const K_Vectors&, const Input_para&, bool,
                                        std::ostream&);
 template void Core<std::complex<double>>::refresh_gs(const KsBands<std::complex<double>>&, const K_Vectors&,

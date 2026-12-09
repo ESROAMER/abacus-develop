@@ -50,8 +50,8 @@ void Parallel_K2D<TK>::distribute_hsk(hsolver::HSMatrix<TK>& hs,
             this->sk_pool.resize(this->P2D_pool->size(), 0.0);
         }
         constexpr int DESCRIPTOR_ENTRY_COUNT = 9;
-        int desc_pool[DESCRIPTOR_ENTRY_COUNT];
-        const int* const pool_descriptor = this->P2D_pool->desc();
+        MathInt desc_pool[DESCRIPTOR_ENTRY_COUNT];
+        const MathInt* const pool_descriptor = this->P2D_pool->desc();
         std::copy(pool_descriptor, pool_descriptor + DESCRIPTOR_ENTRY_COUNT, desc_pool);
         if (this->MY_POOL != this->Pkpoints->whichpool[ik_kpar[ipool]]) {
             desc_pool[1] = -1;
@@ -61,7 +61,7 @@ void Parallel_K2D<TK>::distribute_hsk(hsolver::HSMatrix<TK>& hs,
                   HK_global.p,
                   1,
                   1,
-                    const_cast<int*>(this->P2D_global->desc()),
+                    const_cast<MathInt*>(this->P2D_global->desc()),
                   hk_pool.data(),
                   1,
                   1,
@@ -72,7 +72,7 @@ void Parallel_K2D<TK>::distribute_hsk(hsolver::HSMatrix<TK>& hs,
                   SK_global.p,
                   1,
                   1,
-                    const_cast<int*>(this->P2D_global->desc()),
+                    const_cast<MathInt*>(this->P2D_global->desc()),
                   sk_pool.data(),
                   1,
                   1,

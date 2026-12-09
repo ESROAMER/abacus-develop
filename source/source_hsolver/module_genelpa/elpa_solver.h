@@ -1,6 +1,7 @@
 #ifndef ABACUS_SOURCE_HSOLVER_MODULE_GENELPA_ELPA_SOLVER_H
 #define ABACUS_SOURCE_HSOLVER_MODULE_GENELPA_ELPA_SOLVER_H
 
+#include "source_base/module_external/math_int.h"
 #include "mpi.h"
 
 #include <complex>
@@ -28,14 +29,14 @@ class ELPA_Solver
                 const int nev,
                 const int narows,
                 const int nacols,
-                const int* desc,
+                const MathInt* desc,
                 const bool reuse_handle_0 = true);
     ELPA_Solver(const bool isReal,
                 const MPI_Comm comm,
                 const int nev,
                 const int narows,
                 const int nacols,
-                const int* desc,
+                const MathInt* desc,
                 const int* otherParameter);
 
     int eigenvector(double* A, double* EigenValue, double* EigenVector);
@@ -73,7 +74,7 @@ class ELPA_Solver
     int nev;
     int narows;
     int nacols;
-    int desc[9];
+    MathInt desc[9];
     int method;
     int kernel_id;
     int cblacs_ctxt;

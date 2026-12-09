@@ -12,7 +12,7 @@
 #include <sstream>
 #include <string>
 // load matrix from the file
-void loadMatrix(const char FileName[], int nFull, double* a, int* desca, int blacs_ctxt)
+void loadMatrix(const char FileName[], int nFull, double* a, MathInt* desca, MathInt blacs_ctxt)
 {
     int nprows, npcols, myprow, mypcol;
     Cblacs_gridinfo(blacs_ctxt, &nprows, &npcols, &myprow, &mypcol);
@@ -43,7 +43,7 @@ void loadMatrix(const char FileName[], int nFull, double* a, int* desca, int bla
 
     // set descb, which has all elements in the only block in the root process
     //  block size is M x N, so all elements are in the first process
-    int descb[9] = {1, blacs_ctxt, M, N, M, N, 0, 0, M};
+    MathInt descb[9] = {1, blacs_ctxt, M, N, M, N, 0, 0, M};
 
     int ja = 1, ib = 1, jb = 1;
     for (int ia = 1; ia < nFull; ia += M)
@@ -104,7 +104,7 @@ void saveLocalMatrix(const char filePrefix[], int narows, int nacols, double* a)
 
 // use pdgemr2d to collect matrix from all processes to root process
 // and save to one completed matrix file
-void saveMatrix(const char FileName[], int nFull, double* a, int* desca, int blacs_ctxt)
+void saveMatrix(const char FileName[], int nFull, double* a, MathInt* desca, MathInt blacs_ctxt)
 {
     int nprows, npcols, myprow, mypcol;
     Cblacs_gridinfo(blacs_ctxt, &nprows, &npcols, &myprow, &mypcol);
@@ -137,7 +137,7 @@ void saveMatrix(const char FileName[], int nFull, double* a, int* desca, int bla
         b = new double[1];
 
     // set descb, which has all elements in the only block in the root process
-    int descb[9] = {1, blacs_ctxt, M, N, M, N, 0, 0, M};
+    MathInt descb[9] = {1, blacs_ctxt, M, N, M, N, 0, 0, M};
 
     int ja = 1, ib = 1, jb = 1;
     for (int ia = 1; ia < nFull; ia += M)
@@ -166,7 +166,7 @@ void saveMatrix(const char FileName[], int nFull, double* a, int* desca, int bla
 }
 
 // load matrix from the file
-void loadMatrix(const char FileName[], int nFull, std::complex<double>* a, int* desca, int blacs_ctxt)
+void loadMatrix(const char FileName[], int nFull, std::complex<double>* a, MathInt* desca, MathInt blacs_ctxt)
 {
     int nprows, npcols, myprow, mypcol;
     Cblacs_gridinfo(blacs_ctxt, &nprows, &npcols, &myprow, &mypcol);
@@ -198,7 +198,7 @@ void loadMatrix(const char FileName[], int nFull, std::complex<double>* a, int* 
 
     // set descb, which has all elements in the only block in the root process
     //  block size is M x N, so all elements are in the first process
-    int descb[9] = {1, blacs_ctxt, M, N, M, N, 0, 0, M};
+    MathInt descb[9] = {1, blacs_ctxt, M, N, M, N, 0, 0, M};
 
     int ja = 1, ib = 1, jb = 1;
     for (int ia = 1; ia < nFull; ia += M)
@@ -259,7 +259,7 @@ void saveLocalMatrix(const char filePrefix[], int narows, int nacols, std::compl
 
 // use pzgemr2d to collect matrix from all processes to root process
 // and save to one completed matrix file
-void saveMatrix(const char FileName[], int nFull, std::complex<double>* a, int* desca, int blacs_ctxt)
+void saveMatrix(const char FileName[], int nFull, std::complex<double>* a, MathInt* desca, MathInt blacs_ctxt)
 {
     int nprows, npcols, myprow, mypcol;
     Cblacs_gridinfo(blacs_ctxt, &nprows, &npcols, &myprow, &mypcol);
@@ -292,7 +292,7 @@ void saveMatrix(const char FileName[], int nFull, std::complex<double>* a, int* 
         b = new std::complex<double>[1];
 
     // set descb, which has all elements in the only block in the root process
-    int descb[9] = {1, blacs_ctxt, M, N, M, N, 0, 0, M};
+    MathInt descb[9] = {1, blacs_ctxt, M, N, M, N, 0, 0, M};
 
     int ja = 1, ib = 1, jb = 1;
     for (int ia = 1; ia < nFull; ia += M)

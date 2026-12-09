@@ -141,7 +141,7 @@ class Problem : public hsolver::HSOperator<T, Device>
         const int lwork = 2 * n;
         std::vector<Z> work(lwork);
         std::vector<double> real_work(3 * n);
-        int info = 0;
+        MathInt info = 0;
         ct::lapackConnector::hegv(1, 'V', 'U', n, reference_vectors.data(), n, metric.data(), n,
                                  reference_values.data(), work.data(), lwork, real_work.data(), info);
         EXPECT_EQ(info, 0);

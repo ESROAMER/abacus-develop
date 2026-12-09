@@ -1,6 +1,7 @@
 #ifndef ABACUS_SOURCE_LCAO_MODULE_LR_LR_CORE_H
 #define ABACUS_SOURCE_LCAO_MODULE_LR_LR_CORE_H
 
+#include "source_base/module_external/math_int.h"
 #include "source_base/matrix.h"
 #include "source_basis/module_ao/orb_read.h"
 #include "source_basis/module_ao/parallel_orbitals.h"
@@ -159,9 +160,9 @@ struct Core
     /// Read the ground-state charge density from file.
     void read_chg(Charge& chg);
     /// Widen the ground-state window into the Z window used by the force path.
-    void fill_z(const int* desc_src, const K_Vectors& kv, bool cal_force, bool first, std::ostream& log);
+    void fill_z(const MathInt* desc_src, const K_Vectors& kv, bool cal_force, bool first, std::ostream& log);
     /// The bound-input counterpart of `fill_z`.
-    void fill_z_win(const int* desc_src, bool first);
+    void fill_z_win(const MathInt* desc_src, bool first);
     /// Re-read the band window that follows the current geometry, then rebuild the Z window.
     /// `first` selects the one-time spin-channel setup; later calls only validate it.
     void refresh_gs(const KsBands<T>& bands, const K_Vectors& kv, const Input_para& inp, bool first,

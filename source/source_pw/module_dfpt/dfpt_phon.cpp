@@ -141,7 +141,7 @@ void DFPT_Phon::diagonalize(int q_idx, DFPT_PW_Data &data)
     std::vector<double> w(nat3, 0.0);
     std::vector<double> rwork(std::max(1, 3 * nat3 - 2), 0.0);
     std::vector<std::complex<double>> work(1);
-    int info = 0;
+    MathInt info = 0;
     LapackConnector::zheev('N', 'U', nat3, dyn, nat3, w.data(), work.data(), -1, rwork.data(), &info);
     work.resize(std::max(1, static_cast<int>(work[0].real())));
     LapackConnector::zheev(
@@ -236,7 +236,7 @@ void DFPT_Phon::diagonalize_loto(DFPT_PW_Data &data)
     std::vector<double> w(nat3, 0.0);
     std::vector<double> rwork(std::max(1, 3 * nat3 - 2), 0.0);
     std::vector<std::complex<double>> work(1);
-    int info = 0;
+    MathInt info = 0;
     LapackConnector::zheev('N', 'U', nat3, dyn, nat3, w.data(), work.data(), -1, rwork.data(), &info);
     work.resize(std::max(1, static_cast<int>(work[0].real())));
     LapackConnector::zheev(

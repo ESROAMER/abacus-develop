@@ -107,15 +107,15 @@ std::vector<ModuleBase::matrix> ModuleIO::cal_pdos(
                     }
 
                     const int nb = i + 1;
-                    const int one_int = 1;
+                    const MathInt one_int = 1;
 
 #ifdef __MPI
                     const double one_float[2] = {1.0, 0.0};
                     const double zero_float[2] = {0.0, 0.0};
                     const char T_char = 'T';
                     pzgemv_(&T_char,
-                            &nlocal,
-                            &nlocal,
+                            math_input(&nlocal),
+                            math_input(&nlocal),
                             &one_float[0],
                             sk,
                             &one_int,
@@ -123,13 +123,13 @@ std::vector<ModuleBase::matrix> ModuleIO::cal_pdos(
                             pv.para_2d().desc(),
                             p_dwfc,
                             &one_int,
-                            &nb,
+                            math_input(&nb),
                             pv.para_2d().desc(),
                             &one_int,
                             &zero_float[0],
                             mulk[0].c,
                             &one_int,
-                            &nb,
+                            math_input(&nb),
                             pv.para_2d().desc(),
                             &one_int);
 #else

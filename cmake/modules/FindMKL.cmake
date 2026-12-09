@@ -1,7 +1,8 @@
 # Find the oneMKL components used by ABACUS.
 #
-# ABACUS uses the LP64 BLAS/LAPACK, FFTW3 and, with MPI, BLACS/ScaLAPACK
-# interfaces directly.  This module therefore provides complete link closures:
+# CPU connectors use the integer width selected by MKL_INTERFACE. MPI keeps
+# its C ABI. An enabled ELPA must use the same mathematical integer width.
+# This module provides the complete link closures:
 #
 #   abacus::mkl              BLAS, LAPACK and FFTW3 compatibility interfaces
 #   abacus::mkl_scalapack    abacus::mkl plus BLACS, ScaLAPACK and MPI
@@ -10,6 +11,7 @@
 # Search roots: MKLROOT, MKL_ROOT, or the MKLROOT environment variable.
 #
 # Optional cache variables:
+#   MKL_INTERFACE  lp64 (default) or ilp64
 #   MKL_LINK       AUTO (default), static, or dynamic
 #   MKL_MPI        AUTO (default), openmpi, intelmpi, or mpich
 #
@@ -33,19 +35,19 @@ if(TARGET abacus::mkl)
   return()
 endif()
 
-# ABACUS declares and calls LP64 Fortran-style symbols directly, so ILP64 is not
-# ABI-compatible with its integer arguments.
-if(DEFINED MKL_INTERFACE)
-  string(TOLOWER "${MKL_INTERFACE}" _mkl_integer_interface)
-  if(NOT _mkl_integer_interface STREQUAL "lp64")
-    message(FATAL_ERROR "ABACUS supports only MKL_INTERFACE=lp64.")
-  endif()
+set(MKL_INTERFACE
+    lp64
+    CACHE STRING "oneMKL integer interface (lp64 or ilp64)")
+set_property(CACHE MKL_INTERFACE PROPERTY STRINGS lp64 ilp64)
+string(TOLOWER "${MKL_INTERFACE}" _width)
+if(NOT _width MATCHES "^(lp64|ilp64)$")
+  message(FATAL_ERROR "MKL_INTERFACE must be lp64 or ilp64")
 endif()
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-  set(_mkl_interface_name mkl_gf_lp64)
+  set(_mkl_interface_name mkl_gf_${_width})
 else()
-  set(_mkl_interface_name mkl_intel_lp64)
+  set(_mkl_interface_name mkl_intel_${_width})
 endif()
 
 set(_mkl_root_hints "${MKLROOT}" "${MKL_ROOT}" "$ENV{MKLROOT}")
@@ -99,7 +101,7 @@ if(ENABLE_MPI)
     message(FATAL_ERROR "MKL_MPI must be AUTO, openmpi, intelmpi, or mpich.")
   endif()
 
-  set(_mkl_blacs_name mkl_blacs_${_mkl_mpi}_lp64)
+  set(_mkl_blacs_name mkl_blacs_${_mkl_mpi}_${_width})
 endif()
 
 # These are result variables of this finder, not user configuration inputs.
@@ -180,7 +182,7 @@ find_library(
 if(ENABLE_MPI)
   find_library(
     _abacus_mkl_scalapack
-    NAMES mkl_scalapack_lp64
+    NAMES mkl_scalapack_${_width}
     PATHS ${_mkl_root_hints}
     PATH_SUFFIXES lib/intel64 lib
     NO_DEFAULT_PATH)
@@ -269,7 +271,7 @@ if(MKL_FOUND)
   # Imported interfaces also propagate into dependency compile/link probes.
   add_library(abacus::mkl INTERFACE IMPORTED GLOBAL)
   target_include_directories(abacus::mkl INTERFACE "${MKL_INCLUDE}"
-                                                 "${MKL_FFTW_INCLUDE}")
+                                                   "${MKL_FFTW_INCLUDE}")
   target_link_libraries(abacus::mkl INTERFACE ${_mkl_base} ${_mkl_runtime})
 
   if(ENABLE_MPI)
@@ -292,6 +294,14 @@ if(MKL_FOUND)
   else()
     set(MKL_LIBRARIES abacus::mkl)
   endif()
+endif()
+
+if(_width STREQUAL "ilp64")
+  foreach(_target IN ITEMS abacus::mkl abacus_mkl_scalapack)
+    if(TARGET ${_target})
+      target_compile_definitions(${_target} INTERFACE MKL_ILP64)
+    endif()
+  endforeach()
 endif()
 
 # Compatibility with packages that consume the standard CMake math targets.

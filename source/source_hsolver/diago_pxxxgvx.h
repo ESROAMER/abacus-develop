@@ -1,5 +1,6 @@
 #ifndef HSOLVER_DIAGO_PXXXGVX_H
 #define HSOLVER_DIAGO_PXXXGVX_H
+#include "source_base/module_external/math_int.h"
 #include <complex>
 #include "source_base/macros.h"
 
@@ -22,7 +23,7 @@ namespace hsolver
  */
 
 template <typename T>
-void pxxxgvx_diag(const int* const desc,
+void pxxxgvx_diag(const MathInt* const desc,
                   const int ncol,
                   const int nrow,
                   const int nbands,

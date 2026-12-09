@@ -1,6 +1,7 @@
 #ifndef BLAS_CONNECTOR_H
 #define BLAS_CONNECTOR_H
 
+#include "source_base/module_container/base/third_party/blas.h"
 #include <complex>
 #include "source_base/module_device/types.h"
 #include "../macros.h"
@@ -10,197 +11,67 @@
 
 // The following declarations cover only a subset of BLAS routines.
 // If you need a BLAS function that is not included here, feel free to add its declaration as needed.
+#include "source_base/module_external/math_int.h"
 extern "C"
 {
-// Level 1 BLAS
-void sscal_(const int *N, const float *alpha, float *X, const int *incX);
-void dscal_(const int *N, const double *alpha, double *X, const int *incX);
-void cscal_(const int *N, const std::complex<float> *alpha, std::complex<float> *X, const int *incX);
-void zscal_(const int *N, const std::complex<double> *alpha, std::complex<double> *X, const int *incX);
-
-void saxpy_(const int *N, const float *alpha, const float *X, const int *incX, float *Y, const int *incY);
-void daxpy_(const int *N, const double *alpha, const double *X, const int *incX, double *Y, const int *incY);
-void caxpy_(const int *N, const std::complex<float> *alpha, const std::complex<float> *X, const int *incX, std::complex<float> *Y, const int *incY);
-void zaxpy_(const int *N, const std::complex<double> *alpha, const std::complex<double> *X, const int *incX, std::complex<double> *Y, const int *incY);
-
-void scopy_(const int *n, const float *a, const int *incx, float *b, const int *incy);
-void dcopy_(const int *n, const double *a, const int *incx, double *b, const int *incy);
-void ccopy_(const int *n, const std::complex<float> *a, const int *incx, std::complex<float> *b, const int *incy);
-void zcopy_(const int *n, const std::complex<double> *a, const int *incx, std::complex<double> *b, const int *incy);
-
-// Note: sdot_/ddot_ return by value
-float sdot_(const int *N, const float *X, const int *incX, const float *Y, const int *incY);
-double ddot_(const int *N, const double *X, const int *incX, const double *Y, const int *incY);
-
-float snrm2_(const int *n, const float *X, const int *incX);
-double dnrm2_(const int *n, const double *X, const int *incX);
-float scnrm2_(const int *n, const std::complex<float> *X, const int *incX);
-double dznrm2_(const int *n, const std::complex<double> *X, const int *incX);
-
-// Level 2 BLAS
-
-void sgemv_(const char *transa, const int *m, const int *n,
-            const float *alpha, const float *a, const int *lda,
-            const float *x, const int *incx,
-            const float *beta, float *y, const int *incy);
-
-void dgemv_(const char *transa, const int *m, const int *n,
-            const double *alpha, const double *a, const int *lda,
-            const double *x, const int *incx,
-            const double *beta, double *y, const int *incy);
-
-void cgemv_(const char *trans, const int *m, const int *n,
-            const std::complex<float> *alpha,
-            const std::complex<float> *a, const int *lda,
-            const std::complex<float> *x, const int *incx,
-            const std::complex<float> *beta,
-            std::complex<float> *y, const int *incy);
-
-void zgemv_(const char *trans, const int *m, const int *n,
-            const std::complex<double> *alpha,
-            const std::complex<double> *a, const int *lda,
-            const std::complex<double> *x, const int *incx,
-            const std::complex<double> *beta,
-            std::complex<double> *y, const int *incy);
-
-void dsymv_(const char *uplo, const int *n,
-            const double *alpha, const double *a, const int *lda,
-            const double *x, const int *incx,
-            const double *beta, double *y, const int *incy);
-
-void dger_(const int *m, const int *n,
-           const double *alpha,
-           const double *x, const int *incx,
-           const double *y, const int *incy,
-           double *a, const int *lda);
-
-void zgerc_(const int *m, const int *n,
-            const std::complex<double> *alpha,
-            const std::complex<double> *x, const int *incx,
-            const std::complex<double> *y, const int *incy,
-            std::complex<double> *a, const int *lda);
-
-// Level 3 BLAS
-
 void ctrmm_(const char* side, const char* uplo, const char* trans, const char* diag,
-            const int* m, const int* n, const std::complex<float>* alpha,
-            const std::complex<float>* a, const int* lda, std::complex<float>* b, const int* ldb);
+            const MathInt* m, const MathInt* n, const std::complex<float>* alpha,
+            const std::complex<float>* a, const MathInt* lda, std::complex<float>* b, const MathInt* ldb);
+
 void ztrmm_(const char* side, const char* uplo, const char* trans, const char* diag,
-            const int* m, const int* n, const std::complex<double>* alpha,
-            const std::complex<double>* a, const int* lda, std::complex<double>* b, const int* ldb);
-
-void sgemm_(const char *transa, const char *transb,
-            const int *m, const int *n, const int *k,
-            const float *alpha,
-            const float *a, const int *lda,
-            const float *b, const int *ldb,
-            const float *beta,
-            float *c, const int *ldc);
-
-void dgemm_(const char *transa, const char *transb,
-            const int *m, const int *n, const int *k,
-            const double *alpha,
-            const double *a, const int *lda,
-            const double *b, const int *ldb,
-            const double *beta,
-            double *c, const int *ldc);
-
-void cgemm_(const char *transa, const char *transb,
-            const int *m, const int *n, const int *k,
-            const std::complex<float> *alpha,
-            const std::complex<float> *a, const int *lda,
-            const std::complex<float> *b, const int *ldb,
-            const std::complex<float> *beta,
-            std::complex<float> *c, const int *ldc);
-
-void zgemm_(const char *transa, const char *transb,
-            const int *m, const int *n, const int *k,
-            const std::complex<double> *alpha,
-            const std::complex<double> *a, const int *lda,
-            const std::complex<double> *b, const int *ldb,
-            const std::complex<double> *beta,
-            std::complex<double> *c, const int *ldc);
+            const MathInt* m, const MathInt* n, const std::complex<double>* alpha,
+            const std::complex<double>* a, const MathInt* lda, std::complex<double>* b, const MathInt* ldb);
 
 void ssymm_(const char *side, const char *uplo,
-            const int *m, const int *n,
+            const MathInt *m, const MathInt *n,
             const float *alpha,
-            const float *a, const int *lda,
-            const float *b, const int *ldb,
+            const float *a, const MathInt *lda,
+            const float *b, const MathInt *ldb,
             const float *beta,
-            float *c, const int *ldc);
-
-void dsymm_(const char *side, const char *uplo,
-            const int *m, const int *n,
-            const double *alpha,
-            const double *a, const int *lda,
-            const double *b, const int *ldb,
-            const double *beta,
-            double *c, const int *ldc);
+            float *c, const MathInt *ldc);
 
 void csymm_(const char *side, const char *uplo,
-            const int *m, const int *n,
+            const MathInt *m, const MathInt *n,
             const std::complex<float> *alpha,
-            const std::complex<float> *a, const int *lda,
-            const std::complex<float> *b, const int *ldb,
+            const std::complex<float> *a, const MathInt *lda,
+            const std::complex<float> *b, const MathInt *ldb,
             const std::complex<float> *beta,
-            std::complex<float> *c, const int *ldc);
+            std::complex<float> *c, const MathInt *ldc);
 
 void zsymm_(const char *side, const char *uplo,
-            const int *m, const int *n,
+            const MathInt *m, const MathInt *n,
             const std::complex<double> *alpha,
-            const std::complex<double> *a, const int *lda,
-            const std::complex<double> *b, const int *ldb,
+            const std::complex<double> *a, const MathInt *lda,
+            const std::complex<double> *b, const MathInt *ldb,
             const std::complex<double> *beta,
-            std::complex<double> *c, const int *ldc);
+            std::complex<double> *c, const MathInt *ldc);
 
 void chemm_(const char *side, const char *uplo,
-            const int *m, const int *n,
+            const MathInt *m, const MathInt *n,
             const std::complex<float> *alpha,
-            const std::complex<float> *a, const int *lda,
-            const std::complex<float> *b, const int *ldb,
+            const std::complex<float> *a, const MathInt *lda,
+            const std::complex<float> *b, const MathInt *ldb,
             const std::complex<float> *beta,
-            std::complex<float> *c, const int *ldc);
+            std::complex<float> *c, const MathInt *ldc);
 
-void zhemm_(const char *side, const char *uplo,
-            const int *m, const int *n,
-            const std::complex<double> *alpha,
-            const std::complex<double> *a, const int *lda,
-            const std::complex<double> *b, const int *ldb,
-            const std::complex<double> *beta,
-            std::complex<double> *c, const int *ldc);
-
-void dtrsm_(const char *side, const char *uplo, const char *transa, const char *diag,
-            const int *m, const int *n,
-            const double *alpha,
-            const double *a, const int *lda,
-            double *b, const int *ldb);
-
-void ztrsm_(const char *side, const char *uplo, const char *transa, const char *diag,
-            const int *m, const int *n,
-            const std::complex<double> *alpha,
-            const std::complex<double> *a, const int *lda,
-            std::complex<double> *b, const int *ldb);
-
-// === Hermitian rank-k update ===
-void cherk_(const char* uplo, const char* trans, const int* n, const int* k,
+void cherk_(const char* uplo, const char* trans, const MathInt* n, const MathInt* k,
             const float* alpha,
-            const std::complex<float>* a, const int* lda,
+            const std::complex<float>* a, const MathInt* lda,
             const float* beta,
-            std::complex<float>* c, const int* ldc);
+            std::complex<float>* c, const MathInt* ldc);
 
-void zherk_(const char* uplo, const char* trans, const int* n, const int* k,
+void zherk_(const char* uplo, const char* trans, const MathInt* n, const MathInt* k,
             const double* alpha,
-            const std::complex<double>* a, const int* lda,
+            const std::complex<double>* a, const MathInt* lda,
             const double* beta,
-            std::complex<double>* c, const int* ldc);
+            std::complex<double>* c, const MathInt* ldc);
 
-// === Symmetric rank-k update ===
-void dsyrk_(const char* uplo, const char* trans, const int* n, const int* k,
+void dsyrk_(const char* uplo, const char* trans, const MathInt* n, const MathInt* k,
             const double* alpha,
-            const double* a, const int* lda,
+            const double* a, const MathInt* lda,
             const double* beta, 
             double* c,
-            const int* ldc);
+            const MathInt* ldc);
 }
 
 // Class BlasConnector provide the connector to fortran lapack routine.
@@ -213,204 +84,204 @@ public:
     // Peize Lin add 2016-08-04
     // y=a*x+y
     static
-    void axpy( const int n, const float alpha, const float *X, const int incX, float *Y, const int incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void axpy( const MathInt n, const float alpha, const float *X, const MathInt incX, float *Y, const MathInt incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void axpy( const int n, const double alpha, const double *X, const int incX, double *Y, const int incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void axpy( const MathInt n, const double alpha, const double *X, const MathInt incX, double *Y, const MathInt incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void axpy( const int n, const std::complex<float> alpha, const std::complex<float> *X, const int incX, std::complex<float> *Y, const int incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void axpy( const MathInt n, const std::complex<float> alpha, const std::complex<float> *X, const MathInt incX, std::complex<float> *Y, const MathInt incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void axpy( const int n, const std::complex<double> alpha, const std::complex<double> *X, const int incX, std::complex<double> *Y, const int incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void axpy( const MathInt n, const std::complex<double> alpha, const std::complex<double> *X, const MathInt incX, std::complex<double> *Y, const MathInt incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
 
     // Peize Lin add 2016-08-04
     // x=a*x
     static
-    void scal( const int n,  const float alpha, float *X, const int incX, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void scal( const MathInt n,  const float alpha, float *X, const MathInt incX, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void scal( const int n, const double alpha, double *X, const int incX, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void scal( const MathInt n, const double alpha, double *X, const MathInt incX, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void scal( const int n, const std::complex<float> alpha, std::complex<float> *X, const int incX, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void scal( const MathInt n, const std::complex<float> alpha, std::complex<float> *X, const MathInt incX, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void scal( const int n, const std::complex<double> alpha, std::complex<double> *X, const int incX, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void scal( const MathInt n, const std::complex<double> alpha, std::complex<double> *X, const MathInt incX, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
 
     // Peize Lin add 2017-10-27
     // d=x*y
     static
-    float dot( const int n, const float*const X, const int incX, const float*const Y, const int incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    float dot( const MathInt n, const float*const X, const MathInt incX, const float*const Y, const MathInt incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    double dot( const int n, const double*const X, const int incX, const double*const Y, const int incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    double dot( const MathInt n, const double*const X, const MathInt incX, const double*const Y, const MathInt incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     // d=x*y
     static
-    float dotu( const int n, const float*const X, const int incX, const float*const Y, const int incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    float dotu( const MathInt n, const float*const X, const MathInt incX, const float*const Y, const MathInt incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    double dotu( const int n, const double*const X, const int incX, const double*const Y, const int incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    double dotu( const MathInt n, const double*const X, const MathInt incX, const double*const Y, const MathInt incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    std::complex<float> dotu( const int n, const std::complex<float>*const X, const int incX, const std::complex<float>*const Y, const int incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    std::complex<float> dotu( const MathInt n, const std::complex<float>*const X, const MathInt incX, const std::complex<float>*const Y, const MathInt incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    std::complex<double> dotu( const int n, const std::complex<double>*const X, const int incX, const std::complex<double>*const Y, const int incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    std::complex<double> dotu( const MathInt n, const std::complex<double>*const X, const MathInt incX, const std::complex<double>*const Y, const MathInt incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     // d=x.conj()*y
     static
-    float dotc( const int n, const float*const X, const int incX, const float*const Y, const int incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    float dotc( const MathInt n, const float*const X, const MathInt incX, const float*const Y, const MathInt incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    double dotc( const int n, const double*const X, const int incX, const double*const Y, const int incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    double dotc( const MathInt n, const double*const X, const MathInt incX, const double*const Y, const MathInt incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    std::complex<float> dotc( const int n, const std::complex<float>*const X, const int incX, const std::complex<float>*const Y, const int incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    std::complex<float> dotc( const MathInt n, const std::complex<float>*const X, const MathInt incX, const std::complex<float>*const Y, const MathInt incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    std::complex<double> dotc( const int n, const std::complex<double>*const X, const int incX, const std::complex<double>*const Y, const int incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    std::complex<double> dotc( const MathInt n, const std::complex<double>*const X, const MathInt incX, const std::complex<double>*const Y, const MathInt incY, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     // Peize Lin add 2017-10-27, fix bug trans 2019-01-17
     // C = a * A.? * B.? + b * C
     // Row Major by default
     static
-    void gemm(const char transa, const char transb, const int m, const int n, const int k,
-        const float alpha, const float *a, const int lda, const float *b, const int ldb,
-        const float beta, float *c, const int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void gemm(const char transa, const char transb, const MathInt m, const MathInt n, const MathInt k,
+        const float alpha, const float *a, const MathInt lda, const float *b, const MathInt ldb,
+        const float beta, float *c, const MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void gemm(const char transa, const char transb, const int m, const int n, const int k,
-        const double alpha, const double *a, const int lda, const double *b, const int ldb,
-        const double beta, double *c, const int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void gemm(const char transa, const char transb, const MathInt m, const MathInt n, const MathInt k,
+        const double alpha, const double *a, const MathInt lda, const double *b, const MathInt ldb,
+        const double beta, double *c, const MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void gemm(const char transa, const char transb, const int m, const int n, const int k,
-              const std::complex<float> alpha, const std::complex<float> *a, const int lda, const std::complex<float> *b, const int ldb,
-              const std::complex<float> beta, std::complex<float> *c, const int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void gemm(const char transa, const char transb, const MathInt m, const MathInt n, const MathInt k,
+              const std::complex<float> alpha, const std::complex<float> *a, const MathInt lda, const std::complex<float> *b, const MathInt ldb,
+              const std::complex<float> beta, std::complex<float> *c, const MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void gemm(const char transa, const char transb, const int m, const int n, const int k,
-        const std::complex<double> alpha, const std::complex<double> *a, const int lda, const std::complex<double> *b, const int ldb,
-        const std::complex<double> beta, std::complex<double> *c, const int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void gemm(const char transa, const char transb, const MathInt m, const MathInt n, const MathInt k,
+        const std::complex<double> alpha, const std::complex<double> *a, const MathInt lda, const std::complex<double> *b, const MathInt ldb,
+        const std::complex<double> beta, std::complex<double> *c, const MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     // Col-Major if you need to use it
 
     static
-    void gemm_cm(const char transa, const char transb, const int m, const int n, const int k,
-        const float alpha, const float *a, const int lda, const float *b, const int ldb,
-        const float beta, float *c, const int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void gemm_cm(const char transa, const char transb, const MathInt m, const MathInt n, const MathInt k,
+        const float alpha, const float *a, const MathInt lda, const float *b, const MathInt ldb,
+        const float beta, float *c, const MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void gemm_cm(const char transa, const char transb, const int m, const int n, const int k,
-        const double alpha, const double *a, const int lda, const double *b, const int ldb,
-        const double beta, double *c, const int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void gemm_cm(const char transa, const char transb, const MathInt m, const MathInt n, const MathInt k,
+        const double alpha, const double *a, const MathInt lda, const double *b, const MathInt ldb,
+        const double beta, double *c, const MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void gemm_cm(const char transa, const char transb, const int m, const int n, const int k,
-              const std::complex<float> alpha, const std::complex<float> *a, const int lda, const std::complex<float> *b, const int ldb,
-              const std::complex<float> beta, std::complex<float> *c, const int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void gemm_cm(const char transa, const char transb, const MathInt m, const MathInt n, const MathInt k,
+              const std::complex<float> alpha, const std::complex<float> *a, const MathInt lda, const std::complex<float> *b, const MathInt ldb,
+              const std::complex<float> beta, std::complex<float> *c, const MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void gemm_cm(const char transa, const char transb, const int m, const int n, const int k,
-        const std::complex<double> alpha, const std::complex<double> *a, const int lda, const std::complex<double> *b, const int ldb,
-        const std::complex<double> beta, std::complex<double> *c, const int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void gemm_cm(const char transa, const char transb, const MathInt m, const MathInt n, const MathInt k,
+        const std::complex<double> alpha, const std::complex<double> *a, const MathInt lda, const std::complex<double> *b, const MathInt ldb,
+        const std::complex<double> beta, std::complex<double> *c, const MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     // side=='L': C = a * A * B + b * C.
     // side=='R': C = a * B * A + b * C.
     // 		A == A^T
     // Because you cannot pack symm or hemm into a row-major kernel by exchanging parameters, so only col-major functions are provided.
     static
-    void symm_cm(const char side, const char uplo, const int m, const int n,
-        const float alpha, const float *a, const int lda, const float *b, const int ldb,
-        const float beta, float *c, const int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void symm_cm(const char side, const char uplo, const MathInt m, const MathInt n,
+        const float alpha, const float *a, const MathInt lda, const float *b, const MathInt ldb,
+        const float beta, float *c, const MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void symm_cm(const char side, const char uplo, const int m, const int n,
-        const double alpha, const double *a, const int lda, const double *b, const int ldb,
-        const double beta, double *c, const int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void symm_cm(const char side, const char uplo, const MathInt m, const MathInt n,
+        const double alpha, const double *a, const MathInt lda, const double *b, const MathInt ldb,
+        const double beta, double *c, const MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void symm_cm(const char side, const char uplo, const int m, const int n,
-              const std::complex<float> alpha, const std::complex<float> *a, const int lda, const std::complex<float> *b, const int ldb,
-              const std::complex<float> beta, std::complex<float> *c, const int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void symm_cm(const char side, const char uplo, const MathInt m, const MathInt n,
+              const std::complex<float> alpha, const std::complex<float> *a, const MathInt lda, const std::complex<float> *b, const MathInt ldb,
+              const std::complex<float> beta, std::complex<float> *c, const MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void symm_cm(const char side, const char uplo, const int m, const int n,
-        const std::complex<double> alpha, const std::complex<double> *a, const int lda, const std::complex<double> *b, const int ldb,
-        const std::complex<double> beta, std::complex<double> *c, const int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void symm_cm(const char side, const char uplo, const MathInt m, const MathInt n,
+        const std::complex<double> alpha, const std::complex<double> *a, const MathInt lda, const std::complex<double> *b, const MathInt ldb,
+        const std::complex<double> beta, std::complex<double> *c, const MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     // side=='L': C = a * A * B + b * C.
     // side=='R': C = a * B * A + b * C.
     // 		A == A^H
     static
-    void hemm_cm(const char side, const char uplo, const int m, const int n,
-        const float alpha, const float *a, const int lda, const float *b, const int ldb,
-        const float beta, float *c, const int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void hemm_cm(const char side, const char uplo, const MathInt m, const MathInt n,
+        const float alpha, const float *a, const MathInt lda, const float *b, const MathInt ldb,
+        const float beta, float *c, const MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void hemm_cm(const char side, const char uplo, const int m, const int n,
-        const double alpha, const double *a, const int lda, const double *b, const int ldb,
-        const double beta, double *c, const int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void hemm_cm(const char side, const char uplo, const MathInt m, const MathInt n,
+        const double alpha, const double *a, const MathInt lda, const double *b, const MathInt ldb,
+        const double beta, double *c, const MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void hemm_cm(char side, char uplo, int m, int n,
-            std::complex<float> alpha, std::complex<float> *a, int lda, std::complex<float> *b, int ldb,
-            std::complex<float> beta, std::complex<float> *c, int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void hemm_cm(char side, char uplo, MathInt m, MathInt n,
+            std::complex<float> alpha, std::complex<float> *a, MathInt lda, std::complex<float> *b, MathInt ldb,
+            std::complex<float> beta, std::complex<float> *c, MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void hemm_cm(char side, char uplo, int m, int n,
-        std::complex<double> alpha, std::complex<double> *a, int lda, std::complex<double> *b, int ldb,
-        std::complex<double> beta, std::complex<double> *c, int ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void hemm_cm(char side, char uplo, MathInt m, MathInt n,
+        std::complex<double> alpha, std::complex<double> *a, MathInt lda, std::complex<double> *b, MathInt ldb,
+        std::complex<double> beta, std::complex<double> *c, MathInt ldc, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     // y = A*x + beta*y
     static
-    void gemv(const char trans, const int m, const int n,
-        const float alpha, const float* A, const int lda, const float* X, const int incx,
-        const float beta, float* Y, const int incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void gemv(const char trans, const MathInt m, const MathInt n,
+        const float alpha, const float* A, const MathInt lda, const float* X, const MathInt incx,
+        const float beta, float* Y, const MathInt incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void gemv(const char trans, const int m, const int n,
-        const double alpha, const double* A, const int lda, const double* X, const int incx,
-        const double beta, double* Y, const int incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void gemv(const char trans, const MathInt m, const MathInt n,
+        const double alpha, const double* A, const MathInt lda, const double* X, const MathInt incx,
+        const double beta, double* Y, const MathInt incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void gemv(const char trans, const int m, const int n,
-          const std::complex<float> alpha, const std::complex<float> *A, const int lda, const std::complex<float> *X, const int incx,
-          const std::complex<float> beta, std::complex<float> *Y, const int incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void gemv(const char trans, const MathInt m, const MathInt n,
+          const std::complex<float> alpha, const std::complex<float> *A, const MathInt lda, const std::complex<float> *X, const MathInt incx,
+          const std::complex<float> beta, std::complex<float> *Y, const MathInt incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void gemv(const char trans, const int m, const int n,
-              const std::complex<double> alpha, const std::complex<double> *A, const int lda, const std::complex<double> *X, const int incx,
-              const std::complex<double> beta, std::complex<double> *Y, const int incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void gemv(const char trans, const MathInt m, const MathInt n,
+              const std::complex<double> alpha, const std::complex<double> *A, const MathInt lda, const std::complex<double> *X, const MathInt incx,
+              const std::complex<double> beta, std::complex<double> *Y, const MathInt incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     // Peize Lin add 2018-06-12
     // out = ||x||_2
     static
-    float nrm2( const int n, const float *X, const int, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice );
+    float nrm2( const MathInt n, const float *X, const MathInt, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice );
 
     static
-    double nrm2( const int n, const double *X, const int incX, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice );
+    double nrm2( const MathInt n, const double *X, const MathInt incX, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice );
 
     static
-    double nrm2( const int n, const std::complex<double> *X, const int incX, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice );
+    double nrm2( const MathInt n, const std::complex<double> *X, const MathInt incX, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice );
 
 
     // copies a into b
     static
-    void copy(const int n, const double *a, const int incx, double *b, const int incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void copy(const MathInt n, const double *a, const MathInt incx, double *b, const MathInt incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void copy(const int n, const float *a, const int incx, float *b, const int incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void copy(const MathInt n, const float *a, const MathInt incx, float *b, const MathInt incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void copy(const int n, const std::complex<float> *a, const int incx, std::complex<float> *b, const int incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void copy(const MathInt n, const std::complex<float> *a, const MathInt incx, std::complex<float> *b, const MathInt incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     static
-    void copy(const int n, const std::complex<double> *a, const int incx, std::complex<double> *b, const int incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
+    void copy(const MathInt n, const std::complex<double> *a, const MathInt incx, std::complex<double> *b, const MathInt incy, base_device::AbacusDevice_t device_type = base_device::AbacusDevice_t::CpuDevice);
 
     // There is some other operators needed, so implemented manually here
     template <typename T, typename Operand>
@@ -482,43 +353,45 @@ namespace BlasUtils{
 // The real function call is at gather_math_lib_info.cpp
 #ifdef GATHER_INFO
 
+#undef zgemm_
 #define zgemm_ zgemm_i
-void zgemm_i(const char *transa,
+extern "C" void zgemm_i(const char *transa,
              const char *transb,
-             const int *m,
-             const int *n,
-             const int *k,
+             const MathInt *m,
+             const MathInt *n,
+             const MathInt *k,
              const std::complex<double> *alpha,
              const std::complex<double> *a,
-             const int *lda,
+             const MathInt *lda,
              const std::complex<double> *b,
-             const int *ldb,
+             const MathInt *ldb,
              const std::complex<double> *beta,
              std::complex<double> *c,
-             const int *ldc);
+             const MathInt *ldc);
 
+#undef zaxpy_
 #define zaxpy_  zaxpy_i
-void zaxpy_i(const int *N,
+extern "C" void zaxpy_i(const MathInt *N,
             const std::complex<double> *alpha,
             const std::complex<double> *X,
-            const int *incX,
+            const MathInt *incX,
             std::complex<double> *Y,
-            const int *incY);
+            const MathInt *incY);
 
 /*
 #define zgemv_ zgemv_i
 
 void zgemv_i(const char *trans,
-             const int *m,
-             const int *n,
+             const MathInt *m,
+             const MathInt *n,
              const std::complex<double> *alpha,
              const std::complex<double> *a,
-             const int *lda,
+             const MathInt *lda,
              const std::complex<double> *x,
-             const int *incx,
+             const MathInt *incx,
              const std::complex<double> *beta,
              std::complex<double> *y,
-             const int *incy);
+             const MathInt *incy);
 */
 
 #endif // GATHER_INFO

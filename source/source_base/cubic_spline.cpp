@@ -8,11 +8,7 @@
 
 using ModuleBase::CubicSpline;
 
-extern "C"
-{
-    // solve a tridiagonal linear system
-    void dgtsv_(int* N, int* NRHS, double* DL, double* D, double* DU, double* B, int* LDB, int* INFO);
-};
+#include "source_base/module_external/lapack_connector.h"
 
 
 CubicSpline::BoundaryCondition::BoundaryCondition(BoundaryType type)
@@ -475,10 +471,10 @@ void CubicSpline::_build(
                              + dd[n - 3] * dx[n - 2] * dx[n - 2]) / l[n - 2];
             }
 
-            int nrhs = 1;
-            int ldb = n;
-            int info = 0;
-            dgtsv_(&n, &nrhs, l, d, u, dy, &ldb, &info);
+            const MathInt nrhs = 1;
+            const MathInt ldb = n;
+            MathInt info = 0;
+            dgtsv_(math_input(&n), &nrhs, l, d, u, dy, &ldb, &info);
         }
     }
 }
@@ -551,10 +547,10 @@ void CubicSpline::_solve_cyctri(int n, double* d, double* u, double* l, double* 
     d[0] -= u[n - 1] * beta / alpha;
     d[n - 1] -= l[n - 1] * alpha / beta;
 
-    int nrhs = 2;
-    int info = 0;
-    int ldb = n;
-    dgtsv_(&n, &nrhs, l, d, u, bp.data(), &ldb, &info);
+    const MathInt nrhs = 2;
+    MathInt info = 0;
+    const MathInt ldb = n;
+    dgtsv_(math_input(&n), &nrhs, l, d, u, bp.data(), &ldb, &info);
 
     double fac = (beta * u[n - 1] * bp[0] + alpha * l[n - 1] * bp[n - 1])
                  / (1. + beta * u[n - 1] * bp[n] + alpha * l[n - 1] * bp[2 * n - 1]);

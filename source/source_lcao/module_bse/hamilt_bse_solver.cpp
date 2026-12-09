@@ -26,11 +26,11 @@ void arrayFlatten1(const std::vector<std::complex<double>>& A,
 {
     int nA = pA.nrglb();
 #ifdef __MPI
-    Cpxgemr2d(nA, nA, const_cast<std::complex<double>*>(A.data()), 1, 1, const_cast<int*>(pA.desc()),
-                result.data(), 1, 1, const_cast<int*>(pM.desc()),
+    Cpxgemr2d(nA, nA, const_cast<std::complex<double>*>(A.data()), 1, 1, const_cast<MathInt*>(pA.desc()),
+                result.data(), 1, 1, const_cast<MathInt*>(pM.desc()),
                 pA.ictxt());
-    Cpxgemr2d(nA, nA, const_cast<std::complex<double>*>(B.data()), 1, 1, const_cast<int*>(pA.desc()),
-                result.data(), 1, nA+1, const_cast<int*>(pM.desc()),
+    Cpxgemr2d(nA, nA, const_cast<std::complex<double>*>(B.data()), 1, 1, const_cast<MathInt*>(pA.desc()),
+                result.data(), 1, nA+1, const_cast<MathInt*>(pM.desc()),
                 pA.ictxt());
     std::vector<std::complex<double>> temp_A(pA.size(), 0.0);
     std::vector<std::complex<double>> temp_B(pA.size(), 0.0);
@@ -39,11 +39,11 @@ void arrayFlatten1(const std::vector<std::complex<double>>& A,
         temp_A[i] = -std::conj(A[i]);
         temp_B[i] = -std::conj(B[i]);
     }
-    Cpxgemr2d(nA, nA, temp_A.data(), 1, 1, const_cast<int*>(pA.desc()),
-                result.data(), nA+1, nA+1, const_cast<int*>(pM.desc()),
+    Cpxgemr2d(nA, nA, temp_A.data(), 1, 1, const_cast<MathInt*>(pA.desc()),
+                result.data(), nA+1, nA+1, const_cast<MathInt*>(pM.desc()),
                 pA.ictxt());
-    Cpxgemr2d(nA, nA, temp_B.data(), 1, 1, const_cast<int*>(pA.desc()),
-                result.data(), nA+1, 1, const_cast<int*>(pM.desc()),
+    Cpxgemr2d(nA, nA, temp_B.data(), 1, 1, const_cast<MathInt*>(pA.desc()),
+                result.data(), nA+1, 1, const_cast<MathInt*>(pM.desc()),
                 pA.ictxt());
 #else
     for (int j = 0; j < nA; j++ ){
@@ -69,26 +69,26 @@ void arrayFlatten2(const std::vector<std::complex<double>>& A,
     for (int i = 0; i < pA.size(); i++ ){
         temp[i] = A[i].real() + B[i].real();
     }
-    Cpxgemr2d(nA, nA, temp.data(), 1, 1, const_cast<int*>(pA.desc()),
-                result.data(), 1, 1, const_cast<int*>(pM.desc()),
+    Cpxgemr2d(nA, nA, temp.data(), 1, 1, const_cast<MathInt*>(pA.desc()),
+                result.data(), 1, 1, const_cast<MathInt*>(pM.desc()),
                 pA.ictxt());
     for (int i = 0; i < pA.size(); i++ ){
         temp[i] = A[i].imag() - B[i].imag();
     }
-    Cpxgemr2d(nA, nA, temp.data(), 1, 1, const_cast<int*>(pA.desc()),
-                result.data(), 1, nA+1, const_cast<int*>(pM.desc()),
+    Cpxgemr2d(nA, nA, temp.data(), 1, 1, const_cast<MathInt*>(pA.desc()),
+                result.data(), 1, nA+1, const_cast<MathInt*>(pM.desc()),
                 pA.ictxt());
     for (int i = 0; i < pA.size(); i++ ){
         temp[i] = - A[i].imag() - B[i].imag();
     }
-    Cpxgemr2d(nA, nA, temp.data(), 1, 1, const_cast<int*>(pA.desc()),
-                result.data(), nA+1, 1, const_cast<int*>(pM.desc()),
+    Cpxgemr2d(nA, nA, temp.data(), 1, 1, const_cast<MathInt*>(pA.desc()),
+                result.data(), nA+1, 1, const_cast<MathInt*>(pM.desc()),
                 pA.ictxt());
     for (int i = 0; i < pA.size(); i++ ){
         temp[i] = A[i].real() - B[i].real();
     }
-    Cpxgemr2d(nA, nA, temp.data(), 1, 1, const_cast<int*>(pA.desc()),
-                result.data(), nA+1, nA+1, const_cast<int*>(pM.desc()),
+    Cpxgemr2d(nA, nA, temp.data(), 1, 1, const_cast<MathInt*>(pA.desc()),
+                result.data(), nA+1, nA+1, const_cast<MathInt*>(pM.desc()),
                 pA.ictxt());
 #else
 #ifdef _OPENMP
@@ -190,7 +190,7 @@ void solve_full(const int my_rank,
     elpa_cholesky(elpaInstance, M.data(), &status); // output M is upper triangular matrix U, M=U^T U
 
     // std::vector<double> global_U(n*n, 0.0);
-    // Cpxgemr2d(n, n, M.data(), 1, 1, const_cast<int*>(pM.desc),
+    // Cpxgemr2d(n, n, M.data(), 1, 1, const_cast<MathInt*>(pM.desc),
     //             global_U.data(), 1, 1, pM_glb.desc,
     //             pM.blacs_ctxt);
     // if (my_rank == 0) {std::cout<<"U:"<<std::endl; printM( global_U, n, n, "U", "U" );}
@@ -206,7 +206,7 @@ void solve_full(const int my_rank,
         UJ.data(), 1, 1, pM.desc());
 
     // std::vector<double> global_UJ (n*n);
-    // Cpxgemr2d(n, n, UJ.data(), 1, 1, const_cast<int*>(pM.desc),
+    // Cpxgemr2d(n, n, UJ.data(), 1, 1, const_cast<MathInt*>(pM.desc),
     //             global_UJ.data(), 1, 1, pM_glb.desc,
     //             pM.blacs_ctxt);    
     //if (my_rank == 0) {std::cout<<"UJ:"<<std::endl; printM( global_UJ, n, n, "M", "M" );}
@@ -219,7 +219,7 @@ void solve_full(const int my_rank,
     std::vector<double>().swap(UJ);
 
     // std::vector<double> global_UJL(n*n);
-    // Cpxgemr2d(n, n, J.data(), 1, 1, const_cast<int*>(pM.desc),
+    // Cpxgemr2d(n, n, J.data(), 1, 1, const_cast<MathInt*>(pM.desc),
     //             global_UJL.data(), 1, 1, pM_glb.desc,
     //             pM.blacs_ctxt);
     //if (my_rank == 0) {std::cout<<"UJL:"<<std::endl; printM( global_UJL, n, n, "UJL", "UJL" );}
@@ -232,7 +232,7 @@ void solve_full(const int my_rank,
     assert(status == ELPA_OK);
     std::vector<double>().swap(J);
     // std::vector<std::complex<double>> global_z(n * n, 0.0);
-    // Cpxgemr2d(n, n, z.data(), 1, 1, const_cast<int*>(pM.desc),
+    // Cpxgemr2d(n, n, z.data(), 1, 1, const_cast<MathInt*>(pM.desc),
     //             global_z.data(), 1, 1, pM_glb.desc,
     //             pM.blacs_ctxt);
 

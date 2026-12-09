@@ -158,7 +158,7 @@ template <typename T>
 ZWin<T> build_z_win(psi::Psi<T>* psi_all, const ModuleBase::matrix& eig_all, const std::vector<int>& nocc,
                     const std::vector<int>& nvirt, int nocc_max, int nbands_x, int nbasis, int nk, bool openshell,
                     const K_Vectors& kv, const Parallel_Blkcyclic& para_c, const Parallel_Orbitals& pmat,
-                    const int* desc_src, bool need, bool diagnose, std::ostream& log)
+                    const MathInt* desc_src, bool need, bool diagnose, std::ostream& log)
 {
     ZWin<T> z;
     if (!need || psi_all == nullptr)
@@ -222,8 +222,8 @@ ZWin<T> build_z_win(psi::Psi<T>* psi_all, const ModuleBase::matrix& eig_all, con
         psi_all->fix_k(ik);
         z.psi->fix_k(ik);
         const int first_band = start_band + 1;
-        Cpxgemr2d(nbasis, z.nbands, psi_all->get_pointer(), 1, first_band, const_cast<int*>(desc_src),
-                  z.psi->get_pointer(), 1, 1, const_cast<int*>(z.para_c.desc()), z.para_c.ictxt());
+        Cpxgemr2d(nbasis, z.nbands, psi_all->get_pointer(), 1, first_band, const_cast<MathInt*>(desc_src),
+                  z.psi->get_pointer(), 1, 1, const_cast<MathInt*>(z.para_c.desc()), z.para_c.ictxt());
 #else
         for (int ib = 0; ib < z.nbands; ++ib)
         {
@@ -379,11 +379,11 @@ template bool read_wfc_all<std::complex<double>>(const std::string&, const Paral
                                                  ModuleBase::matrix&, const K_Vectors&, int, bool);
 template ZWin<double> build_z_win<double>(psi::Psi<double>*, const ModuleBase::matrix&, const std::vector<int>&,
                                           const std::vector<int>&, int, int, int, int, bool, const K_Vectors&,
-                                          const Parallel_Blkcyclic&, const Parallel_Orbitals&, const int*, bool, bool,
+                                          const Parallel_Blkcyclic&, const Parallel_Orbitals&, const MathInt*, bool, bool,
                                           std::ostream&);
 template ZWin<std::complex<double>> build_z_win<std::complex<double>>(
     psi::Psi<std::complex<double>>*, const ModuleBase::matrix&, const std::vector<int>&, const std::vector<int>&, int,
-    int, int, int, bool, const K_Vectors&, const Parallel_Blkcyclic&, const Parallel_Orbitals&, const int*, bool, bool,
+    int, int, int, bool, const K_Vectors&, const Parallel_Blkcyclic&, const Parallel_Orbitals&, const MathInt*, bool, bool,
     std::ostream&);
 
 template XAmp<double> setup_x<double>(const Parallel_Blkcyclic&, const std::vector<int>&, const std::vector<int>&,

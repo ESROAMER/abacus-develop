@@ -53,8 +53,8 @@ if(LibRI_FOUND AND NOT TARGET LibRI::LibRI)
         message(FATAL_ERROR "cereal headers were not found")
       endif()
       set_target_properties(
-        cereal::cereal
-        PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${LIBRI_CEREAL_INCLUDE_DIR}")
+        cereal::cereal PROPERTIES INTERFACE_INCLUDE_DIRECTORIES
+                                  "${LIBRI_CEREAL_INCLUDE_DIR}")
     endif()
   endif()
 
@@ -65,6 +65,16 @@ if(LibRI_FOUND AND NOT TARGET LibRI::LibRI)
                "${LIBRI_DIR}/include;${LIBCOMM_DIR}/include"
                INTERFACE_COMPILE_FEATURES cxx_std_14
                INTERFACE_LINK_LIBRARIES "MPI::MPI_CXX;cereal::cereal")
+  if(MKL_FOUND
+     AND MKL_INTERFACE MATCHES "^[Ii][Ll][Pp]64$"
+     AND EXISTS "${LIBRI_DIR}/include/RI/global/Blas-Fortran.h")
+    target_compile_options(
+      LibRI::LibRI
+      INTERFACE
+        "$<$<COMPILE_LANGUAGE:CXX>:-include${PROJECT_SOURCE_DIR}/source/source_base/module_external/libri_integer.h>"
+    )
+  endif()
+
   if(ENABLE_OPENMP)
     target_link_libraries(LibRI::LibRI INTERFACE OpenMP::OpenMP_CXX)
   endif()

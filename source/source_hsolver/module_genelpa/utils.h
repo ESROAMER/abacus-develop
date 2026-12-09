@@ -1,6 +1,7 @@
 #ifndef ABACUS_SOURCE_HSOLVER_MODULE_GENELPA_UTILS_H
 #define ABACUS_SOURCE_HSOLVER_MODULE_GENELPA_UTILS_H
 
+#include "source_base/module_external/math_int.h"
 #include <complex>
 #include <mpi.h>
 
@@ -19,20 +20,20 @@ static inline int localIndex(int globalIndex, int nblk, int nprocs, int& lcoalPr
 }
 
 // load matrix from the file
-void loadMatrix(const char FileName[], int nFull, double* a, int* desca, int blacs_ctxt);
+void loadMatrix(const char FileName[], int nFull, double* a, MathInt* desca, MathInt blacs_ctxt);
 
 void saveLocalMatrix(const char filePrefix[], int narows, int nacols, double* a);
 
 // use pdgemr2d to collect matrix from all processes to root process
 // and save to one completed matrix file
-void saveMatrix(const char FileName[], int nFull, double* a, int* desca, int blacs_ctxt);
+void saveMatrix(const char FileName[], int nFull, double* a, MathInt* desca, MathInt blacs_ctxt);
 
-void loadMatrix(const char FileName[], int nFull, std::complex<double>* a, int* desca, int blacs_ctxt);
+void loadMatrix(const char FileName[], int nFull, std::complex<double>* a, MathInt* desca, MathInt blacs_ctxt);
 
 void saveLocalMatrix(const char filePrefix[], int narows, int nacols, std::complex<double>* a);
 
 // use pzgemr2d to collect matrix from all processes to root process
 // and save to one completed matrix file
-void saveMatrix(const char FileName[], int nFull, std::complex<double>* a, int* desca, int blacs_ctxt);
+void saveMatrix(const char FileName[], int nFull, std::complex<double>* a, MathInt* desca, MathInt blacs_ctxt);
 
 #endif // ABACUS_SOURCE_HSOLVER_MODULE_GENELPA_UTILS_H

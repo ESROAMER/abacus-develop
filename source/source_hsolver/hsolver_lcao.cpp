@@ -191,7 +191,7 @@ void HSolverLCAO<T>::parakSolve(HSMatrix<T>& hs,
     const int zero = 0;
     int coord_col = k2d.get_p2D_pool()->icproc();
     const int pool_grid_cols = k2d.get_p2D_pool()->ncproc();
-    int ncol_bands_pool = numroc_(&(nbands), &(nb2d), &coord_col, &zero, &pool_grid_cols);
+    int ncol_bands_pool = numroc_(math_input(&nbands), math_input(&nb2d), math_input(&coord_col), math_input(&zero), math_input(&pool_grid_cols));
     /// Loop over k points for solve Hamiltonian to charge density
     for (int ik = 0; ik < k2d.get_pKpoints()->get_max_nks_pool(); ++ik)
     {
@@ -246,8 +246,8 @@ void HSolverLCAO<T>::parakSolve(HSMatrix<T>& hs,
             int source = k2d.get_pKpoints()->get_startpro_pool(ipool);
             MPI_Bcast(&(pes->ekb(ik_kpar[ipool], 0)), nbands, MPI_DOUBLE, source, MPI_COMM_WORLD);
             constexpr int DESCRIPTOR_ENTRY_COUNT = 9;
-            int desc_pool[DESCRIPTOR_ENTRY_COUNT];
-            const int* const pool_descriptor = k2d.get_p2D_pool()->desc();
+            MathInt desc_pool[DESCRIPTOR_ENTRY_COUNT];
+            const MathInt* const pool_descriptor = k2d.get_p2D_pool()->desc();
             std::copy(pool_descriptor, pool_descriptor + DESCRIPTOR_ENTRY_COUNT, desc_pool);
             if (k2d.get_my_pool() != ipool)
             {
@@ -263,7 +263,7 @@ void HSolverLCAO<T>::parakSolve(HSMatrix<T>& hs,
                       psi.get_pointer(),
                       1,
                       1,
-                      const_cast<int*>(k2d.get_p2D_global()->desc()),
+                      const_cast<MathInt*>(k2d.get_p2D_global()->desc()),
                       k2d.get_p2D_global()->ictxt());
         }
         MPI_Barrier(MPI_COMM_WORLD);
@@ -370,7 +370,7 @@ void HSolverLCAO<T>::parakSolve_cusolver(HSMatrix<T>& hs,
             int desc_tmp[DESCRIPTOR_ENTRY_COUNT];
             T* hk_local_ptr = hk_mat.data();
             T* sk_local_ptr = sk_mat.data();
-            const int* const local_descriptor = mat_para_local.desc();
+            const MathInt* const local_descriptor = mat_para_local.desc();
             std::copy(local_descriptor, local_descriptor + DESCRIPTOR_ENTRY_COUNT, desc_tmp);
             if( !is_active)
             {
@@ -378,11 +378,11 @@ void HSolverLCAO<T>::parakSolve_cusolver(HSMatrix<T>& hs,
             }
 
             Cpxgemr2d(nrow, ncol, hk_2D.p, 1, 1,
-                      const_cast<int*>(mat_para_global.desc()),
+                      const_cast<MathInt*>(mat_para_global.desc()),
                       hk_local_ptr, 1, 1, desc_tmp,
                       mat_para_global.ictxt());
             Cpxgemr2d(nrow, ncol, sk_2D.p, 1, 1,
-                      const_cast<int*>(mat_para_global.desc()),
+                      const_cast<MathInt*>(mat_para_global.desc()),
                       sk_local_ptr, 1, 1, desc_tmp,
                       mat_para_global.ictxt());
         }
@@ -407,8 +407,8 @@ void HSolverLCAO<T>::parakSolve_cusolver(HSMatrix<T>& hs,
         {
             int root = active_ranks[ik % total_active_ranks];
             MPI_Bcast(&(pes->ekb(ik, 0)), nbands, MPI_DOUBLE, root, MPI_COMM_WORLD);
-            int desc_pool[DESCRIPTOR_ENTRY_COUNT];
-            const int* const psi_local_descriptor = psi_para_local.desc();
+            MathInt desc_pool[DESCRIPTOR_ENTRY_COUNT];
+            const MathInt* const psi_local_descriptor = psi_para_local.desc();
             std::copy(psi_local_descriptor,
                       psi_local_descriptor + DESCRIPTOR_ENTRY_COUNT,
                       desc_pool);
@@ -430,7 +430,7 @@ void HSolverLCAO<T>::parakSolve_cusolver(HSMatrix<T>& hs,
                       psi.get_pointer(),
                       1,
                       1,
-                      const_cast<int*>(psi_para_global.desc()),
+                      const_cast<MathInt*>(psi_para_global.desc()),
                       psi_para_global.ictxt());
         }
     }

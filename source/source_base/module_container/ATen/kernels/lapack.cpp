@@ -50,7 +50,7 @@ struct lapack_trtri<T, DEVICE_CPU> {
         T* Mat,
         const int& lda)
     {
-        int info = 0;
+        MathInt info = 0;
         lapackConnector::trtri(uplo, diag, dim, Mat, lda, info);
         if (info != 0) {
             throw std::runtime_error("potrf failed with info = " + std::to_string(info));
@@ -66,7 +66,7 @@ struct lapack_potrf<T, DEVICE_CPU> {
         T* Mat,
         const int& lda)
     {
-        int info = 0;
+        MathInt info = 0;
         lapackConnector::potrf(uplo, dim, Mat, dim, info);
         if (info != 0) {
             throw std::runtime_error("potrf failed with info = " + std::to_string(info));
@@ -84,8 +84,14 @@ struct lapack_getrf<T, DEVICE_CPU> {
         const int& lda,
         int* ipiv)
     {
-        int info = 0;
+        MathInt info = 0;
+#ifdef MKL_ILP64
+        std::vector<MathInt> pivots(std::min(m, n));
+        lapackConnector::getrf(m, n, Mat, lda, pivots.data(), info);
+        if (info >= 0) std::copy(pivots.begin(), pivots.end(), ipiv);
+#else
         lapackConnector::getrf(m, n, Mat, lda, ipiv, info);
+#endif
         if (info != 0) {
             throw std::runtime_error("getrf failed with info = " + std::to_string(info));
         }
@@ -102,8 +108,13 @@ struct lapack_getri<T, DEVICE_CPU> {
         T* work,
         const int& lwork)
     {
-        int info = 0;
+        MathInt info = 0;
+#ifdef MKL_ILP64
+        std::vector<MathInt> pivots(ipiv, ipiv + n);
+        lapackConnector::getri(n, Mat, lda, pivots.data(), work, lwork, info);
+#else
         lapackConnector::getri(n, Mat, lda, ipiv, work, lwork, info);
+#endif
         if (info != 0) {
             throw std::runtime_error("getri failed with info = " + std::to_string(info));
         }
@@ -126,17 +137,17 @@ struct lapack_geqrf_inplace<T, DEVICE_CPU> {
         Tensor tau(DataTypeToEnum<T>::value, DeviceType::CpuDevice, {k});
         tau.zero();
 
-        int info = 0;
+        MathInt info = 0;
 
         // 2. query for workspace size
-        int lwork = -1;
+        MathInt lwork = -1;
         T work_query;
         lapackConnector::geqrf(m, n, A, lda, tau.data<T>(), &work_query, lwork, info);
         if (info != 0) {
             throw std::runtime_error("geqrf workspace query failed with info = " + std::to_string(info));
         }
         // allocate workspace
-        lwork = static_cast<int>(get_real(work_query));
+        lwork = static_cast<MathInt>(get_real(work_query));
         Tensor work(DataTypeToEnum<T>::value, DeviceType::CpuDevice, {lwork});
         work.zero();
 
@@ -165,7 +176,7 @@ struct lapack_geqrf_inplace<T, DEVICE_CPU> {
             throw std::runtime_error("orgqr workspace query failed with info = " + std::to_string(info));
         }
         // allocate workspace
-        lwork = static_cast<int>(get_real(work_query));
+        lwork = static_cast<MathInt>(get_real(work_query));
         work.resize({lwork});
 
         // compute Q
@@ -192,8 +203,13 @@ struct lapack_getrs<T, DEVICE_CPU> {
         T* B,
         const int& ldb)
     {
-        int info = 0;
+        MathInt info = 0;
+#ifdef MKL_ILP64
+        std::vector<MathInt> pivots(ipiv, ipiv + n);
+        lapackConnector::getrs(trans, n, nrhs, A, lda, pivots.data(), B, ldb, info);
+#else
         lapackConnector::getrs(trans, n, nrhs, A, lda, ipiv, B, ldb, info);
+#endif
         if (info != 0) {
             throw std::runtime_error("getrs failed with info = " + std::to_string(info));
         }
@@ -213,20 +229,20 @@ struct lapack_heevd<T, DEVICE_CPU> {
     {
         char jobz = 'V';        // Compute eigenvalues and eigenvectors
         char uplo = 'U';
-        int info = 0;
-        int lwork = std::max(2 * dim + dim * dim, 1 + 6 * dim + 2 * dim * dim);
+        MathInt info = 0;
+        MathInt lwork = std::max(2 * MathInt(dim) + MathInt(dim) * dim, 1 + 6 * MathInt(dim) + 2 * MathInt(dim) * dim);
         Tensor work(DataTypeToEnum<T>::value, DeviceType::CpuDevice, {lwork});
         work.zero();
 
-        int lrwork = 1 + 5 * dim + 2 * dim * dim;
+        MathInt lrwork = 1 + 5 * MathInt(dim) + 2 * MathInt(dim) * dim;
         Tensor rwork(DataTypeToEnum<Real>::value, DeviceType::CpuDevice, {lrwork});
         rwork.zero();
 
-        int liwork = 3 + 5 * dim;
-        Tensor iwork(DataTypeToEnum<int>::value, DeviceType::CpuDevice, {liwork});
-        iwork.zero();
+        MathInt liwork = 3 + 5 * dim;
+        std::vector<MathInt> iwork(liwork);
 
-        lapackConnector::heevd(jobz, uplo, dim, Mat, lda, eigen_val, work.data<T>(), lwork, rwork.data<Real>(), lrwork, iwork.data<int>(), liwork, info);
+
+        lapackConnector::heevd(jobz, uplo, dim, Mat, lda, eigen_val, work.data<T>(), lwork, rwork.data<Real>(), lrwork, iwork.data(), liwork, info);
         if (info != 0) {
             throw std::runtime_error("heevd failed with info = " + std::to_string(info));
         }
@@ -254,19 +270,19 @@ struct lapack_heevx<T, DEVICE_CPU> {
         char jobz = 'V';        // Compute eigenvalues and eigenvectors
         char range = 'I';       // Find eigenvalues in index range [il, iu]
         char uplo = 'L';        // Use Lower triangle
-        int info = 0;
-        int found = 0;          // Number of eigenvalues found
+        MathInt info = 0;
+        MathInt found = 0;          // Number of eigenvalues found
         // found should be iu - il + 1, i.e. found = neig
         const int il = 1;
         const int iu = neig;
         Real abstol = 0.0;
 
         // Workspace query first
-        int lwork = -1;
+        MathInt lwork = -1;
         T work_query;
         Real rwork_query;
-        int iwork_query;
-        int ifail_query;
+        MathInt iwork_query;
+        MathInt ifail_query;
 
         // Dummy call to get optimal workspace size
         // when lwork = -1
@@ -288,20 +304,20 @@ struct lapack_heevx<T, DEVICE_CPU> {
             throw std::runtime_error("heevx workspace query failed with info = " + std::to_string(info));
         }
 
-        lwork = static_cast<int>(get_real(work_query));
+        lwork = static_cast<MathInt>(get_real(work_query));
 
         // Allocate buffers using Tensor (RAII)
         Tensor work(DataTypeToEnum<T>::value, DeviceType::CpuDevice, {lwork});
         work.zero();
 
-        Tensor rwork(DataTypeToEnum<Real>::value, DeviceType::CpuDevice, {7 * n});
+        Tensor rwork(DataTypeToEnum<Real>::value, DeviceType::CpuDevice, {MathInt(7) * n});
         rwork.zero();
 
-        Tensor iwork(DataType::DT_INT, DeviceType::CpuDevice, {5 * n});
-        iwork.zero();
+        std::vector<MathInt> iwork(std::size_t(5) * n);
 
-        Tensor ifail(DataType::DT_INT, DeviceType::CpuDevice, {n});
-        ifail.zero();
+
+        std::vector<MathInt> ifail(n);
+
 
         // Actual call to heevx
         lapackConnector::heevx(
@@ -314,8 +330,8 @@ struct lapack_heevx<T, DEVICE_CPU> {
             eigen_vec, lda,
             work.data<T>(), lwork,
             rwork.data<Real>(),
-            iwork.data<int>(),
-            ifail.data<int>(),
+            iwork.data(),
+            ifail.data(),
             info);
 
         if (info != 0) {
@@ -348,21 +364,21 @@ struct lapack_hegvd<T, DEVICE_CPU> {
         const int itype = 1;
         const char jobz = 'V';
         const char uplo = 'L';
-        int info = 0;
-        int lwork = std::max(2 * dim + dim * dim, 1 + 6 * dim + 2 * dim * dim);
+        MathInt info = 0;
+        MathInt lwork = std::max(2 * MathInt(dim) + MathInt(dim) * dim, 1 + 6 * MathInt(dim) + 2 * MathInt(dim) * dim);
         Tensor work(DataTypeToEnum<T>::value, DeviceType::CpuDevice, {lwork});
         work.zero();
 
-        int lrwork = 1 + 5 * dim + 2 * dim * dim;
+        MathInt lrwork = 1 + 5 * MathInt(dim) + 2 * MathInt(dim) * dim;
         Tensor rwork(DataTypeToEnum<Real>::value, DeviceType::CpuDevice, {lrwork});
         rwork.zero();
 
-        int liwork = 3 + 5 * dim;
-        Tensor iwork(DataType::DT_INT, DeviceType::CpuDevice, {liwork});
-        iwork.zero();
+        MathInt liwork = 3 + 5 * dim;
+        std::vector<MathInt> iwork(liwork);
+
 
         // After this, eigen_vec will contain the matrix Z of eigenvectors
-        lapackConnector::hegvd(itype, jobz, uplo, dim, eigen_vec, lda, aux_B.data<T>(), lda, eigen_val, work.data<T>(), lwork, rwork.data<Real>(), lrwork, iwork.data<int>(), liwork, info);
+        lapackConnector::hegvd(itype, jobz, uplo, dim, eigen_vec, lda, aux_B.data<T>(), lda, eigen_val, work.data<T>(), lwork, rwork.data<Real>(), lrwork, iwork.data(), liwork, info);
         if (info != 0) {
             throw std::runtime_error("hegvd failed with info = " + std::to_string(info));
         }
@@ -396,10 +412,10 @@ struct lapack_hegvx<T, DEVICE_CPU> {
 
         const int il = 1;
         const int iu = m;
-        int found = m; // Found, should be iu - il + 1
-        int info = 0;
+        MathInt found = m; // Found, should be iu - il + 1
+        MathInt info = 0;
 
-        int lwork = -1;
+        MathInt lwork = -1;
 
         T work_query;
         Real rwork_query;
@@ -419,29 +435,29 @@ struct lapack_hegvx<T, DEVICE_CPU> {
                     &work_query,                 // WORK (query)
                     lwork,
                     &rwork_query,                // RWORK (query)
-                    static_cast<int*>(nullptr),  // IWORK (query)
-                    static_cast<int*>(nullptr),  // IFAIL (query)
+                    static_cast<MathInt*>(nullptr),  // IWORK (query)
+                    static_cast<MathInt*>(nullptr),  // IFAIL (query)
                     info);
 
         // !>  If LWORK = -1, then a workspace query is assumed; the routine
         // !>  only calculates the optimal size of the WORK array, returns
         // !>  this value as the first entry of the WORK array.
-        lwork = static_cast<int>(get_real(work_query));
-        lwork = std::max(lwork, 1);
+        lwork = static_cast<MathInt>(get_real(work_query));
+        lwork = std::max<MathInt>(lwork, 1);
 
         // work space
         Tensor work(DataTypeToEnum<T>::value, DeviceType::CpuDevice, {lwork});
         work.zero();
 
-        const int lrwork = 7 * n;
+        const MathInt lrwork = MathInt(7) * n;
         Tensor rwork(DataTypeToEnum<Real>::value, DeviceType::CpuDevice, {lrwork});
         rwork.zero();
 
-        const int liwork = 5 * n;
-        Tensor iwork(DataType::DT_INT, DeviceType::CpuDevice, {liwork});
-        iwork.zero();
+        const MathInt liwork = MathInt(5) * n;
+        std::vector<MathInt> iwork(liwork);
 
-        std::vector<int> ifail(n);
+
+        std::vector<MathInt> ifail(n);
 
         lapackConnector::hegvx(
                     itype, jobz, range, uplo,
@@ -457,7 +473,7 @@ struct lapack_hegvx<T, DEVICE_CPU> {
                     work.data<T>(),              // WORK
                     lwork,
                     rwork.data<Real>(),          // RWORK
-                    iwork.data<int>(),           // IWORK
+                    iwork.data(),           // IWORK
                     ifail.data(),                // IFAIL
                     info);
 

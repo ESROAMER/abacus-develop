@@ -66,15 +66,15 @@ void ModuleIO::write_proj_band_lcao(
         psi->fix_k(is);
         for (int i = 0; i < PARAM.inp.nbands; ++i)
         {
-            const int NB = i + 1;
+            const MathInt NB = i + 1;
 
             const double one_float = 1.0, zero_float = 0.0;
-            const int one_int = 1;
+            const MathInt one_int = 1;
 #ifdef __MPI
             const char T_char = 'T';
             pdgemv_(&T_char,
-                &PARAM.globalv.nlocal,
-                &PARAM.globalv.nlocal,
+                math_input(&PARAM.globalv.nlocal),
+                math_input(&PARAM.globalv.nlocal),
                 &one_float,
                 sk,
                 &one_int,
@@ -274,16 +274,16 @@ void ModuleIO::write_proj_band_lcao(
 
                     for (int i = 0; i < PARAM.inp.nbands; ++i)
                     {
-                        const int NB = i + 1;
+                        const MathInt NB = i + 1;
 
                         const double one_float[2] = { 1.0, 0.0 };
                         const double zero_float[2] = { 0.0, 0.0 };
-                        const int one_int = 1;
+                        const MathInt one_int = 1;
                         const char T_char = 'T';
 #ifdef __MPI
                         pzgemv_(&T_char,
-                            &PARAM.globalv.nlocal,
-                            &PARAM.globalv.nlocal,
+                            math_input(&PARAM.globalv.nlocal),
+                            math_input(&PARAM.globalv.nlocal),
                             &one_float[0],
                             sk,
                             &one_int,

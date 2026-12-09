@@ -17,7 +17,7 @@ void trmm_op<std::complex<float>, base_device::DEVICE_CPU>::operator()(
     {
         return;
     }
-    ctrmm_(&side, &uplo, &trans, &diag, &m, &n, alpha, a, &lda, b, &ldb);
+    ctrmm_(&side, &uplo, &trans, &diag, math_input(&m), math_input(&n), alpha, a, math_input(&lda), b, math_input(&ldb));
 }
 
 template <>
@@ -30,7 +30,7 @@ void trmm_op<std::complex<double>, base_device::DEVICE_CPU>::operator()(
     {
         return;
     }
-    ztrmm_(&side, &uplo, &trans, &diag, &m, &n, alpha, a, &lda, b, &ldb);
+    ztrmm_(&side, &uplo, &trans, &diag, math_input(&m), math_input(&n), alpha, a, math_input(&lda), b, math_input(&ldb));
 }
 
 
@@ -41,7 +41,7 @@ void gram_herk_cpu(int ld, int dim, int bands, const std::complex<double>* x,
     const char trans = 'C';
     const double one = 1.0;
     const double zero = 0.0;
-    zherk_(&uplo, &trans, &bands, &dim, &one, x, &ld, &zero, output, &bands);
+    zherk_(&uplo, &trans, math_input(&bands), math_input(&dim), &one, x, math_input(&ld), &zero, output, math_input(&bands));
 }
 
 template <typename T>

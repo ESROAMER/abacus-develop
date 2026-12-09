@@ -210,22 +210,22 @@ class WriteWfcLcaoTest : public testing::Test
                       psi_init_double.data() + ik * nbands * nbasis,
                       1,
                       1,
-                      const_cast<int*>(pv_glb.desc()),
+                      pv_glb.desc(),
                       psi_local_double.data() + ik * pv.para_2d().nrloc() * pv.para_2d().ncloc(),
                       1,
                       1,
-                      const_cast<int*>(pv.para_2d().desc()),
+                      pv.para_2d().desc(),
                       pv.para_2d().ictxt());
             Cpxgemr2d(nbasis,
                       nbands,
                       psi_init_complex.data() + ik * nbands * nbasis,
                       1,
                       1,
-                      const_cast<int*>(pv_glb.desc()),
+                      pv_glb.desc(),
                       psi_local_complex.data() + ik * pv.para_2d().nrloc() * pv.para_2d().ncloc(),
                       1,
                       1,
-                      const_cast<int*>(pv.para_2d().desc()),
+                      pv.para_2d().desc(),
                       pv.para_2d().ictxt());
         }
         nbands_local = pv.para_2d().ncloc();

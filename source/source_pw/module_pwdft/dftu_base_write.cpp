@@ -121,7 +121,7 @@ inline std::vector<double> calculate_spinor_eigenvalues(const SocCompactBlocks &
     std::vector<double> eigenvalues(spinor_size, 0.0);
     std::vector<std::complex<double>> work(1, std::complex<double>(0.0, 0.0));
     std::vector<double> rwork(std::max(1, 3 * spinor_size - 2), 0.0);
-    int info = 0;
+    MathInt info = 0;
     int lwork = -1;
     LapackConnector::zheev(
         'N', 'U', spinor_size, spinor_matrix, spinor_size, eigenvalues.data(), work.data(), lwork, rwork.data(), &info);

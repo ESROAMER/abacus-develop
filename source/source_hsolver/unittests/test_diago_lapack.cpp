@@ -22,7 +22,7 @@
 template <typename T> class HamiltTEST
 {
   public:
-    int desc[9];
+    MathInt desc[9];
     int nrow, ncol;
     std::vector<T> h_local;
     std::vector<T> s_local;

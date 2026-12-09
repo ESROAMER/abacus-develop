@@ -440,9 +440,9 @@ TEST_F(TestModuleHsolverMathKernel, gemv_op_cpu)
                   Y_gemv.data(),
                   1);
     char trans = 'C';
-    int inc = 1;
-    int row = 2;
-    int col = 3;
+    MathInt inc = 1;
+    MathInt row = 2;
+    MathInt col = 3;
     zgemv_(&trans,
            &row,
            &col,

@@ -320,8 +320,8 @@ void read_librpa_eigenvectors(psi::Psi<TK>& wfc_ks,
         Parallel_Blkcyclic pv_glb;
         pv_glb.set(nbasis, nbands, std::max(nbasis, nbands), pmat.para_2d().ictxt());
         Cpxgemr2d(nbasis, nbands, wfc_ks_global.get_pointer(), 1, 1,
-                    const_cast<int*>(pv_glb.desc()),
-                    wfc_ks.get_pointer(), 1, 1, const_cast<int*>(pmat.desc_wfc)/*nbasis×nbands*/,
+                    const_cast<MathInt*>(pv_glb.desc()),
+                    wfc_ks.get_pointer(), 1, 1, const_cast<MathInt*>(pmat.desc_wfc)/*nbasis×nbands*/,
                     pv_glb.ictxt());
 #else
         BlasConnector::copy(nbands*nbasis, wfc_ks_global.get_pointer(), 1, wfc_ks.get_pointer(), 1);
@@ -421,8 +421,8 @@ void read_librpa_eigenvectors_from_band_files(psi::Psi<TK>& wfc_ks,
         Parallel_Blkcyclic pv_glb;
         pv_glb.set(nbasis, nbands, std::max(nbasis, nbands), pmat.para_2d().ictxt());
         Cpxgemr2d(nbasis, nbands, wfc_ks_global.get_pointer(), 1, 1,
-                    const_cast<int*>(pv_glb.desc()),
-                    wfc_ks.get_pointer(), 1, 1, const_cast<int*>(pmat.desc_wfc)/*nbasis×nbands*/,
+                    const_cast<MathInt*>(pv_glb.desc()),
+                    wfc_ks.get_pointer(), 1, 1, const_cast<MathInt*>(pmat.desc_wfc)/*nbasis×nbands*/,
                     pv_glb.ictxt());
 #else
         BlasConnector::copy(nbands*nbasis, wfc_ks_global.get_pointer(), 1, wfc_ks.get_pointer(), 1);

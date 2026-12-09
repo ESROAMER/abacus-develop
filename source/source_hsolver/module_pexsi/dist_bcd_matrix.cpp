@@ -2,17 +2,13 @@
 #include "dist_bcd_matrix.h"
 #include <cctype>
 #include <mpi.h>
-extern "C"
-{
-    void Cblacs_gridinfo(int icontxt, int* nprow, int* npcol, int* myprow, int* mypcol);
-    int Cblacs_pnum(int blacs_ctxt, int prow, int pcol);
-};
+#include "source_base/module_external/blacs_connector.h"
 
 namespace pexsi
 {
 DistBCDMatrix::DistBCDMatrix(MPI_Comm comm,
                              MPI_Group group,
-                             int blacs_ctxt,
+                             MathInt blacs_ctxt,
                              int size,
                              int nblk,
                              int nrow,

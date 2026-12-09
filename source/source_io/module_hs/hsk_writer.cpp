@@ -161,9 +161,9 @@ void ModuleIO::write_hsk(
             Cpxgemr2d(
             nlocal, nlocal,
             h_mat.p, 1, 1,
-            const_cast<int*>(pv_dist.desc()),
+            const_cast<MathInt*>(pv_dist.desc()),
             h_global.data(), 1, 1,
-            const_cast<int*>(pv_glb.desc()),
+            const_cast<MathInt*>(pv_glb.desc()),
             pv_glb.ictxt());
 #else
             h_global.assign(h_mat.p, h_mat.p + nlocal * nlocal);
@@ -251,9 +251,9 @@ void ModuleIO::write_hsk(
             Cpxgemr2d(
             nlocal, nlocal,
             s_mat.p, 1, 1,
-            const_cast<int*>(pv_dist.desc()),
+            const_cast<MathInt*>(pv_dist.desc()),
             s_global.data(), 1, 1,
-            const_cast<int*>(pv_glb.desc()),
+            const_cast<MathInt*>(pv_glb.desc()),
             pv_glb.ictxt());
 #else
             s_global.assign(s_mat.p, s_mat.p + nlocal * nlocal);

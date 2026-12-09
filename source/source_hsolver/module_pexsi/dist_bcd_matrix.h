@@ -2,6 +2,7 @@
 #define DISTBCDMATRIX_H
 
 #include <mpi.h>
+#include "source_base/module_external/math_int.h"
 
 #include "source_hsolver/module_pexsi/dist_mat_tf.h"
 // a Block Cyclic Data Distribution matrix
@@ -13,7 +14,7 @@ namespace pexsi
 class DistBCDMatrix
 {
   public:
-    DistBCDMatrix(MPI_Comm comm, MPI_Group group, int blacs_ctxt, int size, int nblk, int nrow, int ncol, char layout);
+    DistBCDMatrix(MPI_Comm comm, MPI_Group group, MathInt blacs_ctxt, int size, int nblk, int nrow, int ncol, char layout);
     ~DistBCDMatrix();
 
     int globalRow(const int localRow);
@@ -49,7 +50,7 @@ class DistBCDMatrix
     MPI_Group group;
 
     // blacs context
-    int blacs_ctxt;
+    MathInt blacs_ctxt;
 
     // row and column of process grid
     int nprows;

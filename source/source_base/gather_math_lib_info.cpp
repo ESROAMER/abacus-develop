@@ -13,19 +13,19 @@ Results will output to OUT/math_info.log, see ModuleBase::Global_File::make_dir_
 
 #include <iostream>
 
-void zgemm_i(const char *transa,
+extern "C" void zgemm_i(const char *transa,
              const char *transb,
-             const int *m,
-             const int *n,
-             const int *k,
+             const MathInt *m,
+             const MathInt *n,
+             const MathInt *k,
              const std::complex<double> *alpha,
              const std::complex<double> *a,
-             const int *lda,
+             const MathInt *lda,
              const std::complex<double> *b,
-             const int *ldb,
+             const MathInt *ldb,
              const std::complex<double> *beta,
              std::complex<double> *c,
-             const int *ldc)
+             const MathInt *ldc)
 {
     GlobalV::ofs_info.unsetf(std::ios_base::floatfield);
     GlobalV::ofs_info << "zgemm " << *transa << " " << *transb << " " << *m << " " << *n << " "
@@ -33,12 +33,12 @@ void zgemm_i(const char *transa,
     zgemm_(transa, transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc);
 }
 
-void zaxpy_i(const int *N,
+extern "C" void zaxpy_i(const MathInt *N,
              const std::complex<double> *alpha,
              const std::complex<double> *X,
-             const int *incX,
+             const MathInt *incX,
              std::complex<double> *Y,
-             const int *incY)
+             const MathInt *incY)
 {
     // std::cout << "zaxpy " << *N << std::endl;
     // alpha is a coefficient
@@ -46,30 +46,30 @@ void zaxpy_i(const int *N,
     zaxpy_(N, alpha, X, incX, Y, incY);
 }
 
-void zhegvx_i(const int *itype,
+extern "C" void zhegvx_i(const MathInt *itype,
               const char *jobz,
               const char *range,
               const char *uplo,
-              const int *n,
+              const MathInt *n,
               std::complex<double> *a,
-              const int *lda,
+              const MathInt *lda,
               std::complex<double> *b,
-              const int *ldb,
+              const MathInt *ldb,
               const double *vl,
               const double *vu,
-              const int *il,
-              const int *iu,
+              const MathInt *il,
+              const MathInt *iu,
               const double *abstol,
-              int *m,
+              MathInt *m,
               double *w,
               std::complex<double> *z,
-              const int *ldz,
+              const MathInt *ldz,
               std::complex<double> *work,
-              const int *lwork,
+              const MathInt *lwork,
               double *rwork,
-              int *iwork,
-              int *ifail,
-              int *info)
+              MathInt *iwork,
+              MathInt *ifail,
+              MathInt *info)
 {
     GlobalV::ofs_info.unsetf(std::ios_base::floatfield);
     GlobalV::ofs_info << "zhegvx " << *itype << " " << *jobz << " " << *range << " " << *uplo

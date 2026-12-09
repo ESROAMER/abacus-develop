@@ -26,8 +26,8 @@ namespace dense
 std::size_t SerialGvWorkspace::storage_bytes() const
 {
     return h_.buffer().GetAllocatedBytes() + g_.buffer().GetAllocatedBytes() + work_.buffer().GetAllocatedBytes() +
-           real_work_.buffer().GetAllocatedBytes() + int_work_.capacity() * sizeof(int) +
-           failures_.capacity() * sizeof(int);
+           real_work_.buffer().GetAllocatedBytes() + int_work_.capacity() * sizeof(MathInt) +
+           failures_.capacity() * sizeof(MathInt);
 }
 
 int SerialGvWorkspace::solve(
@@ -35,15 +35,20 @@ int SerialGvWorkspace::solve(
 {
     ModuleBase::timer::Scope timer("SerialGvWorkspace", "solve");
     const int64_t square = static_cast<int64_t>(dimension) * dimension;
-    const int type = 1;
+    const MathInt n = dimension;
+    const MathInt last = wanted;
+    const MathInt one = 1;
     const char job = 'V';
     const char range = 'I';
     const char triangle = 'U';
-    const double bound = 0;
-    const double tolerance = 0;
-    const int first = 1;
-    int found = 0;
-    int info = 0;
+    const double zero = 0;
+    MathInt found = 0;
+    MathInt info = 0;
+    const auto solve_selected = [&](Wide* work, MathInt lwork) {
+        zhegvx_(&one, &job, &range, &triangle, &n, h_.data<Wide>(), &n, g_.data<Wide>(), &n,
+                &zero, &zero, &one, &last, &zero, &found, values, vectors, &n, work, &lwork,
+                real_work_.data<double>(), int_work_.data(), failures_.data(), &info);
+    };
     if (dimension > capacity_dimension_)
     {
         h_.resize({square});
@@ -52,43 +57,20 @@ int SerialGvWorkspace::solve(
         real_work_.resize({real_work_size});
         int_work_.resize(static_cast<std::size_t>(5) * dimension);
         failures_.resize(dimension);
-        const int query_size = -1;
         Wide query(0);
-        ct::lapackConnector::hegvx(type,
-            job,
-            range,
-            triangle,
-            dimension,
-            h_.data<Wide>(),
-            dimension,
-            g_.data<Wide>(),
-            dimension,
-            bound,
-            bound,
-            first,
-            wanted,
-            tolerance,
-            &found,
-            values,
-            vectors,
-            dimension,
-            &query,
-            query_size,
-            real_work_.data<double>(),
-            int_work_.data(),
-            failures_.data(),
-            info);
+        solve_selected(&query, -1);
         if (info != 0)
         {
-            return info;
+            return static_cast<int>(info);
         }
         const double requested = query.real();
-        if (!std::isfinite(requested) || requested > std::numeric_limits<int>::max() ||
-            dimension > std::numeric_limits<int>::max() / 2)
+        if (!std::isfinite(requested) || requested < 1 ||
+            requested >= std::ldexp(1.0, std::numeric_limits<MathInt>::digits) ||
+            n > std::numeric_limits<MathInt>::max() / 2)
         {
             return -1001;
         }
-        work_size_ = std::max(2 * dimension, static_cast<int>(requested));
+        work_size_ = std::max<MathInt>(2 * n, static_cast<MathInt>(requested));
         work_.resize({work_size_});
         capacity_dimension_ = dimension;
     }
@@ -96,35 +78,16 @@ int SerialGvWorkspace::solve(
     ModuleBase::Memory::record("RR::serial_gv", bytes, false);
     std::copy_n(h, square, h_.data<Wide>());
     std::copy_n(g, square, g_.data<Wide>());
-    ct::lapackConnector::hegvx(type,
-        job,
-        range,
-        triangle,
-        dimension,
-        h_.data<Wide>(),
-        dimension,
-        g_.data<Wide>(),
-        dimension,
-        bound,
-        bound,
-        first,
-        wanted,
-        tolerance,
-        &found,
-        values,
-        vectors,
-        dimension,
-        work_.data<Wide>(),
-        work_size_,
-        real_work_.data<double>(),
-        int_work_.data(),
-        failures_.data(),
-        info);
+    solve_selected(work_.data<Wide>(), work_size_);
     if (info == 0 && found != wanted)
     {
         return -1002;
     }
-    return info;
+    if (info > std::numeric_limits<int>::max())
+    {
+        throw std::overflow_error("LAPACK status exceeds the solver's int interface");
+    }
+    return static_cast<int>(info);
 }
 
 #ifdef __MPI
@@ -139,13 +102,13 @@ void grow_workspace(std::vector<T>& buffer, const std::size_t count)
     }
 }
 
-int checked_workspace_size(const double size)
+MathInt checked_workspace_size(const long double size)
 {
-    if (!std::isfinite(size) || size < 1 || size > std::numeric_limits<int>::max())
+    if (!std::isfinite(size) || size < 1 || std::ceil(size) >= std::ldexp(1.0L, std::numeric_limits<MathInt>::digits))
     {
         throw std::runtime_error("Invalid ScaLAPACK workspace size.");
     }
-    return static_cast<int>(std::ceil(size));
+    return static_cast<MathInt>(std::ceil(size));
 }
 class GvxWorkspace
 {
@@ -162,7 +125,7 @@ class GvxWorkspace
 
     std::size_t storage_bytes() const;
 
-    void solve(const int* desc,
+    void solve(const MathInt* desc,
         const int nrow,
         const int ncol,
         const int nbands,
@@ -172,30 +135,30 @@ class GvxWorkspace
         T* vectors);
 
   private:
-    std::array<int, 9> descriptor_ = {};
+    std::array<MathInt, 9> descriptor_ = {};
     int bands_ = 0;
-    int lwork_ = 0;
-    int lrwork_base_ = 0;
-    int liwork_ = 0;
+    MathInt lwork_ = 0;
+    MathInt lrwork_base_ = 0;
+    MathInt liwork_ = 0;
     std::vector<T> h_;
     std::vector<T> s_;
     std::vector<T> work_;
     std::vector<Real> rwork_;
     std::vector<Real> gap_;
-    std::vector<int> iwork_;
-    std::vector<int> ifail_;
-    std::vector<int> iclustr_;
+    std::vector<MathInt> iwork_;
+    std::vector<MathInt> ifail_;
+    std::vector<MathInt> iclustr_;
 };
 
 std::size_t GvxWorkspace::storage_bytes() const
 {
     return sizeof(T) * (h_.capacity() + s_.capacity() + work_.capacity()) +
            sizeof(Real) * (rwork_.capacity() + gap_.capacity()) +
-           sizeof(int) * (iwork_.capacity() + ifail_.capacity() + iclustr_.capacity());
+           sizeof(MathInt) * (iwork_.capacity() + ifail_.capacity() + iclustr_.capacity());
 }
 
 void GvxWorkspace::solve(
-    const int* desc, const int nrow, const int ncol, const int nbands, const T* h, const T* s, Real* values, T* vectors)
+    const MathInt* desc, const int nrow, const int ncol, const int nbands, const T* h, const T* s, Real* values, T* vectors)
 {
     ModuleBase::timer::Scope timer("GvxWorkspace", "solve");
     ModuleBase::Memory::record("RR::gvx_work", 0, false);
@@ -204,7 +167,7 @@ void GvxWorkspace::solve(
     int myprow = 0;
     int mypcol = 0;
     Cblacs_gridinfo(desc[1], &nprow, &npcol, &myprow, &mypcol);
-    const int n = desc[2];
+    const MathInt n = desc[2];
     const int dsize = nprow * npcol;
     const std::size_t local_size = static_cast<std::size_t>(desc[8]) * ncol;
     const std::size_t storage_size = std::max<std::size_t>(1, local_size);
@@ -217,23 +180,23 @@ void GvxWorkspace::solve(
     const char jobz = 'V';
     const char range = 'I';
     const char uplo = 'U';
-    const int itype = 1;
-    const int one = 1;
+    const MathInt itype = 1;
+    const MathInt one = 1;
     const Real abstol = SCALAPACK_ABSTOL;
     const Real orfac = SCALAPACK_ORFAC;
     const Real zero = 0;
-    int m = 0;
-    int nz = 0;
-    int info = 0;
+    MathInt m = 0;
+    MathInt nz = 0;
+    MathInt info = 0;
     const bool new_query = bands_ != nbands || !std::equal(descriptor_.begin(), descriptor_.end(), desc);
     if (new_query)
     {
         T work_query[3] = {};
         Real real_query[3] = {};
-        int int_query[3] = {};
-        int lwork = -1;
-        int lrwork = -1;
-        int liwork = -1;
+        MathInt int_query[3] = {};
+        MathInt lwork = -1;
+        MathInt lrwork = -1;
+        MathInt liwork = -1;
         pzhegvx_(&itype,
             &jobz,
             &range,
@@ -250,7 +213,7 @@ void GvxWorkspace::solve(
             &zero,
             &zero,
             &one,
-            &nbands,
+            math_input(&nbands),
             &abstol,
             &m,
             &nz,
@@ -277,11 +240,11 @@ void GvxWorkspace::solve(
         }
         const double work_size = std::real(work_query[0]);
         lwork_ = checked_workspace_size(work_size);
-        const double int_size = int_query[0];
+        const MathInt int_size = int_query[0];
         liwork_ = checked_workspace_size(int_size);
         const double real_size = real_query[0];
         lrwork_base_ = checked_workspace_size(real_size);
-        const int work_storage = std::max(3, lwork_);
+        const MathInt work_storage = std::max<MathInt>(3, lwork_);
         grow_workspace(work_, work_storage);
         grow_workspace(iwork_, liwork_);
         std::copy(desc, desc + 9, descriptor_.begin());
@@ -300,9 +263,9 @@ void GvxWorkspace::solve(
             s_[index] = s[index];
         }
     }
-    const double real_size = lrwork_base_ + static_cast<double>(n - 1) * n;
-    int lrwork = checked_workspace_size(real_size);
-    const int real_storage = std::max(3, lrwork);
+    const long double real_size = lrwork_base_ + static_cast<long double>(n - 1) * n;
+    MathInt lrwork = checked_workspace_size(real_size);
+    const MathInt real_storage = std::max<MathInt>(3, lrwork);
     grow_workspace(rwork_, real_storage);
     const std::size_t bytes = storage_bytes();
     ModuleBase::Memory::record("RR::gvx_work", bytes, false);
@@ -322,7 +285,7 @@ void GvxWorkspace::solve(
         &zero,
         &zero,
         &one,
-        &nbands,
+        math_input(&nbands),
         &abstol,
         &m,
         &nz,

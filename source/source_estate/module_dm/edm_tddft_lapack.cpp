@@ -58,10 +58,10 @@ void edm_tddft_lapack(const Parallel_Blkcyclic& layout,
     const int nprocs = layout.nrproc() * layout.ncproc();
     const bool is_root = layout.blacs_in_this_processor(0, 0);
     const int matrix_size = nlocal * nlocal;
-    const int context = layout.ictxt();
+    const MathInt context = layout.ictxt();
     // A single block on BLACS (0, 0), matching the original gather/scatter layout.
-    int dense_desc[9] = {1, context, nlocal, nlocal, nlocal, nlocal, 0, 0, nlocal};
-    std::array<int, 9> local_desc;
+    MathInt dense_desc[9] = {1, context, nlocal, nlocal, nlocal, nlocal, 0, 0, nlocal};
+    std::array<MathInt, 9> local_desc;
     std::copy_n(layout.desc(), 9, local_desc.begin());
 
     const std::complex<double>* h_src = h_mat.p;
@@ -78,8 +78,8 @@ void edm_tddft_lapack(const Parallel_Blkcyclic& layout,
         s_global.resize(matrix_size);
         dmk_global.resize(matrix_size);
         edm_global.resize(matrix_size);
-        std::array<int, 9> h_desc;
-        std::array<int, 9> s_desc;
+        std::array<MathInt, 9> h_desc;
+        std::array<MathInt, 9> s_desc;
         std::copy_n(h_mat.desc, 9, h_desc.begin());
         std::copy_n(s_mat.desc, 9, s_desc.begin());
         Cpxgemr2d(nlocal, nlocal, h_mat.p, 1, 1, h_desc.data(), h_global.data(), 1, 1, dense_desc, context);

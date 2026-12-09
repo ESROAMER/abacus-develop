@@ -24,13 +24,13 @@ namespace hsolver
 {
 namespace
 {
-void set_layout(Parallel_Blkcyclic& layout, int rows, int cols, const int* desc)
+void set_layout(Parallel_Blkcyclic& layout, int rows, int cols, const MathInt* desc)
 {
 #ifdef __MPI
     if (desc != nullptr && desc[1] >= 0 && desc[4] > 0)
     {
         const int block = desc[4];
-        const int context = desc[1];
+        const MathInt context = desc[1];
         layout.bind_descriptor(rows, cols, block, context);
         return;
     }
@@ -44,7 +44,7 @@ struct Matrix
     Parallel_Blkcyclic layout;
     std::vector<T> data;
 
-    Matrix(int rows, int cols, const int* desc)
+    Matrix(int rows, int cols, const MathInt* desc)
     {
         set_layout(layout, rows, cols, desc);
         const std::size_t storage = std::max<std::size_t>(1, layout.size());
@@ -55,7 +55,7 @@ struct Matrix
     {
         const std::size_t local_rows = layout.nrloc();
         const std::size_t local_cols = layout.ncloc();
-        const int* desc = nullptr;
+        const MathInt* desc = nullptr;
 #ifdef __MPI
         if (!layout.is_serial())
         {
@@ -136,7 +136,7 @@ double single_projected_eigenvalue(const Matrix<T>& projected)
     {
         char scope[] = "All";
         char topology[] = " ";
-        const int context = layout.ictxt();
+        const MathInt context = layout.ictxt();
         if (layout.in_this_processor(0, 0))
         {
             Cxgebs2d(context, scope, topology, 1, 1, &value, 1);
@@ -328,7 +328,7 @@ void diag_sk_cut(ModuleBase::MatrixBlock<T>& h,
     set_layout(output_layout, order, bands, h.desc);
     const std::size_t rows = output_layout.nrloc();
     const std::size_t cols = output_layout.ncloc();
-    const int* output_desc = nullptr;
+    const MathInt* output_desc = nullptr;
 #ifdef __MPI
     if (!output_layout.is_serial())
     {

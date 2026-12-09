@@ -147,7 +147,7 @@ void merge_hr_part_to_hR(
     hamilt::HContainer<std::complex<double>> *hR_tmp;
 
 #ifdef __MPI
-    int blacs_ctxt = hR->get_paraV()->para_2d().ictxt();
+    MathInt blacs_ctxt = hR->get_paraV()->para_2d().ictxt();
     std::vector<int> iat2iwt(ucell_in->nat);
     for (int iat = 0; iat < ucell_in->nat; iat++)
     {
@@ -329,7 +329,7 @@ void dm_2d_to_gint(
         const UnitCell *ucell = gint_info.get_ucell();
         std::vector<int> ijr_info = dm[0]->get_ijr_info();
 #ifdef __MPI
-        int blacs_ctxt = dm[0]->get_paraV()->para_2d().ictxt();
+        MathInt blacs_ctxt = dm[0]->get_paraV()->para_2d().ictxt();
         std::vector<int> iat2iwt(ucell->nat);
         for (int iat = 0; iat < ucell->nat; iat++)
         {

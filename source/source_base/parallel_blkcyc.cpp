@@ -8,6 +8,8 @@
 #include <cassert>
 #include <cmath>
 #include <numeric>
+#include <limits>
+#include <stdexcept>
 #include <utility>
 
 Parallel_Blkcyclic::~Parallel_Blkcyclic()
@@ -103,7 +105,7 @@ MPI_Comm Parallel_Blkcyclic::comm() const
         return MPI_COMM_NULL;
     }
 
-    int sys_ctxt = 0;
+    MathInt sys_ctxt = 0;
     Cblacs_get(ictxt_, BLACS_WHAT_SYSTEM_CONTEXT, &sys_ctxt);
     // blacs_get with "what" = 10 takes a BLACS context and returns the index
     // of the associated system context (MPI communicator) that can be used by
@@ -151,29 +153,15 @@ void Parallel_Blkcyclic::init_dist(const int nrglb,
     nb_ = nb;
 
     // number of local rows and columns
-    const int zero = 0;
-    int nrglb_arg = nrglb;
-    int ncglb_arg = ncglb;
-    int nb_arg = nb;
-    nrloc_ = numroc_(&nrglb_arg, &nb_arg, &irproc_, &zero, &nrproc_);
-    ncloc_ = numroc_(&ncglb_arg, &nb_arg, &icproc_, &zero, &ncproc_);
-    size_ = static_cast<std::size_t>(nrloc_) * static_cast<std::size_t>(ncloc_);
+    const MathInt zero = 0;
+    const MathInt rows = nrglb, cols = ncglb, block = nb;
+    nrloc_ = math_int_to_int(numroc_(&rows, &block, math_input(&irproc_), &zero, math_input(&nrproc_)));
+    ncloc_ = math_int_to_int(numroc_(&cols, &block, math_input(&icproc_), &zero, math_input(&ncproc_)));
+    size_ = static_cast<std::size_t>(nrloc_) * ncloc_;
 
-    // initialize the ScaLAPACK descriptor
-    int info = 0;
-    int lld = std::max(nrloc_, 1);
-    int desc_nb = nb_;
-    int desc_ictxt = ictxt_;
-    descinit_(desc_.data(),
-              &nrglb_arg,
-              &ncglb_arg,
-              &desc_nb,
-              &desc_nb,
-              &zero,
-              &zero,
-              &desc_ictxt,
-              &lld,
-              &info);
+    MathInt info = 0;
+    const MathInt lld = std::max(nrloc_, 1);
+    descinit_(desc_.data(), &rows, &cols, &block, &block, &zero, &zero, &ictxt_, &lld, &info);
 
     // generate the global-to-local and local-to-global index maps
     irloc2glb_.resize(nrloc_);
@@ -196,7 +184,7 @@ void Parallel_Blkcyclic::init_dist(const int nrglb,
 int Parallel_Blkcyclic::bind_descriptor(const int nrglb,
                                                         const int ncglb,
                                                         const int nb,
-                                                        const int ictxt)
+                                                        const MathInt ictxt)
 {
     // Reusing the context owned by this object must not destroy the grid or
     // drop ownership; otherwise the grid about to be reused is released.
@@ -230,7 +218,7 @@ int Parallel_Blkcyclic::init(const int nrglb,
 int Parallel_Blkcyclic::set(const int nrglb,
                                             const int ncglb,
                                             const int nb,
-                                            const int ictxt)
+                                            const MathInt ictxt)
 {
     return bind_descriptor(nrglb, ncglb, nb, ictxt);
 }

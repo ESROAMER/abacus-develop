@@ -53,20 +53,20 @@ void edm_tddft(const Parallel_Blkcyclic& layout,
     BlasConnector::copy(nloc, h_mat.p, inc, Htmp, inc);
     BlasConnector::copy(nloc, s_mat.p, inc, Sinv, inc);
 
-    std::vector<int> ipiv(nloc, 0);
-    int info = 0;
+    std::vector<MathInt> ipiv(nloc, 0);
+    MathInt info = 0;
     const int one_int = 1;
 
     ScalapackConnector::getrf(nlocal, nlocal, Sinv, one_int, one_int, layout.desc(), ipiv.data(), &info);
 
-    int lwork = -1;
-    int liwork = -1;
+    MathInt lwork = -1;
+    MathInt liwork = -1;
 
     // if lwork == -1, then the size of work is (at least) of length 1.
     std::vector<std::complex<double>> work(1, 0);
 
     // if liwork = -1, then the size of iwork is (at least) of length 1.
-    std::vector<int> iwork(1, 0);
+    std::vector<MathInt> iwork(1, 0);
 
     ScalapackConnector::getri(nlocal,
                               Sinv,
@@ -218,14 +218,14 @@ void edm_tddft(const Parallel_Blkcyclic& layout,
             Sinv(i, j) = s_mat.p[i * nlocal + j];
         }
     }
-    int INFO = 0;
+    MathInt INFO = 0;
 
-    int lwork = 3 * nlocal - 1; // tmp
+    MathInt lwork = 3 * nlocal - 1; // tmp
     std::vector<std::complex<double>> work_vec(lwork);
     std::complex<double>* work = work_vec.data();
 
-    std::vector<int> ipiv_vec(nlocal);
-    int* IPIV = ipiv_vec.data();
+    std::vector<MathInt> ipiv_vec(nlocal);
+    MathInt* IPIV = ipiv_vec.data();
 
     LapackConnector::zgetrf(nlocal, nlocal, Sinv, nlocal, IPIV, &INFO);
     LapackConnector::zgetri(nlocal, Sinv, nlocal, IPIV, work, lwork, &INFO);

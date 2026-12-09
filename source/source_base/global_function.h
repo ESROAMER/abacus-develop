@@ -184,15 +184,15 @@ inline void COPYARRAY(const T* a, T* b, const int dim);
 template <>
 inline void COPYARRAY(const std::complex<double>* a, std::complex<double>* b, const int dim)
 {
-    const int one = 1;
-    zcopy_(&dim, a, &one, b, &one);
+    const MathInt one = 1;
+    zcopy_(math_input(&dim), a, math_input(&one), b, &one);
 }
 
 template <>
 inline void COPYARRAY(const double* a, double* b, const int dim)
 {
-    const int one = 1;
-    dcopy_(&dim, a, &one, b, &one);
+    const MathInt one = 1;
+    dcopy_(math_input(&dim), a, math_input(&one), b, &one);
 }
 
 void BLOCK_HERE(const std::string& description);

@@ -445,7 +445,7 @@ namespace LR_Util
 
 #ifdef __MPI
     // for the other matrices in the commutator other than the first one
-    void setup_2d_division(Parallel_Blkcyclic& pv, int nb, int gr, int gc, const int& blacs_ctxt_in)
+    void setup_2d_division(Parallel_Blkcyclic& pv, int nb, int gr, int gc, const MathInt& blacs_ctxt_in)
     {
         ModuleBase::TITLE("LR_Util", "setup_2d_division");
         pv.set(gr, gc, nb, blacs_ctxt_in);
@@ -456,7 +456,7 @@ namespace LR_Util
     void diag_lapack<double>(const int& n, double* mat, double* eig)
     {
         ModuleBase::TITLE("LR_Util", "diag_lapack<double>");
-        int info = 0;
+        MathInt info = 0;
         char jobz = 'V', uplo = 'U';
         double work_tmp = 0.0;
         const int minus_one = -1;
@@ -473,7 +473,7 @@ namespace LR_Util
         int lwork = 2 * n;
         std::vector<std::complex<double>> work2(lwork);
         std::vector<double> rwork(3 * n - 2);
-        int info = 0;
+        MathInt info = 0;
         char jobz = 'V', uplo = 'U';
         container::lapackConnector::heev(jobz, uplo, n, mat, n, eig, work2.data(), lwork, rwork.data(), info);
         if (info) { std::cout << "ERROR: Lapack solver, info=" << info << std::endl; }
@@ -482,7 +482,7 @@ namespace LR_Util
     void diag_lapack_nh<double>(const int& n, double* mat, std::complex<double>* eig)
     {
         ModuleBase::TITLE("LR_Util", "diag_lapack_nh<double>");
-        int info = 0;
+        MathInt info = 0;
         char jobvl = 'N', jobvr = 'V';  //calculate right eigenvectors
         double work_tmp = 0.0;
         const int minus_one = -1;
@@ -504,7 +504,7 @@ namespace LR_Util
         int lwork = 2 * n;
         std::vector<std::complex<double>> work2(lwork);
         std::vector<double> rwork(3 * n - 2);
-        int info = 0;
+        MathInt info = 0;
         char jobvl = 'N', jobvr = 'V';
         const int ldvl = 1, ldvr = n;
         std::vector<std::complex<double>> vl(ldvl * n), vr(ldvr * n);
@@ -521,8 +521,8 @@ namespace LR_Util
         // copy b to x
         std::copy(b, b + n * nrhs, x);
         // 2. LU decomposition: A->LU
-        std::vector<int> ipiv(n);   // pivot indices
-        int info = 0;
+        std::vector<MathInt> ipiv(n);   // pivot indices
+        MathInt info = 0;
         container::lapackConnector::getrf(n, n, A_copy.data(), n, ipiv.data(), info);
         if (info)
         {
@@ -548,8 +548,8 @@ namespace LR_Util
         // copy b to x
         std::copy(b, b + n * nrhs, x);
         // 2. LU decomposition: A->LU
-        std::vector<int> ipiv(n);   // pivot indices, for
-        int info = 0;
+        std::vector<MathInt> ipiv(n);   // pivot indices, for
+        MathInt info = 0;
         container::lapackConnector::getrf(n, n, A_copy.data(), n, ipiv.data(), info);
         if (info)
         {

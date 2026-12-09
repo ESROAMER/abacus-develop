@@ -79,8 +79,8 @@ std::vector<Complex> lapack_solve(const std::vector<T>& a, const std::vector<T>&
 {
     std::vector<Complex> lu(a.begin(), a.end());
     std::vector<Complex> x(b.begin(), b.end());
-    std::vector<int> pivots(n);
-    int info = 0;
+    std::vector<MathInt> pivots(n);
+    MathInt info = 0;
     container::lapackConnector::getrf(n, n, lu.data(), n, pivots.data(), info);
     if (info != 0)
     {

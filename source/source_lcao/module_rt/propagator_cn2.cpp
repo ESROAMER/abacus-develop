@@ -123,9 +123,9 @@ void Propagator::compute_propagator_cn2(const int nlocal,
     // (3) Next, invert Denominator
     // What is the size of ipiv exactly? Need to check ScaLAPACK documentation!
     // But anyway, not layout_.size()
-    int* ipiv = new int[layout_.nrloc() + layout_.nb()];
+    MathInt* ipiv = new MathInt[layout_.nrloc() + layout_.nb()];
     ModuleBase::GlobalFunc::ZEROS(ipiv, layout_.nrloc() + layout_.nb());
-    int info = 0;
+    MathInt info = 0;
     // (3.1) compute ipiv
     ScalapackConnector::getrf(nlocal, nlocal, Denominator, 1, 1, layout_.desc(), ipiv, &info);
 
@@ -146,10 +146,10 @@ void Propagator::compute_propagator_cn2(const int nlocal,
         ofs_running << std::endl;
     }
 
-    int lwork = -1;
-    int liwotk = -1;
+    MathInt lwork = -1;
+    MathInt liwork = -1;
     std::vector<std::complex<double>> work(1, 0);
-    std::vector<int> iwork(1, 0);
+    std::vector<MathInt> iwork(1, 0);
     // (3.2) compute work
     ScalapackConnector::getri(nlocal,
                               Denominator,
@@ -160,12 +160,12 @@ void Propagator::compute_propagator_cn2(const int nlocal,
                               work.data(),
                               &lwork,
                               iwork.data(),
-                              &liwotk,
+                              &liwork,
                               &info);
     lwork = work[0].real();
     work.resize(lwork, 0);
-    liwotk = iwork[0];
-    iwork.resize(liwotk, 0);
+    liwork = iwork[0];
+    iwork.resize(liwork, 0);
     // (3.3) compute inverse matrix of Denominator
     ScalapackConnector::getri(nlocal,
                               Denominator,
@@ -176,7 +176,7 @@ void Propagator::compute_propagator_cn2(const int nlocal,
                               work.data(),
                               &lwork,
                               iwork.data(),
-                              &liwotk,
+                              &liwork,
                               &info);
     assert(0 == info);
 

@@ -1,6 +1,7 @@
 #ifndef ABACUS_SOURCE_LCAO_MODULE_LR_LR_GS_H
 #define ABACUS_SOURCE_LCAO_MODULE_LR_LR_GS_H
 
+#include "source_base/module_external/math_int.h"
 #include "source_basis/module_ao/parallel_orbitals.h"
 #include "source_lcao/module_lr/utils/lr_util.h"
 
@@ -108,7 +109,7 @@ template <typename T>
 ZWin<T> build_z_win(psi::Psi<T>* psi_all, const ModuleBase::matrix& eig_all, const std::vector<int>& nocc,
                     const std::vector<int>& nvirt, int nocc_max, int nbands_x, int nbasis, int nk, bool openshell,
                     const K_Vectors& kv, const Parallel_Blkcyclic& para_c, const Parallel_Orbitals& pmat,
-                    const int* desc_src, bool need, bool diagnose, std::ostream& log);
+                    const MathInt* desc_src, bool need, bool diagnose, std::ostream& log);
 
 /// Read the ground-state charge from cubes, or from a binary restart when the cubes are absent.
 void read_gs_chg(const std::string& in_dir, const Input_para& inp, int nspin, const UnitCell& ucell,

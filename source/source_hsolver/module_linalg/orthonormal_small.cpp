@@ -38,7 +38,7 @@ bool cholesky(const std::vector<Wide>& g, int n, std::vector<Wide>* c)
     *c = g;
     const char upper = 'U';
     const char nonunit = 'N';
-    int info = 0;
+    MathInt info = 0;
     ct::lapackConnector::potrf(upper, n, c->data(), n, info);
     if (info == 0)
     {
@@ -67,8 +67,8 @@ bool lowdin(const std::vector<Wide>& g, int n, std::vector<Wide>* c)
     const int liwork = std::max(1, 3 + 5 * n);
     std::vector<Wide> work(lwork);
     std::vector<double> rwork(lrwork);
-    std::vector<int> iwork(liwork);
-    int info = 0;
+    std::vector<MathInt> iwork(liwork);
+    MathInt info = 0;
     ct::lapackConnector::heevd(vectors,
                                upper,
                                n,

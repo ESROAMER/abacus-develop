@@ -24,9 +24,9 @@ void BlasConnector::set_dsp_cluster_id(int id)
 
 // C = a * A.? * B.? + b * C
 // Row-Major part
-void BlasConnector::gemm(const char transa, const char transb, const int m, const int n, const int k,
-    const float alpha, const float *a, const int lda, const float *b, const int ldb,
-    const float beta, float *c, const int ldc, base_device::AbacusDevice_t device_type)
+void BlasConnector::gemm(const char transa, const char transb, const MathInt m, const MathInt n, const MathInt k,
+    const float alpha, const float *a, const MathInt lda, const float *b, const MathInt ldb,
+    const float beta, float *c, const MathInt ldc, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         sgemm_(&transb, &transa, &n, &m, &k,
@@ -52,17 +52,17 @@ void BlasConnector::gemm(const char transa, const char transb, const int m, cons
 
 void BlasConnector::gemm(const char transa,
                          const char transb,
-                         const int m,
-                         const int n,
-                         const int k,
+                         const MathInt m,
+                         const MathInt n,
+                         const MathInt k,
                          const double alpha,
                          const double* a,
-                         const int lda,
+                         const MathInt lda,
                          const double* b,
-                         const int ldb,
+                         const MathInt ldb,
                          const double beta,
                          double* c,
-                         const int ldc,
+                         const MathInt ldc,
                          base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice)
@@ -88,17 +88,17 @@ void BlasConnector::gemm(const char transa,
 
 void BlasConnector::gemm(const char transa,
                          const char transb,
-                         const int m,
-                         const int n,
-                         const int k,
+                         const MathInt m,
+                         const MathInt n,
+                         const MathInt k,
                          const std::complex<float> alpha,
                          const std::complex<float>* a,
-                         const int lda,
+                         const MathInt lda,
                          const std::complex<float>* b,
-                         const int ldb,
+                         const MathInt ldb,
                          const std::complex<float> beta,
                          std::complex<float>* c,
-                         const int ldc,
+                         const MathInt ldc,
                          base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice)
@@ -126,17 +126,17 @@ void BlasConnector::gemm(const char transa,
 
 void BlasConnector::gemm(const char transa,
                          const char transb,
-                         const int m,
-                         const int n,
-                         const int k,
+                         const MathInt m,
+                         const MathInt n,
+                         const MathInt k,
                          const std::complex<double> alpha,
                          const std::complex<double>* a,
-                         const int lda,
+                         const MathInt lda,
                          const std::complex<double>* b,
-                         const int ldb,
+                         const MathInt ldb,
                          const std::complex<double> beta,
                          std::complex<double>* c,
-                         const int ldc,
+                         const MathInt ldc,
                          base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice)
@@ -163,9 +163,9 @@ void BlasConnector::gemm(const char transa,
 }
 
 // Col-Major part
-void BlasConnector::gemm_cm(const char transa, const char transb, const int m, const int n, const int k,
-    const float alpha, const float *a, const int lda, const float *b, const int ldb,
-    const float beta, float *c, const int ldc, base_device::AbacusDevice_t device_type)
+void BlasConnector::gemm_cm(const char transa, const char transb, const MathInt m, const MathInt n, const MathInt k,
+    const float alpha, const float *a, const MathInt lda, const float *b, const MathInt ldb,
+    const float beta, float *c, const MathInt ldc, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         sgemm_(&transa, &transb, &m, &n, &k,
@@ -193,17 +193,17 @@ void BlasConnector::gemm_cm(const char transa, const char transb, const int m, c
 
 void BlasConnector::gemm_cm(const char transa,
                             const char transb,
-                            const int m,
-                            const int n,
-                            const int k,
+                            const MathInt m,
+                            const MathInt n,
+                            const MathInt k,
                             const double alpha,
                             const double* a,
-                            const int lda,
+                            const MathInt lda,
                             const double* b,
-                            const int ldb,
+                            const MathInt ldb,
                             const double beta,
                             double* c,
-                            const int ldc,
+                            const MathInt ldc,
                             base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice)
@@ -232,17 +232,17 @@ void BlasConnector::gemm_cm(const char transa,
 
 void BlasConnector::gemm_cm(const char transa,
                             const char transb,
-                            const int m,
-                            const int n,
-                            const int k,
+                            const MathInt m,
+                            const MathInt n,
+                            const MathInt k,
                             const std::complex<float> alpha,
                             const std::complex<float>* a,
-                            const int lda,
+                            const MathInt lda,
                             const std::complex<float>* b,
-                            const int ldb,
+                            const MathInt ldb,
                             const std::complex<float> beta,
                             std::complex<float>* c,
-                            const int ldc,
+                            const MathInt ldc,
                             base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice)
@@ -271,17 +271,17 @@ void BlasConnector::gemm_cm(const char transa,
 
 void BlasConnector::gemm_cm(const char transa,
                             const char transb,
-                            const int m,
-                            const int n,
-                            const int k,
+                            const MathInt m,
+                            const MathInt n,
+                            const MathInt k,
                             const std::complex<double> alpha,
                             const std::complex<double>* a,
-                            const int lda,
+                            const MathInt lda,
                             const std::complex<double>* b,
-                            const int ldb,
+                            const MathInt ldb,
                             const std::complex<double> beta,
                             std::complex<double>* c,
-                            const int ldc,
+                            const MathInt ldc,
                             base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice)
@@ -310,9 +310,9 @@ void BlasConnector::gemm_cm(const char transa,
 
 // Symm and Hemm part. Only col-major is supported.
 
-void BlasConnector::symm_cm(const char side, const char uplo, const int m, const int n,
-    const float alpha, const float *a, const int lda, const float *b, const int ldb,
-    const float beta, float *c, const int ldc, base_device::AbacusDevice_t device_type)
+void BlasConnector::symm_cm(const char side, const char uplo, const MathInt m, const MathInt n,
+    const float alpha, const float *a, const MathInt lda, const float *b, const MathInt ldb,
+    const float beta, float *c, const MathInt ldc, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         ssymm_(&side, &uplo, &m, &n,
@@ -331,9 +331,9 @@ void BlasConnector::symm_cm(const char side, const char uplo, const int m, const
     }
 }
 
-void BlasConnector::symm_cm(const char side, const char uplo, const int m, const int n,
-    const double alpha, const double *a, const int lda, const double *b, const int ldb,
-    const double beta, double *c, const int ldc, base_device::AbacusDevice_t device_type)
+void BlasConnector::symm_cm(const char side, const char uplo, const MathInt m, const MathInt n,
+    const double alpha, const double *a, const MathInt lda, const double *b, const MathInt ldb,
+    const double beta, double *c, const MathInt ldc, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         dsymm_(&side, &uplo, &m, &n,
@@ -352,9 +352,9 @@ void BlasConnector::symm_cm(const char side, const char uplo, const int m, const
     }
 }
 
-void BlasConnector::symm_cm(const char side, const char uplo, const int m, const int n,
-    const std::complex<float> alpha, const std::complex<float> *a, const int lda, const std::complex<float> *b, const int ldb,
-    const std::complex<float> beta, std::complex<float> *c, const int ldc, base_device::AbacusDevice_t device_type)
+void BlasConnector::symm_cm(const char side, const char uplo, const MathInt m, const MathInt n,
+    const std::complex<float> alpha, const std::complex<float> *a, const MathInt lda, const std::complex<float> *b, const MathInt ldb,
+    const std::complex<float> beta, std::complex<float> *c, const MathInt ldc, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         csymm_(&side, &uplo, &m, &n,
@@ -378,9 +378,9 @@ void BlasConnector::symm_cm(const char side, const char uplo, const int m, const
     }
 }
 
-void BlasConnector::symm_cm(const char side, const char uplo, const int m, const int n,
-    const std::complex<double> alpha, const std::complex<double> *a, const int lda, const std::complex<double> *b, const int ldb,
-    const std::complex<double> beta, std::complex<double> *c, const int ldc, base_device::AbacusDevice_t device_type)
+void BlasConnector::symm_cm(const char side, const char uplo, const MathInt m, const MathInt n,
+    const std::complex<double> alpha, const std::complex<double> *a, const MathInt lda, const std::complex<double> *b, const MathInt ldb,
+    const std::complex<double> beta, std::complex<double> *c, const MathInt ldc, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         zsymm_(&side, &uplo, &m, &n,
@@ -404,23 +404,23 @@ void BlasConnector::symm_cm(const char side, const char uplo, const int m, const
     }
 }
 
-void BlasConnector::hemm_cm(const char side, const char uplo, const int m, const int n,
-    const float alpha, const float *a, const int lda, const float *b, const int ldb,
-    const float beta, float *c, const int ldc, base_device::AbacusDevice_t device_type)
+void BlasConnector::hemm_cm(const char side, const char uplo, const MathInt m, const MathInt n,
+    const float alpha, const float *a, const MathInt lda, const float *b, const MathInt ldb,
+    const float beta, float *c, const MathInt ldc, base_device::AbacusDevice_t device_type)
 {
     symm_cm(side, uplo, m, n, alpha, a, lda, b, ldb, beta, c, ldc, device_type);
 }
 
-void BlasConnector::hemm_cm(const char side, const char uplo, const int m, const int n,
-    const double alpha, const double *a, const int lda, const double *b, const int ldb,
-    const double beta, double *c, const int ldc, base_device::AbacusDevice_t device_type)
+void BlasConnector::hemm_cm(const char side, const char uplo, const MathInt m, const MathInt n,
+    const double alpha, const double *a, const MathInt lda, const double *b, const MathInt ldb,
+    const double beta, double *c, const MathInt ldc, base_device::AbacusDevice_t device_type)
 {
     symm_cm(side, uplo, m, n, alpha, a, lda, b, ldb, beta, c, ldc, device_type);
 }
 
-void BlasConnector::hemm_cm(char side, char uplo, int m, int n,
-    std::complex<float> alpha, std::complex<float> *a, int lda, std::complex<float> *b, int ldb,
-    std::complex<float> beta, std::complex<float> *c, int ldc, base_device::AbacusDevice_t device_type)
+void BlasConnector::hemm_cm(char side, char uplo, MathInt m, MathInt n,
+    std::complex<float> alpha, std::complex<float> *a, MathInt lda, std::complex<float> *b, MathInt ldb,
+    std::complex<float> beta, std::complex<float> *c, MathInt ldc, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         chemm_(&side, &uplo, &m, &n,
@@ -444,9 +444,9 @@ void BlasConnector::hemm_cm(char side, char uplo, int m, int n,
     }
 }
 
-void BlasConnector::hemm_cm(char side, char uplo, int m, int n,
-    std::complex<double> alpha, std::complex<double> *a, int lda, std::complex<double> *b, int ldb,
-    std::complex<double> beta, std::complex<double> *c, int ldc, base_device::AbacusDevice_t device_type)
+void BlasConnector::hemm_cm(char side, char uplo, MathInt m, MathInt n,
+    std::complex<double> alpha, std::complex<double> *a, MathInt lda, std::complex<double> *b, MathInt ldb,
+    std::complex<double> beta, std::complex<double> *c, MathInt ldc, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         zhemm_(&side, &uplo, &m, &n,
@@ -470,9 +470,9 @@ void BlasConnector::hemm_cm(char side, char uplo, int m, int n,
     }
 }
 
-void BlasConnector::gemv(const char trans, const int m, const int n,
-    const float alpha, const float* A, const int lda, const float* X, const int incx,
-    const float beta, float* Y, const int incy, base_device::AbacusDevice_t device_type)
+void BlasConnector::gemv(const char trans, const MathInt m, const MathInt n,
+    const float alpha, const float* A, const MathInt lda, const float* X, const MathInt incx,
+    const float beta, float* Y, const MathInt incy, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         sgemv_(&trans, &m, &n, &alpha, A, &lda, X, &incx, &beta, Y, &incy);
@@ -504,9 +504,9 @@ void BlasConnector::gemv(const char trans, const int m, const int n,
     }
 }
 
-void BlasConnector::gemv(const char trans, const int m, const int n,
-    const double alpha, const double* A, const int lda, const double* X, const int incx,
-    const double beta, double* Y, const int incy, base_device::AbacusDevice_t device_type)
+void BlasConnector::gemv(const char trans, const MathInt m, const MathInt n,
+    const double alpha, const double* A, const MathInt lda, const double* X, const MathInt incx,
+    const double beta, double* Y, const MathInt incy, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         dgemv_(&trans, &m, &n, &alpha, A, &lda, X, &incx, &beta, Y, &incy);
@@ -538,9 +538,9 @@ void BlasConnector::gemv(const char trans, const int m, const int n,
     }
 }
 
-void BlasConnector::gemv(const char trans, const int m, const int n,
-    const std::complex<float> alpha, const std::complex<float> *A, const int lda, const std::complex<float> *X, const int incx,
-    const std::complex<float> beta, std::complex<float> *Y, const int incy, base_device::AbacusDevice_t device_type)
+void BlasConnector::gemv(const char trans, const MathInt m, const MathInt n,
+    const std::complex<float> alpha, const std::complex<float> *A, const MathInt lda, const std::complex<float> *X, const MathInt incx,
+    const std::complex<float> beta, std::complex<float> *Y, const MathInt incy, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         cgemv_(&trans, &m, &n, &alpha, A, &lda, X, &incx, &beta, Y, &incy);
@@ -574,9 +574,9 @@ void BlasConnector::gemv(const char trans, const int m, const int n,
     }
 }
 
-void BlasConnector::gemv(const char trans, const int m, const int n,
-    const std::complex<double> alpha, const std::complex<double> *A, const int lda, const std::complex<double> *X, const int incx,
-    const std::complex<double> beta, std::complex<double> *Y, const int incy, base_device::AbacusDevice_t device_type)
+void BlasConnector::gemv(const char trans, const MathInt m, const MathInt n,
+    const std::complex<double> alpha, const std::complex<double> *A, const MathInt lda, const std::complex<double> *X, const MathInt incx,
+    const std::complex<double> beta, std::complex<double> *Y, const MathInt incy, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         zgemv_(&trans, &m, &n, &alpha, A, &lda, X, &incx, &beta, Y, &incy);

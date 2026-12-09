@@ -8,9 +8,9 @@
 #include <cstdlib>
 TEST(blas_connector, sscal_) {
     typedef float T;
-    const int size = 8;
+    const MathInt size = 8;
     const T scale = 2;
-    const int incx = 1;
+    const MathInt incx = 1;
     std::array<T, size> result, answer;
     std::generate(result.begin(), result.end(),
                   []() { return std::rand() / T(RAND_MAX); });
@@ -23,9 +23,9 @@ TEST(blas_connector, sscal_) {
 
 TEST(blas_connector, dscal_) {
     typedef double T;
-    const int size = 8;
+    const MathInt size = 8;
     const T scale = 2;
-    const int incx = 1;
+    const MathInt incx = 1;
     std::array<T, size> result, answer;
     std::generate(result.begin(), result.end(),
                   []() { return std::rand() / T(RAND_MAX); });
@@ -38,9 +38,9 @@ TEST(blas_connector, dscal_) {
 
 TEST(blas_connector, cscal_) {
     typedef std::complex<float> T;
-    const int size = 8;
+    const MathInt size = 8;
     const T scale = {2, 3};
-    const int incx = 1;
+    const MathInt incx = 1;
     std::array<T, size> result, answer;
     std::generate(result.begin(), result.end(), []() {
         return T{static_cast<float>(std::rand() / float(RAND_MAX)),
@@ -57,9 +57,9 @@ TEST(blas_connector, cscal_) {
 
 TEST(blas_connector, zscal_) {
     typedef std::complex<double> T;
-    const int size = 8;
+    const MathInt size = 8;
     const T scale = {2, 3};
-    const int incx = 1;
+    const MathInt incx = 1;
     std::array<T, size> result, answer;
     std::generate(result.begin(), result.end(), []() {
         return T{static_cast<double>(std::rand() / double(RAND_MAX)),
@@ -123,10 +123,10 @@ TEST(blas_connector, ScalGpu) {
 
 TEST(blas_connector, daxpy_) {
     typedef double T;
-    const int size = 8;
+    const MathInt size = 8;
     const T scale = 2;
-    const int incx = 1;
-    const int incy = 1;
+    const MathInt incx = 1;
+    const MathInt incy = 1;
     std::array<T, size> x_const, result, answer;
     std::generate(x_const.begin(), x_const.end(),
                   []() { return std::rand() / double(RAND_MAX); });
@@ -141,10 +141,10 @@ TEST(blas_connector, daxpy_) {
 
 TEST(blas_connector, zaxpy_) {
     typedef std::complex<double> T;
-    const int size = 8;
+    const MathInt size = 8;
     const T scale = {2, 3};
-    const int incx = 1;
-    const int incy = 1;
+    const MathInt incx = 1;
+    const MathInt incy = 1;
     std::array<T, size> x_const, result, answer;
     std::generate(x_const.begin(), x_const.end(), []() {
         return T{static_cast<double>(std::rand() / double(RAND_MAX)),
@@ -226,9 +226,9 @@ TEST(blas_connector, AxpyGpu) {
 
 TEST(blas_connector, dcopy_) {
     typedef double T;
-    int const size = 8;
-    int const incx = 1;
-    int const incy = 1;
+    const MathInt size = 8;
+    const MathInt incx = 1;
+    const MathInt incy = 1;
     std::array<T, size> x_const, result, answer;
     std::generate(x_const.begin(), x_const.end(),
                   []() { return std::rand() / double(RAND_MAX); });
@@ -241,9 +241,9 @@ TEST(blas_connector, dcopy_) {
 
 TEST(blas_connector, zcopy_) {
     typedef std::complex<double> T;
-    int const size = 8;
-    int const incx = 1;
-    int const incy = 1;
+    const MathInt size = 8;
+    const MathInt incx = 1;
+    const MathInt incy = 1;
     std::array<T, size> x_const, result, answer;
     std::generate(x_const.begin(), x_const.end(), []() {
         return T{static_cast<double>(std::rand() / double(RAND_MAX)),
@@ -280,13 +280,13 @@ TEST(blas_connector, dgemv_) {
     typedef double T;
     const char transa_m = 'N';
     const char transa_n = 'T';
-    const int size_m = 3;
-    const int size_n = 4;
+    const MathInt size_m = 3;
+    const MathInt size_n = 4;
     const T alpha_const = 2;
     const T beta_const = 3;
-    const int lda = size_m;
-    const int incx = 1;
-    const int incy = 1;
+    const MathInt lda = size_m;
+    const MathInt incx = 1;
+    const MathInt incy = 1;
     std::array<T, size_m> x_const_m, result_m, answer_m, c_dot_m{};
     std::array<T, size_n> x_const_n, result_n, answer_n, c_dot_n{};
     std::generate(x_const_n.begin(), x_const_n.end(),
@@ -329,13 +329,13 @@ TEST(blas_connector, zgemv_) {
     const char transa_m = 'N';
     const char transa_n = 'T';
     const char transa_h = 'C';
-    const int size_m = 3;
-    const int size_n = 4;
+    const MathInt size_m = 3;
+    const MathInt size_n = 4;
     const T alpha_const = {2, 3};
     const T beta_const = {3, 4};
-    const int lda = 5;
-    const int incx = 1;
-    const int incy = 1;
+    const MathInt lda = 5;
+    const MathInt incx = 1;
+    const MathInt incy = 1;
     std::array<T, size_m> x_const_m, x_const_c, result_m, answer_m, c_dot_m{};
     std::array<T, size_n> x_const_n, result_n, result_c, answer_n, answer_c,
         c_dot_n{}, c_dot_c{};
@@ -483,14 +483,14 @@ TEST(blas_connector, dgemm_) {
     typedef double T;
     const char transa_m = 'N';
     const char transb_m = 'N';
-    const int size_m = 3;
-    const int size_n = 4;
-    const int size_k = 5;
+    const MathInt size_m = 3;
+    const MathInt size_n = 4;
+    const MathInt size_k = 5;
     const T alpha_const = 2;
     const T beta_const = 3;
-    const int lda = 6;
-    const int ldb = 5;
-    const int ldc = 4;
+    const MathInt lda = 6;
+    const MathInt ldb = 5;
+    const MathInt ldc = 4;
     std::array<T, size_k * lda> a_const;
     std::array<T, size_n * ldb> b_const;
     std::array<T, size_n * ldc> c_dot{}, answer, result;
@@ -524,14 +524,14 @@ TEST(blas_connector, zgemm_) {
     typedef std::complex<double> T;
     const char transa_m = 'N';
     const char transb_m = 'N';
-    const int size_m = 3;
-    const int size_n = 4;
-    const int size_k = 5;
+    const MathInt size_m = 3;
+    const MathInt size_n = 4;
+    const MathInt size_k = 5;
     const T alpha_const = {2, 3};
     const T beta_const = {3, 4};
-    const int lda = 6;
-    const int ldb = 5;
-    const int ldc = 4;
+    const MathInt lda = 6;
+    const MathInt ldb = 5;
+    const MathInt ldc = 4;
     std::array<T, size_k * lda> a_const;
     std::array<T, size_n * ldb> b_const;
     std::array<T, size_n * ldc> c_dot{}, answer, result;

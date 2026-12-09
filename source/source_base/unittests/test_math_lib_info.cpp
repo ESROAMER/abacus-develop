@@ -17,12 +17,12 @@ TEST(MathLibInfoTest, DelegatesBlasOperations)
     const std::complex<double> b(4.0, 0.0);
     std::complex<double> c(0.0, 0.0);
 
-    zgemm_(&no_transpose, &no_transpose, &one, &one, &one, &alpha, &a, &one, &b, &one, &beta, &c, &one);
+    zgemm_(&no_transpose, &no_transpose, math_input(&one), math_input(&one), math_input(&one), &alpha, &a, math_input(&one), &b, math_input(&one), &beta, &c, math_input(&one));
     EXPECT_EQ(c, std::complex<double>(24.0, 0.0));
 
     const std::complex<double> x[2] = {{1.0, 1.0}, {2.0, -1.0}};
     std::complex<double> y[2] = {{0.0, 0.0}, {1.0, 1.0}};
-    zaxpy_(&two, &alpha, x, &one, y, &one);
+    zaxpy_(math_input(&two), &alpha, x, math_input(&one), y, math_input(&one));
     EXPECT_EQ(y[0], std::complex<double>(2.0, 2.0));
     EXPECT_EQ(y[1], std::complex<double>(5.0, -1.0));
 }
@@ -40,35 +40,35 @@ TEST(MathLibInfoTest, DelegatesGeneralizedEigenproblem)
     const int workspace_size = 4;
     std::complex<double> a[1] = {{4.0, 0.0}};
     std::complex<double> b[1] = {{2.0, 0.0}};
-    int eigenvalue_count = 0;
+    MathInt eigenvalue_count = 0;
     double eigenvalue[1] = {0.0};
     std::complex<double> eigenvector[1] = {{0.0, 0.0}};
     std::complex<double> workspace[workspace_size];
     double real_workspace[7] = {0.0};
-    int integer_workspace[5] = {0};
-    int failed_indices[1] = {0};
-    int info = -1;
+    MathInt integer_workspace[5] = {0};
+    MathInt failed_indices[1] = {0};
+    MathInt info = -1;
 
-    zhegvx_(&problem_type,
+    zhegvx_(math_input(&problem_type),
             &eigenvectors,
             &all_eigenvalues,
             &upper_triangle,
-            &one,
+            math_input(&one),
             a,
-            &one,
+            math_input(&one),
             b,
-            &one,
+            math_input(&one),
             &lower_bound,
             &upper_bound,
-            &one,
-            &one,
+            math_input(&one),
+            math_input(&one),
             &absolute_tolerance,
             &eigenvalue_count,
             eigenvalue,
             eigenvector,
-            &one,
+            math_input(&one),
             workspace,
-            &workspace_size,
+            math_input(&workspace_size),
             real_workspace,
             integer_workspace,
             failed_indices,

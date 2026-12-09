@@ -208,7 +208,7 @@ int DFPT_NSCF::lowest_eigpairs(
         std::vector<double> theta(m, 0.0);
         std::vector<std::complex<double>> work(2 * m + 10);
         std::vector<double> rwork(3 * m + 10);
-        int info = 0;
+        MathInt info = 0;
         LapackConnector::zheev(
             'V', 'U', m, mat, m, theta.data(), work.data(), static_cast<int>(work.size()), rwork.data(), &info);
         if (info != 0)
@@ -396,7 +396,7 @@ int DFPT_NSCF::lowest_eigpairs(
         std::vector<double> theta(m, 0.0);
         std::vector<std::complex<double>> work(2 * m + 10);
         std::vector<double> rwork(3 * m + 10);
-        int info = 0;
+        MathInt info = 0;
         LapackConnector::zheev(
             'V', 'U', m, mat, m, theta.data(), work.data(), static_cast<int>(work.size()), rwork.data(), &info);
         if (info != 0)

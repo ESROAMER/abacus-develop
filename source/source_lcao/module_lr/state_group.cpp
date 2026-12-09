@@ -95,7 +95,7 @@ GroupMatch match_state_group(const std::vector<std::complex<double>>& overlap,
     std::vector<double> real_work(real_work_size);
     const char job = 'N';
     const char triangle = 'U';
-    int info = 0;
+    MathInt info = 0;
     container::lapackConnector::heev(job,
         triangle,
         rank,

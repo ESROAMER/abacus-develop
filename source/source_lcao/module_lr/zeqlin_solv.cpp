@@ -43,8 +43,8 @@ namespace LR
         assert(pA.ictxt() == pB.ictxt());
         assert(pA.nb() == pB.nb());
         // p?gesv needs LOCr(M_A) + MB_A pivot entries
-        std::vector<int> ipiv(pA.nrloc() + pA.nb());
-        int info = 0;
+        std::vector<MathInt> ipiv(pA.nrloc() + pA.nb());
+        MathInt info = 0;
         ScalapackConnector::gesv(n, nrhs, A, 1, 1, pA.desc(), ipiv.data(), B, 1, 1, pB.desc(), &info);
         if (info != 0)
         {
@@ -70,9 +70,9 @@ namespace LR
 
         // A = U^H U, U in the upper triangle. p?potrf's INFO is global output, so a
         // non-positive-definite A is reported identically on every rank.
-        int desc_a[9];
+        MathInt desc_a[9];
         std::copy(pA.desc(), pA.desc() + 9, desc_a);
-        int info = ScalapackConnector::potrf('U', n, A, desc_a);
+        MathInt info = ScalapackConnector::potrf('U', n, A, desc_a);
         if (info != 0)
         {
             std::string message = "scalapack_cholesky_linear_solver: p?potrf failed, info="

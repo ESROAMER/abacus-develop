@@ -102,7 +102,7 @@ if(BUILD_TESTING)
   addtest(
     TARGET MODULE_BASE_parallel_blkcyc
     LIBS parameter base device container
-    SOURCES test/test_parallel_blkcyc.cpp)
+    SOURCES unittests/test_parallel_blkcyc.cpp)
   addtest(
     TARGET MODULE_BASE_basis_flattened_indexing
     LIBS parameter

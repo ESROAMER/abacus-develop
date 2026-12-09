@@ -102,20 +102,21 @@ void solve_generalized_reference(int bands,
     std::vector<Complex> s_work = s_in;
     evals.assign(bands, 0.0);
 
-    const int itype = 1;
+    const MathInt n = bands;
+    const MathInt itype = 1;
     const char jobz = 'V';
     const char uplo = 'U';
-    const int lwork_query = -1;
+    const MathInt lwork_query = -1;
     Complex work_query(0.0, 0.0);
     std::vector<double> rwork(std::max(1, 3 * bands - 2), 0.0);
-    int info = 0;
-    zhegv_(&itype, &jobz, &uplo, &bands, evecs.data(), &bands, s_work.data(), &bands,
+    MathInt info = 0;
+    zhegv_(&itype, &jobz, &uplo, &n, evecs.data(), &n, s_work.data(), &n,
            evals.data(), &work_query, &lwork_query, rwork.data(), &info);
     ASSERT_EQ(info, 0);
 
-    const int lwork = std::max(1, static_cast<int>(work_query.real()));
+    const MathInt lwork = std::max<MathInt>(1, static_cast<MathInt>(work_query.real()));
     std::vector<Complex> work(lwork, Complex(0.0, 0.0));
-    zhegv_(&itype, &jobz, &uplo, &bands, evecs.data(), &bands, s_work.data(), &bands,
+    zhegv_(&itype, &jobz, &uplo, &n, evecs.data(), &n, s_work.data(), &n,
            evals.data(), work.data(), &lwork, rwork.data(), &info);
     ASSERT_EQ(info, 0);
 }

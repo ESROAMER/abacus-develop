@@ -55,8 +55,8 @@ void cal_foverlap_rt(ModuleBase::matrix& foverlap,
         BlasConnector::copy(nloc, h_mat.p, inc, Htmp.data(), inc);
         BlasConnector::copy(nloc, s_mat.p, inc, Sinv.data(), inc);
 
-        std::vector<int> ipiv(nloc, 0);
-        int info = 0;
+        std::vector<MathInt> ipiv(nloc, 0);
+        MathInt info = 0;
         const int one_int = 1;
         const std::complex<double> one_complex = {1.0, 0.0};
         const std::complex<double> two_complex = {2.0, 0.0};
@@ -65,14 +65,14 @@ void cal_foverlap_rt(ModuleBase::matrix& foverlap,
 
         ScalapackConnector::getrf(nlocal, nlocal, Sinv.data(), one_int, one_int, layout.desc(), ipiv.data(), &info);
 
-        int lwork = -1;
-        int liwork = -1;
+        MathInt lwork = -1;
+        MathInt liwork = -1;
 
         // if lwork == -1, then the size of work is (at least) of length 1.
         std::vector<std::complex<double>> work(1, 0);
 
         // if liwork = -1, then the size of iwork is (at least) of length 1.
-        std::vector<int> iwork(1, 0);
+        std::vector<MathInt> iwork(1, 0);
 
         ScalapackConnector::getri(nlocal,
                                   Sinv.data(),

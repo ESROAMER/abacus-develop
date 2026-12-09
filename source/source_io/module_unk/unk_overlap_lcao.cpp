@@ -604,8 +604,8 @@ std::complex<double> unkOverlap_lcao::det_berryphase(const UnitCell& ucell,
 
     assert(para_orb.para_2d().nrloc()>0);
 
-    int* ipiv = new int[para_orb.para_2d().nrloc()];
-    int info = 0;
+    MathInt* ipiv = new MathInt[para_orb.para_2d().nrloc()];
+    MathInt info = 0;
     ScalapackConnector::getrf(occBands, occBands, out_matrix, one, one, para_orb.para_2d().desc(), ipiv, &info);
 
     for (int i = 0; i < occBands; i++) // global

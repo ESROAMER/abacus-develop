@@ -214,7 +214,7 @@ void Parallel_Orbitals::set_wfc_and_mo_layouts(const int& nbasis, const int& nmo
            && this->para_2d_.ncproc() > 0);
 #endif
     const int block_size = this->para_2d_.nb();
-    const int blacs_context = this->para_2d_.ictxt();
+    const MathInt blacs_context = this->para_2d_.ictxt();
 
     this->wfc_layout_.set(nbasis, nmo, block_size, blacs_context);
     this->mo_repr_layout_.set(nmo, nmo, block_size, blacs_context);

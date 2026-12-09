@@ -65,8 +65,8 @@ void solve_propagation(const Parallel_Blkcyclic& matrix_layout,
                         1,
                         wfc_layout.desc());
     //get ipiv
-    int* ipiv = new int[matrix_layout.size()];
-    int info = 0;
+    MathInt* ipiv = new MathInt[matrix_layout.size()];
+    MathInt info = 0;
     // (4) solve Ac=b
     ScalapackConnector::gesv(nlocal, nband, operator_A, 1, 1, matrix_layout.desc(), ipiv, tmp_b, 1, 1, wfc_layout.desc(), &info);
 
@@ -140,8 +140,8 @@ void solve_propagation(const Parallel_Blkcyclic& matrix_layout,
                              wfc_layout.desc());
 
     // get ipiv
-    int* ipiv = new int[matrix_layout.size()];
-    int info = 0;
+    MathInt* ipiv = new MathInt[matrix_layout.size()];
+    MathInt info = 0;
 
     // (4) solve Ac=b
     ScalapackConnector::gesv(nlocal, nband, operator_A, 1, 1, matrix_layout.desc(), ipiv, tmp_b, 1, 1, wfc_layout.desc(), &info);

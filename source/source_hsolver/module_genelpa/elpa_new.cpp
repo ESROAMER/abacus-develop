@@ -3,10 +3,7 @@
 #include "elpa_runtime_check.h"
 
 #include "elpa_solver.h"
-extern "C"
-{
 #include "cblacs.h"
-}
 #include "utils.h"
 #include <cfloat>
 #include <complex>
@@ -30,7 +27,7 @@ ELPA_Solver::ELPA_Solver(const bool isReal,
                          const int nev,
                          const int narows,
                          const int nacols,
-                         const int* desc,
+                         const MathInt* desc,
                          const bool reuse_handle_0)
 {
     this->isReal = isReal;
@@ -116,7 +113,7 @@ ELPA_Solver::ELPA_Solver(const bool isReal,
                          const int nev,
                          const int narows,
                          const int nacols,
-                         const int* desc,
+                         const MathInt* desc,
                          const int* otherParameter)
 {
     this->isReal = isReal;

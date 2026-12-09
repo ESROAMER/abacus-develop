@@ -198,10 +198,10 @@ std::vector<T> mo_overlap_dist(const std::vector<T>& old_coefficients,
     // GEMR2D's legacy wrapper is non-const but only reads these sources.
     T* const old_source = const_cast<T*>(old_data);
     T* const new_source = const_cast<T*>(new_data);
-    int* const source_desc = const_cast<int*>(pc.desc());
+    MathInt* const source_desc = const_cast<MathInt*>(pc.desc());
     Cpxgemr2d(naos, bands, new_source, first, source_column, source_desc,
         coefficient_block.data(), first, first,
-        const_cast<int*>(coefficients.desc()), pc.ictxt());
+        const_cast<MathInt*>(coefficients.desc()), pc.ictxt());
     // Empty local blocks join all redistribution and PBLAS calls.
     ScalapackConnector::gemm('N', 'N', naos, bands, naos, one,
         ao_data, first, first, ps.desc(), coefficient_block.data(), first, first, coefficients.desc(),
@@ -209,7 +209,7 @@ std::vector<T> mo_overlap_dist(const std::vector<T>& old_coefficients,
     // Reuse the coefficient buffer once S*C_current has been evaluated.
     Cpxgemr2d(naos, bands, old_source, first, source_column, source_desc,
         coefficient_block.data(), first, first,
-        const_cast<int*>(coefficients.desc()), pc.ictxt());
+        const_cast<MathInt*>(coefficients.desc()), pc.ictxt());
     ScalapackConnector::gemm(adjoint, 'N', bands, bands, naos, one,
         coefficient_block.data(), first, first, coefficients.desc(),
         intermediate.data(), first, first, coefficients.desc(),

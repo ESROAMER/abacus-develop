@@ -2,7 +2,26 @@ abacus_disable_feature_definitions(__MPI)
 abacus_copy_test_files(support data)
 
 # Retain the existing MPI-build scope of unrelated unit-test targets.
+set(_math_integer_tests test_math_integer.cpp)
 if(ENABLE_MPI)
+  list(APPEND _math_integer_tests ../test/mpi_test_main.cpp)
+endif()
+addtest(
+  TARGET MODULE_BASE_math_integer
+  LIBS base device parameter
+  KEEP_FEATURE_DEFINITIONS __MPI
+  SOURCES ${_math_integer_tests})
+
+if(ENABLE_MPI)
+  add_test(
+    NAME MODULE_BASE_math_integer_mpi
+    COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 4 ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:MODULE_BASE_math_integer> ${MPIEXEC_POSTFLAGS}
+      --gtest_filter=MathInteger.RedistributesOnlyTheSelectedIntegerSubmatrix)
+  set_tests_properties(MODULE_BASE_math_integer_mpi PROPERTIES PROCESSORS 4
+                                                               TIMEOUT 90)
+
   addtest(
     TARGET MODULE_BASE_csr_reader
     LIBS parameter base device

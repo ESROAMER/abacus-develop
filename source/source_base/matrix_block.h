@@ -1,6 +1,7 @@
 #ifndef MODULE_BASE_MATRIX_BLOCK_H
 #define MODULE_BASE_MATRIX_BLOCK_H
 
+#include "source_base/module_external/math_int.h"
 #include <cstddef>
 
 namespace ModuleBase
@@ -25,7 +26,7 @@ template <typename T> struct MatrixBlock
     T* p;
     size_t row;
     size_t col;
-    const int* desc;
+    const MathInt* desc;
 };
 
 } // namespace ModuleBase

@@ -8,6 +8,7 @@
 #ifndef DIAGO_SCALAPACK_H
 #define DIAGO_SCALAPACK_H
 
+#include "source_base/module_external/math_int.h"
 #include <complex>
 #include <utility>
 #include <vector>
@@ -41,14 +42,14 @@ private:
 #endif
 
   private:
-    void pdsygvx_diag(const int *const desc,
+    void pdsygvx_diag(const MathInt *const desc,
                       const int ncol,
                       const int nrow,
                       const double *const h_mat,
                       const double *const s_mat,
                       double *const ekb,
                       psi::Psi<double> &wfc_2d);
-    void pzhegvx_diag(const int *const desc,
+    void pzhegvx_diag(const MathInt *const desc,
                       const int ncol,
                       const int nrow,
                       const std::complex<double> *const h_mat,
@@ -56,14 +57,14 @@ private:
                       double *const ekb,
                       psi::Psi<std::complex<double>> &wfc_2d);
 
-    std::pair<int, std::vector<int>> pdsygvx_once(const int *const desc,
+    std::pair<int, std::vector<MathInt>> pdsygvx_once(const MathInt *const desc,
                                                   const int ncol,
                                                   const int nrow,
                                                   const double *const h_mat,
                                                   const double *const s_mat,
                                                   double *const ekb,
                                                   psi::Psi<double> &wfc_2d) const;
-    std::pair<int, std::vector<int>> pzhegvx_once(const int *const desc,
+    std::pair<int, std::vector<MathInt>> pzhegvx_once(const MathInt *const desc,
                                                   const int ncol,
                                                   const int nrow,
                                                   const std::complex<double> *const h_mat,
@@ -73,7 +74,7 @@ private:
 
     int degeneracy_max = 12; // For reorthogonalized memory. 12 followes siesta.
 
-    void post_processing(const int info, const std::vector<int> &vec);
+    void post_processing(const MathInt info, const std::vector<MathInt> &vec);
 
     const int nlocal;
     const int nbands;

@@ -18,7 +18,7 @@ namespace hsolver
 {
 namespace
 {
-bool gpu_dm_supported(const int context, const int kpoints, const CusolverDmConfig& config)
+bool gpu_dm_supported(const MathInt context, const int kpoints, const CusolverDmConfig& config)
 {
     if (config.method != "cusolver" || config.kpar != 1 || config.nspin != 1
         || kpoints != 1 || config.skip_charge)
@@ -42,7 +42,7 @@ void dm_from_cusolver(Diag_Cusolver_gvd* solver, const double* weights, const in
     ModuleBase::TITLE("HSolverLCAO", "dm_from_cusolver", false);
     const bool root = layout.irproc() == 0 && layout.icproc() == 0;
     const bool serial = layout.nrproc() == 1 && layout.ncproc() == 1;
-    const int context = layout.ictxt();
+    const MathInt context = layout.ictxt();
     int success = 1;
     std::string error;
     if (root)
@@ -67,8 +67,8 @@ void dm_from_cusolver(Diag_Cusolver_gvd* solver, const double* weights, const in
     {
         const int n = layout.nrglb();
         int distributed_desc[9];
-        const int* descriptor = layout.desc();
-        const int* descriptor_end = descriptor + 9;
+        const MathInt* descriptor = layout.desc();
+        const MathInt* descriptor_end = descriptor + 9;
         std::copy(descriptor, descriptor_end, distributed_desc);
         // Bound ScaLAPACK's temporary packing buffers to one column block.
         const int block_size = layout.nb();
@@ -92,7 +92,7 @@ bool solve_with_gpu_dm(HSMatrix<double>& hs, psi::Psi<double>& wave, elecstate::
     ModuleBase::timer::start("HSolverLCAO", "solve_with_gpu_dm");
     const int bands = config.bands;
     const Parallel_Blkcyclic& layout = orbitals->para_2d();
-    const int context = layout.ictxt();
+    const MathInt context = layout.ictxt();
     const int kpoints = wave.get_nk();
     const bool supported = gpu_dm_supported(context, kpoints, config);
     if (!supported)

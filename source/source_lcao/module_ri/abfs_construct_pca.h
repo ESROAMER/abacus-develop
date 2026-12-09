@@ -23,7 +23,7 @@ extern std::vector<std::vector<std::pair<std::vector<double>, RI::Tensor<double>
     const double kmesh_times);
 
 template <typename T>
-void tensor_syev(char jobz, char uplo, RI::Tensor<T>& a, RI::Global_Func::To_Real_t<T>* w, int& info);
+void tensor_syev(char jobz, char uplo, RI::Tensor<T>& a, RI::Global_Func::To_Real_t<T>* w, MathInt& info);
 } // namespace PCA
 } // namespace ABFs_Construct
 

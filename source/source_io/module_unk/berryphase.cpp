@@ -309,8 +309,8 @@ double berryphase::stringPhase(const UnitCell& ucell,
             } // mb
 
             std::complex<double> det(1.0, 0.0);
-            int info = 0;
-            std::vector<int> ipiv(nbands);
+            MathInt info = 0;
+            std::vector<MathInt> ipiv(nbands);
             LapackConnector::zgetrf(nbands, nbands, mat, nbands, ipiv.data(), &info);
             for (int ib = 0; ib < nbands; ib++)
             {

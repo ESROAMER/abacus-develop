@@ -641,9 +641,9 @@ void ModuleIO::ctrl_scf_lcao(UnitCell& ucell,
             Cpxgemr2d<TK>(
             nlocal, nlocal,
             hsk.get_hk(), 1, 1,
-            const_cast<int*>(pv_dist.desc()),
+            const_cast<MathInt*>(pv_dist.desc()),
             t_global.data(), 1, 1,
-            const_cast<int*>(pv_glb.desc()),
+            const_cast<MathInt*>(pv_glb.desc()),
             pv_glb.ictxt());
 #else
             t_global.assign(hsk.get_hk(), hsk.get_hk() + nlocal * nlocal);

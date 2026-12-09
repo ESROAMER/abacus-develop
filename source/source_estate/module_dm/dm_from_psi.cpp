@@ -114,8 +114,8 @@ void fill_weighted_wfc(const Parallel_Orbitals* ParaV,
 void gemm_dm(const psi::Psi<double>& psi1,
              const psi::Psi<double>& psi2,
              double* dm_out,
-             const int* desc_psi,
-             const int* desc_dm)
+             const MathInt* desc_psi,
+             const MathInt* desc_dm)
 {
     ModuleBase::timer::start("dmk_from_psi", "pdgemm");
     const double one_float = 1.0;
@@ -150,8 +150,8 @@ void gemm_dm(const psi::Psi<double>& psi1,
 void gemm_dm(const psi::Psi<std::complex<double>>& psi1,
              const psi::Psi<std::complex<double>>& psi2,
              std::complex<double>* dm_out,
-             const int* desc_psi,
-             const int* desc_dm)
+             const MathInt* desc_psi,
+             const MathInt* desc_dm)
 {
     ModuleBase::timer::start("dmk_from_psi", "pzgemm");
     const std::complex<double> one_complex = {1.0, 0.0};

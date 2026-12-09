@@ -82,7 +82,7 @@ std::vector<Wide> exact_exp(const std::vector<T>& matrix, const std::vector<Wide
     std::vector<Wide> work(lwork);
     std::vector<double> rwork(3 * n);
     std::vector<double> values(n);
-    int status = 0;
+    MathInt status = 0;
     ct::lapackConnector::heev(job, upper, n, vectors.data(), n, values.data(), work.data(), lwork, rwork.data(), status);
     EXPECT_EQ(status, 0);
     std::vector<Wide> output(n, Wide(0));

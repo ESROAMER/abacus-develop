@@ -74,42 +74,42 @@ namespace hsolver
  * 
  * @note for a uniform interface, rwork and lrwork are input arguments, but not used in pdsygvx_/pssygvx_
  */
-void pxxxgvx_(const int* itype,
+void pxxxgvx_(const MathInt* itype,
               const char* jobz,
               const char* range,
               const char* uplo,
-              const int* n,
+              const MathInt* n,
               double* A,
-              const int* ia,
-              const int* ja,
-              const int* desca,
+              const MathInt* ia,
+              const MathInt* ja,
+              const MathInt* desca,
               double* B,
-              const int* ib,
-              const int* jb,
-              const int* descb,
+              const MathInt* ib,
+              const MathInt* jb,
+              const MathInt* descb,
               const double* vl,
               const double* vu,
-              const int* il,
-              const int* iu,
+              const MathInt* il,
+              const MathInt* iu,
               const double* abstol,
-              int* m,
-              int* nz,
+              MathInt* m,
+              MathInt* nz,
               double* w,
               const double* orfac,
               double* Z,
-              const int* iz,
-              const int* jz,
-              const int* descz,
+              const MathInt* iz,
+              const MathInt* jz,
+              const MathInt* descz,
               double* work,
-              int* lwork,
+              MathInt* lwork,
               double* rwork, 
-              int* lrwork,
-              int* iwork,
-              int* liwork,
-              int* ifail,
-              int* iclustr,
+              MathInt* lrwork,
+              MathInt* iwork,
+              MathInt* liwork,
+              MathInt* ifail,
+              MathInt* iclustr,
               double* gap,
-              int* info)
+              MathInt* info)
 {
     // double
     pdsygvx_(itype,
@@ -148,42 +148,42 @@ void pxxxgvx_(const int* itype,
              info);
 }
 
-void pxxxgvx_(const int* itype,
+void pxxxgvx_(const MathInt* itype,
               const char* jobz,
               const char* range,
               const char* uplo,
-              const int* n,
+              const MathInt* n,
               std::complex<double>* A,
-              const int* ia,
-              const int* ja,
-              const int* desca,
+              const MathInt* ia,
+              const MathInt* ja,
+              const MathInt* desca,
               std::complex<double>* B,
-              const int* ib,
-              const int* jb,
-              const int* descb,
+              const MathInt* ib,
+              const MathInt* jb,
+              const MathInt* descb,
               const double* vl,
               const double* vu,
-              const int* il,
-              const int* iu,
+              const MathInt* il,
+              const MathInt* iu,
               const double* abstol,
-              int* m,
-              int* nz,
+              MathInt* m,
+              MathInt* nz,
               double* w,
               const double* orfac,
               std::complex<double>* Z,
-              const int* iz,
-              const int* jz,
-              const int* descz,
+              const MathInt* iz,
+              const MathInt* jz,
+              const MathInt* descz,
               std::complex<double>* work,
-              int* lwork,
+              MathInt* lwork,
               double* rwork,
-              int* lrwork,
-              int* iwork,
-              int* liwork,
-              int* ifail,
-              int* iclustr,
+              MathInt* lrwork,
+              MathInt* iwork,
+              MathInt* liwork,
+              MathInt* ifail,
+              MathInt* iclustr,
               double* gap,
-              int* info)
+              MathInt* info)
 {
     // std::complex<double>
     pzhegvx_(itype,
@@ -224,42 +224,42 @@ void pxxxgvx_(const int* itype,
              info);
 }
 
-void pxxxgvx_(const int* itype,
+void pxxxgvx_(const MathInt* itype,
               const char* jobz,
               const char* range,
               const char* uplo,
-              const int* n,
+              const MathInt* n,
               float* A,
-              const int* ia,
-              const int* ja,
-              const int* desca,
+              const MathInt* ia,
+              const MathInt* ja,
+              const MathInt* desca,
               float* B,
-              const int* ib,
-              const int* jb,
-              const int* descb,
+              const MathInt* ib,
+              const MathInt* jb,
+              const MathInt* descb,
               const float* vl,
               const float* vu,
-              const int* il,
-              const int* iu,
+              const MathInt* il,
+              const MathInt* iu,
               const float* abstol,
-              int* m,
-              int* nz,
+              MathInt* m,
+              MathInt* nz,
               float* w,
               const float* orfac,
               float* Z,
-              const int* iz,
-              const int* jz,
-              const int* descz,
+              const MathInt* iz,
+              const MathInt* jz,
+              const MathInt* descz,
               float* work,
-              int* lwork,
+              MathInt* lwork,
               float* rwork,
-              int* lrwork,
-              int* iwork,
-              int* liwork,
-              int* ifail,
-              int* iclustr,
+              MathInt* lrwork,
+              MathInt* iwork,
+              MathInt* liwork,
+              MathInt* ifail,
+              MathInt* iclustr,
               float* gap,
-              int* info)
+              MathInt* info)
 {
     // float
     pssygvx_(itype,
@@ -298,42 +298,42 @@ void pxxxgvx_(const int* itype,
              info);
 }
 
-void pxxxgvx_(const int* itype,
+void pxxxgvx_(const MathInt* itype,
               const char* jobz,
               const char* range,
               const char* uplo,
-              const int* n,
+              const MathInt* n,
               std::complex<float>* A,
-              const int* ia,
-              const int* ja,
-              const int* desca,
+              const MathInt* ia,
+              const MathInt* ja,
+              const MathInt* desca,
               std::complex<float>* B,
-              const int* ib,
-              const int* jb,
-              const int* descb,
+              const MathInt* ib,
+              const MathInt* jb,
+              const MathInt* descb,
               const float* vl,
               const float* vu,
-              const int* il,
-              const int* iu,
+              const MathInt* il,
+              const MathInt* iu,
               const float* abstol,
-              int* m,
-              int* nz,
+              MathInt* m,
+              MathInt* nz,
               float* w,
               const float* orfac,
               std::complex<float>* Z,
-              const int* iz,
-              const int* jz,
-              const int* descz,
+              const MathInt* iz,
+              const MathInt* jz,
+              const MathInt* descz,
               std::complex<float>* work,
-              int* lwork,
+              MathInt* lwork,
               float* rwork,
-              int* lrwork,
-              int* iwork,
-              int* liwork,
-              int* ifail,
-              int* iclustr,
+              MathInt* lrwork,
+              MathInt* iwork,
+              MathInt* liwork,
+              MathInt* ifail,
+              MathInt* iclustr,
               float* gap,
-              int* info)
+              MathInt* info)
 {
     // std::complex<float>
     pchegvx_(itype,
@@ -374,11 +374,11 @@ void pxxxgvx_(const int* itype,
              info);
 }
 
-void pxxxgvx_post_processing(const int info,
-                             const std::vector<int>& ifail,
-                             const std::vector<int>& iclustr,
-                             const int M,
-                             const int NZ,
+void pxxxgvx_post_processing(const MathInt info,
+                             const std::vector<MathInt>& ifail,
+                             const std::vector<MathInt>& iclustr,
+                             const MathInt M,
+                             const MathInt NZ,
                              const int nbands,
                              int& degeneracy_max)
 {
@@ -411,7 +411,7 @@ void pxxxgvx_post_processing(const int info,
         int degeneracy_need = 0;
         for (int irank = 0; irank < iclustr.size() / 2; ++irank)
         {
-            degeneracy_need = std::max(degeneracy_need, iclustr[2 * irank + 1] - iclustr[2 * irank]);
+            degeneracy_need = std::max<MathInt>(degeneracy_need, iclustr[2 * irank + 1] - iclustr[2 * irank]);
         }
         const std::string str_need = "degeneracy_need = " + std::to_string(degeneracy_need) + ".\n";
         const std::string str_saved = "degeneracy_saved = " + std::to_string(degeneracy_max) + ".\n";
@@ -444,28 +444,28 @@ void pxxxgvx_post_processing(const int info,
     }
 }
 
-void get_lwork(int& lwork, std::vector<double>& work)
+void get_lwork(MathInt& lwork, std::vector<double>& work)
 {
     lwork = work[0];
 }
 
-void get_lwork(int& lwork, std::vector<float>& work)
+void get_lwork(MathInt& lwork, std::vector<float>& work)
 {
     lwork = work[0];
 }
 
-void get_lwork(int& lwork, std::vector<std::complex<double>>& work)
+void get_lwork(MathInt& lwork, std::vector<std::complex<double>>& work)
 {
     lwork = work[0].real();
 }
 
-void get_lwork(int& lwork, std::vector<std::complex<float>>& work)
+void get_lwork(MathInt& lwork, std::vector<std::complex<float>>& work)
 {
     lwork = work[0].real();
 }
 
 template <typename T>
-void pxxxgvx_diag(const int* const desc,
+void pxxxgvx_diag(const MathInt* const desc,
                   const int ncol,
                   const int nrow,
                   const int nbands,
@@ -494,29 +494,29 @@ void pxxxgvx_diag(const int* const desc,
         memcpy(h_tmp.data(), h_mat, local_bytes);
         memcpy(s_tmp.data(), s_mat, local_bytes);
 
-        int ndim_global = desc[2];
+        MathInt ndim_global = desc[2];
         const char jobz = 'V';
         const char range = 'I';
         const char uplo = 'U';
-        const int itype = 1;
-        const int il = 1;
-        const int iu = nbands;
-        const int one = 1;
-        int M = 0;
-        int NZ = 0;
-        int lwork = -1;
-        int lrwork = -1;
-        int liwork = -1;
-        int info = 0;
+        const MathInt itype = 1;
+        const MathInt il = 1;
+        const MathInt iu = nbands;
+        const MathInt one = 1;
+        MathInt M = 0;
+        MathInt NZ = 0;
+        MathInt lwork = -1;
+        MathInt lrwork = -1;
+        MathInt liwork = -1;
+        MathInt info = 0;
         const typename GetTypeReal<T>::type abstol = SCALAPACK_ABSTOL;
         const typename GetTypeReal<T>::type orfac = SCALAPACK_ORFAC;
         const typename GetTypeReal<T>::type vl = 0;
         const typename GetTypeReal<T>::type vu = 0;
         std::vector<T> work(1, 0);
         std::vector<typename GetTypeReal<T>::type> rwork(3, 0); // only used for complex<float> and std::complex<double>
-        std::vector<int> iwork(1, 0);
-        std::vector<int> ifail(ndim_global, 0);
-        std::vector<int> iclustr(2 * dsize);
+        std::vector<MathInt> iwork(1, 0);
+        std::vector<MathInt> ifail(ndim_global, 0);
+        std::vector<MathInt> iclustr(2 * dsize);
         std::vector<typename GetTypeReal<T>::type> gap(dsize);
 
         pxxxgvx_(&itype,
@@ -568,13 +568,13 @@ void pxxxgvx_diag(const int* const desc,
             liwork = iwork[0];
             iwork.resize(liwork, 0);
             lrwork = rwork[0] + degeneracy_max * ndim_global;
-            int maxlrwork = std::max(lrwork, 3);
+            int maxlrwork = std::max<MathInt>(lrwork, 3);
             rwork.resize(maxlrwork, 0);
         }
         else
         {
             get_lwork(lwork, work);
-            work.resize(std::max(lwork, 3), 0);
+            work.resize(std::max<MathInt>(lwork, 3), 0);
             liwork = iwork[0];
             iwork.resize(liwork, 0);
         }
@@ -632,7 +632,7 @@ void pxxxgvx_diag(const int* const desc,
 
 // template instantiation
 // double
-template void pxxxgvx_diag(const int* const desc,
+template void pxxxgvx_diag(const MathInt* const desc,
                            const int ncol,
                            const int nrow,
                            const int nbands,
@@ -642,7 +642,7 @@ template void pxxxgvx_diag(const int* const desc,
                            double* const wfc_2d);
 
 // std::complex<double>                           
-template void pxxxgvx_diag(const int* const desc,
+template void pxxxgvx_diag(const MathInt* const desc,
                            const int ncol,
                            const int nrow,
                            const int nbands,
@@ -652,7 +652,7 @@ template void pxxxgvx_diag(const int* const desc,
                            std::complex<double>* const wfc_2d);
 
 // float
-template void pxxxgvx_diag(const int* const desc,
+template void pxxxgvx_diag(const MathInt* const desc,
                            const int ncol,
                            const int nrow,
                            const int nbands,
@@ -662,7 +662,7 @@ template void pxxxgvx_diag(const int* const desc,
                            float* const wfc_2d);
 
 // std::complex<float>
-template void pxxxgvx_diag(const int* const desc,
+template void pxxxgvx_diag(const MathInt* const desc,
                            const int ncol,
                            const int nrow,
                            const int nbands,

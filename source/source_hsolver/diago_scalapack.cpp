@@ -21,7 +21,7 @@ namespace
 {
 /// Number of processes in the BLACS process grid that `desc` lives on.
 /// p?sygvx requires iclustr(2*NPROW*NPCOL) and gap(NPROW*NPCOL).
-int blacs_grid_size(const int* const desc)
+int blacs_grid_size(const MathInt* const desc)
 {
     int nprow = 0, npcol = 0, myprow = 0, mypcol = 0;
     Cblacs_gridinfo(desc[1], &nprow, &npcol, &myprow, &mypcol);
@@ -88,7 +88,7 @@ int blacs_grid_size(const int* const desc)
 #endif
 
     template<typename T>
-    std::pair<int, std::vector<int>> DiagoScalapack<T>::pdsygvx_once(const int* const desc,
+    std::pair<int, std::vector<MathInt>> DiagoScalapack<T>::pdsygvx_once(const MathInt* const desc,
                                                          const int ncol,
                                                          const int nrow,
                                                          const double *const h_mat,
@@ -102,22 +102,22 @@ int blacs_grid_size(const int* const desc)
     memcpy(s_tmp.c, s_mat, sizeof(double) * ncol * nrow);
 
     const char jobz = 'V', range = 'I', uplo = 'U';
-    const int itype = 1, il = 1, iu = this->nbands, one = 1;
-    int M = 0, NZ = 0, lwork = -1, liwork = -1, info = 0;
+    const MathInt itype = 1, il = 1, iu = this->nbands, one = 1;
+    MathInt M = 0, NZ = 0, lwork = -1, liwork = -1, info = 0;
     double vl = 0, vu = 0;
     const double abstol = SCALAPACK_ABSTOL, orfac = SCALAPACK_ORFAC;
     std::vector<double> work(3, 0);
-    std::vector<int> iwork(1, 0);
-    std::vector<int> ifail(this->nlocal, 0);
+    std::vector<MathInt> iwork(1, 0);
+    std::vector<MathInt> ifail(this->nlocal, 0);
     const int ngrid = blacs_grid_size(desc);
-    std::vector<int> iclustr(2 * ngrid);
+    std::vector<MathInt> iclustr(2 * ngrid);
     std::vector<double> gap(ngrid);
 
     pdsygvx_(&itype,
              &jobz,
              &range,
              &uplo,
-             &this->nlocal,
+             math_input(&this->nlocal),
              h_tmp.c,
              &one,
              &one,
@@ -154,7 +154,7 @@ int blacs_grid_size(const int* const desc)
 }
 
     lwork = work[0];
-    work.resize(std::max(lwork,3), 0);
+    work.resize(std::max<MathInt>(lwork,3), 0);
     liwork = iwork[0];
     iwork.resize(liwork, 0);
 
@@ -162,7 +162,7 @@ int blacs_grid_size(const int* const desc)
              &jobz,
              &range,
              &uplo,
-             &this->nlocal,
+             math_input(&this->nlocal),
              h_tmp.c,
              &one,
              &one,
@@ -194,15 +194,15 @@ int blacs_grid_size(const int* const desc)
              &info);
 
     if (info == 0) {
-        return std::make_pair(info, std::vector<int>{});
+        return std::make_pair(info, std::vector<MathInt>{});
     } else if (info < 0) {
-        return std::make_pair(info, std::vector<int>{});
+        return std::make_pair(info, std::vector<MathInt>{});
     } else if (info % 2) {
         return std::make_pair(info, ifail);
     } else if (info / 2 % 2) {
         return std::make_pair(info, iclustr);
     } else if (info / 4 % 2) {
-        return std::make_pair(info, std::vector<int>{M, NZ});
+        return std::make_pair(info, std::vector<MathInt>{M, NZ});
     } else if (info / 16 % 2) {
         return std::make_pair(info, ifail);
     } else {
@@ -212,7 +212,7 @@ int blacs_grid_size(const int* const desc)
 }
 }
     template<typename T>
-    std::pair<int, std::vector<int>> DiagoScalapack<T>::pzhegvx_once(const int* const desc,
+    std::pair<int, std::vector<MathInt>> DiagoScalapack<T>::pzhegvx_once(const MathInt* const desc,
                                                          const int ncol,
                                                          const int nrow,
                                                          const std::complex<double> *const h_mat,
@@ -226,8 +226,8 @@ int blacs_grid_size(const int* const desc)
     memcpy(s_tmp.c, s_mat, sizeof(std::complex<double>) * ncol * nrow);
 
     const char jobz = 'V', range = 'I', uplo = 'U';
-    const int itype = 1, il = 1, iu = this->nbands, one = 1;
-    int M = 0, NZ = 0, lwork = -1, lrwork = -1, liwork = -1, info = 0;
+    const MathInt itype = 1, il = 1, iu = this->nbands, one = 1;
+    MathInt M = 0, NZ = 0, lwork = -1, lrwork = -1, liwork = -1, info = 0;
     const double abstol = SCALAPACK_ABSTOL, orfac = SCALAPACK_ORFAC;
     //Note: pzhegvx_ has a bug
     //      We must give vl,vu a value, although we do not use range 'V'
@@ -235,17 +235,17 @@ int blacs_grid_size(const int* const desc)
     const double vl = 0, vu = 0;
     std::vector<std::complex<double>> work(1, 0);
     std::vector<double> rwork(3, 0);
-    std::vector<int> iwork(1, 0);
-    std::vector<int> ifail(this->nlocal, 0);
+    std::vector<MathInt> iwork(1, 0);
+    std::vector<MathInt> ifail(this->nlocal, 0);
     const int ngrid = blacs_grid_size(desc);
-    std::vector<int> iclustr(2 * ngrid);
+    std::vector<MathInt> iclustr(2 * ngrid);
     std::vector<double> gap(ngrid);
 
     pzhegvx_(&itype,
              &jobz,
              &range,
              &uplo,
-             &this->nlocal,
+             math_input(&this->nlocal),
              h_tmp.c,
              &one,
              &one,
@@ -285,8 +285,8 @@ int blacs_grid_size(const int* const desc)
 
     lwork = work[0].real();
     work.resize(lwork, 0);
-    lrwork = rwork[0] + this->degeneracy_max * this->nlocal;
-    int maxlrwork = std::max(lrwork,3);
+    lrwork = rwork[0] + static_cast<MathInt>(this->degeneracy_max) * this->nlocal;
+    MathInt maxlrwork = std::max<MathInt>(lrwork,3);
     rwork.resize(maxlrwork, 0);
     liwork = iwork[0];
     iwork.resize(liwork, 0);
@@ -295,7 +295,7 @@ int blacs_grid_size(const int* const desc)
              &jobz,
              &range,
              &uplo,
-             &this->nlocal,
+             math_input(&this->nlocal),
              h_tmp.c,
              &one,
              &one,
@@ -329,15 +329,15 @@ int blacs_grid_size(const int* const desc)
              &info);
 
     if (info == 0) {
-        return std::make_pair(info, std::vector<int>{});
+        return std::make_pair(info, std::vector<MathInt>{});
     } else if (info < 0) {
-        return std::make_pair(info, std::vector<int>{});
+        return std::make_pair(info, std::vector<MathInt>{});
     } else if (info % 2) {
         return std::make_pair(info, ifail);
     } else if (info / 2 % 2) {
         return std::make_pair(info, iclustr);
     } else if (info / 4 % 2) {
-        return std::make_pair(info, std::vector<int>{M, NZ});
+        return std::make_pair(info, std::vector<MathInt>{M, NZ});
     } else if (info / 16 % 2) {
         return std::make_pair(info, ifail);
     } else {
@@ -347,7 +347,7 @@ int blacs_grid_size(const int* const desc)
 }
 }
     template<typename T>
-    void DiagoScalapack<T>::pdsygvx_diag(const int* const desc,
+    void DiagoScalapack<T>::pdsygvx_diag(const MathInt* const desc,
                              const int ncol,
                              const int nrow,
                              const double *const h_mat,
@@ -357,7 +357,7 @@ int blacs_grid_size(const int* const desc)
 {
     while (true)
     {
-        const std::pair<int, std::vector<int>> info_vec = pdsygvx_once(desc, ncol, nrow, h_mat, s_mat, ekb, wfc_2d);
+        const std::pair<int, std::vector<MathInt>> info_vec = pdsygvx_once(desc, ncol, nrow, h_mat, s_mat, ekb, wfc_2d);
         post_processing(info_vec.first, info_vec.second);
         if (info_vec.first == 0) {
             break;
@@ -366,7 +366,7 @@ int blacs_grid_size(const int* const desc)
 }
 
     template<typename T>
-    void DiagoScalapack<T> ::pzhegvx_diag(const int* const desc,
+    void DiagoScalapack<T> ::pzhegvx_diag(const MathInt* const desc,
                              const int ncol,
                              const int nrow,
                              const std::complex<double> *const h_mat,
@@ -376,7 +376,7 @@ int blacs_grid_size(const int* const desc)
 {
     while (true)
     {
-        const std::pair<int, std::vector<int>> info_vec = pzhegvx_once(desc, ncol, nrow, h_mat, s_mat, ekb, wfc_2d);
+        const std::pair<int, std::vector<MathInt>> info_vec = pzhegvx_once(desc, ncol, nrow, h_mat, s_mat, ekb, wfc_2d);
         post_processing(info_vec.first, info_vec.second);
         if (info_vec.first == 0) {
             break;
@@ -385,7 +385,7 @@ int blacs_grid_size(const int* const desc)
 }
 
     template<typename T>
-    void DiagoScalapack<T>::post_processing(const int info, const std::vector<int>& vec)
+    void DiagoScalapack<T>::post_processing(const MathInt info, const std::vector<MathInt>& vec)
 {
     const std::string str_info = "info = " + ModuleBase::GlobalFunc::TO_STRING(info) + ".\n";
     const std::string str_FILE
@@ -419,7 +419,7 @@ int blacs_grid_size(const int* const desc)
         int degeneracy_need = 0;
         // `vec` is iclustr, sized 2*NPROW*NPCOL by the caller
         for (std::size_t irank = 0; 2 * irank + 1 < vec.size(); ++irank) {
-            degeneracy_need = std::max(degeneracy_need, vec[2 * irank + 1] - vec[2 * irank]);
+            degeneracy_need = std::max<MathInt>(degeneracy_need, vec[2 * irank + 1] - vec[2 * irank]);
         }
         if (degeneracy_need <= this->degeneracy_max)
         {

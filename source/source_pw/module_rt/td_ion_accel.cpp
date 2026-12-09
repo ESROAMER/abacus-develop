@@ -79,10 +79,10 @@ void finish_ion_force(
                 constexpr char uplo = 'U';
                 constexpr int nrhs = 1;
                 constexpr int lwork = 3;
-                int pivot[3] = {};
+                MathInt pivot[3] = {};
                 double work[3] = {};
-                int status = 0;
-                dsysv_(&uplo, &n, &nrhs, matrix, &n, pivot, rhs, &n, work, &lwork, &status);
+                MathInt status = 0;
+                dsysv_(&uplo, math_input(&n), math_input(&nrhs), matrix, math_input(&n), pivot, rhs, math_input(&n), work, math_input(&lwork), &status);
                 if (status != 0)
                 {
                     const int atom_number = atom + 1;

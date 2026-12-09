@@ -327,18 +327,18 @@ void ModuleIO::cal_velocity_basis_k(
         }
         // 2. set inverse S(k) -> sk will be changed to sk_inv
         const int pivot_count = nrow + layout.nb();
-        std::vector<int> ipiv(pivot_count);
-        int info = 0;
+        std::vector<MathInt> ipiv(pivot_count);
+        MathInt info = 0;
         // 2.1 compute ipiv
         ScalapackConnector::getrf(nlocal, nlocal, sk, 1, 1, layout.desc(), ipiv.data(), &info);
         if (info != 0)
         {
             ModuleBase::WARNING_QUIT("cal_velocity_basis_k", "Could not factor the AO overlap S(k).");
         }
-        int lwork = -1;
-        int liwork = -1;
+        MathInt lwork = -1;
+        MathInt liwork = -1;
         std::vector<std::complex<double>> work(1, 0);
-        std::vector<int> iwork(1, 0);
+        std::vector<MathInt> iwork(1, 0);
         // 2.2 compute work
         ScalapackConnector::getri(
             nlocal, sk, 1, 1, layout.desc(), ipiv.data(), work.data(), &lwork, iwork.data(), &liwork, &info);

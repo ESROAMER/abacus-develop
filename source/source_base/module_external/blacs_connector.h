@@ -31,44 +31,140 @@
 
 #include <complex>
 
+#include "math_int.h"
+#include <algorithm>
+#include <vector>
+
 extern "C"
 {
-    void Cblacs_pinfo(int *myid, int *nprocs);
-    void Cblacs_get(int icontxt, int what, int *val);
-    void Cblacs_gridmap(int* icontxt, int *usermap, int ldumap, int nprow, int npcol);
+    void Cblacs_pinfo(MathInt *myid, MathInt *nprocs);
+    void Cblacs_get(MathInt icontxt, MathInt what, MathInt *val);
+    void Cblacs_gridmap(MathInt* icontxt, MathInt *usermap, MathInt ldumap, MathInt nprow, MathInt npcol);
         // Informational and Miscellaneous
-    void Cblacs_gridinfo(int icontxt, int* nprow, int *npcol, int *myprow, int *mypcol);
-    void Cblacs_gridinit(int* icontxt, char* layout, int nprow, int npcol);
-    void Cblacs_gridexit(int icontxt);
-    int Cblacs_pnum(int icontxt, int prow, int pcol);
-    void Cblacs_pcoord(int icontxt, int pnum, int *prow, int *pcol);
-    void Cblacs_exit(int icontxt);
+    void Cblacs_gridinfo(MathInt icontxt, MathInt* nprow, MathInt *npcol, MathInt *myprow, MathInt *mypcol);
+    void Cblacs_gridinit(MathInt* icontxt, char* layout, MathInt nprow, MathInt npcol);
+    void Cblacs_gridexit(MathInt icontxt);
+    MathInt Cblacs_pnum(MathInt icontxt, MathInt prow, MathInt pcol);
+    void Cblacs_pcoord(MathInt icontxt, MathInt pnum, MathInt *prow, MathInt *pcol);
+    void Cblacs_exit(MathInt icontxt);
+
+    void Cblacs_barrier(MathInt icontxt, char *scope);
+    void Cdgesd2d(MathInt icontxt, MathInt m, MathInt n, double *a, MathInt lda, MathInt rdest, MathInt cdest);
+    void Cdgerv2d(MathInt icontxt, MathInt m, MathInt n, double *a, MathInt lda, MathInt rsrc, MathInt csrc);
+    void Czgesd2d(MathInt icontxt, MathInt m, MathInt n, std::complex<double> *a, MathInt lda, MathInt rdest, MathInt cdest);
+    void Czgerv2d(MathInt icontxt, MathInt m, MathInt n, std::complex<double> *a, MathInt lda, MathInt rsrc, MathInt csrc);
 
     // broadcast (send/recv)
-    void Cigebs2d(int ConTxt, char *scope, char *top, int m, int n, int *A, int lda);
-    void Cigebr2d(int ConTxt, char *scope, char *top, int m, int n, int *A, int lda, int rsrc, int csrc);
+    void Cigebs2d(MathInt ConTxt, char *scope, char *top, MathInt m, MathInt n, MathInt *A, MathInt lda);
+    void Cigebr2d(MathInt ConTxt, char *scope, char *top, MathInt m, MathInt n, MathInt *A, MathInt lda, MathInt rsrc, MathInt csrc);
 
-    void Csgebs2d(int ConTxt, char *scope, char *top, int m, int n, float *A, int lda);
-    void Csgebr2d(int ConTxt, char *scope, char *top, int m, int n, float *A, int lda, int rsrc, int csrc);
+    void Csgebs2d(MathInt ConTxt, char *scope, char *top, MathInt m, MathInt n, float *A, MathInt lda);
+    void Csgebr2d(MathInt ConTxt, char *scope, char *top, MathInt m, MathInt n, float *A, MathInt lda, MathInt rsrc, MathInt csrc);
 
-    void Cdgebs2d(int ConTxt, char *scope, char *top, int m, int n, double *A, int lda);
-    void Cdgebr2d(int ConTxt, char *scope, char *top, int m, int n, double *A, int lda, int rsrc, int csrc);
+    void Cdgebs2d(MathInt ConTxt, char *scope, char *top, MathInt m, MathInt n, double *A, MathInt lda);
+    void Cdgebr2d(MathInt ConTxt, char *scope, char *top, MathInt m, MathInt n, double *A, MathInt lda, MathInt rsrc, MathInt csrc);
 
-    void Ccgebs2d(int ConTxt, char *scope, char *top, int m, int n, std::complex<float> *A, int lda);
-    void Ccgebr2d(int ConTxt, char *scope, char *top, int m, int n, std::complex<float> *A, int lda, int rsrc, int csrc);
+    void Ccgebs2d(MathInt ConTxt, char *scope, char *top, MathInt m, MathInt n, std::complex<float> *A, MathInt lda);
+    void Ccgebr2d(MathInt ConTxt, char *scope, char *top, MathInt m, MathInt n, std::complex<float> *A, MathInt lda, MathInt rsrc, MathInt csrc);
 
-    void Czgebs2d(int ConTxt, char *scope, char *top, int m, int n, std::complex<double> *A, int lda);
-    void Czgebr2d(int ConTxt, char *scope, char *top, int m, int n, std::complex<double> *A, int lda, int rsrc, int csrc);
+    void Czgebs2d(MathInt ConTxt, char *scope, char *top, MathInt m, MathInt n, std::complex<double> *A, MathInt lda);
+    void Czgebr2d(MathInt ConTxt, char *scope, char *top, MathInt m, MathInt n, std::complex<double> *A, MathInt lda, MathInt rsrc, MathInt csrc);
 
     // element-wise sum over `scope`; rdest = -1 leaves the result on every process
-    void Cigsum2d(int ConTxt, char *scope, char *top, int m, int n, int *A, int lda, int rdest, int cdest);
+    void Cigsum2d(MathInt ConTxt, char *scope, char *top, MathInt m, MathInt n, MathInt *A, MathInt lda, MathInt rdest, MathInt cdest);
 }
+
+
+#ifdef MKL_ILP64
+namespace blacs_detail
+{
+// BLACS uses column-major matrices. The application owns only the active rows.
+inline std::vector<MathInt> pack(const int* src, int rows, int cols, int stride)
+{
+    std::vector<MathInt> values(static_cast<std::size_t>(rows) * cols);
+    for (int j = 0; j < cols; ++j)
+        std::copy_n(src + static_cast<std::size_t>(j) * stride, rows, values.data() + static_cast<std::size_t>(j) * rows);
+    return values;
+}
+inline void unpack(const std::vector<MathInt>& src, int* dst, int rows, int cols, int stride)
+{
+    for (int j = 0; j < cols; ++j)
+        for (int i = 0; i < rows; ++i)
+            dst[static_cast<std::size_t>(j) * stride + i] = math_int_to_int(src[static_cast<std::size_t>(j) * rows + i]);
+}
+}
+inline void Cblacs_pinfo(int* rank, int* size)
+{
+    MathInt r, n;
+    Cblacs_pinfo(&r, &n);
+    *rank = static_cast<int>(r);
+    *size = static_cast<int>(n);
+}
+inline void Cblacs_gridinfo(MathInt context, int* rows, int* cols, int* row, int* col)
+{
+    MathInt nr, nc, r, c;
+    Cblacs_gridinfo(context, &nr, &nc, &r, &c);
+    *rows = static_cast<int>(nr);
+    *cols = static_cast<int>(nc);
+    *row = static_cast<int>(r);
+    *col = static_cast<int>(c);
+}
+inline void Cblacs_pcoord(MathInt context, int rank, int* row, int* col)
+{
+    MathInt r, c;
+    Cblacs_pcoord(context, rank, &r, &c);
+    *row = static_cast<int>(r);
+    *col = static_cast<int>(c);
+}
+inline void Cblacs_get(MathInt context, int what, int* value)
+{
+    MathInt values[2] = {-1, -1};
+    Cblacs_get(context, what, values);
+    if (what != 1 || values[0] >= 0) value[0] = math_int_to_int(values[0]);
+    if (what == 1 && values[1] >= 0) value[1] = math_int_to_int(values[1]);
+}
+inline void Cblacs_gridinit(int* context, char* order, int rows, int cols)
+{
+    MathInt native = *context;
+    Cblacs_gridinit(&native, order, rows, cols);
+    *context = math_int_to_int(native);
+}
+inline void Cblacs_gridmap(MathInt* context, int* map, int stride, int rows, int cols)
+{
+    std::vector<MathInt> values = blacs_detail::pack(map, rows, cols, stride);
+    Cblacs_gridmap(context, values.data(), rows, rows, cols);
+}
+inline void Cblacs_gridmap(int* context, int* map, int stride, int rows, int cols)
+{
+    MathInt native = *context;
+    Cblacs_gridmap(&native, map, stride, rows, cols);
+    *context = math_int_to_int(native);
+}
+inline void Cigebs2d(MathInt ctxt, char* scope, char* top, int m, int n, int* a, int lda)
+{
+    std::vector<MathInt> values = blacs_detail::pack(a, m, n, lda);
+    Cigebs2d(ctxt, scope, top, m, n, values.data(), m);
+}
+inline void Cigebr2d(MathInt ctxt, char* scope, char* top, int m, int n, int* a, int lda, int row, int col)
+{
+    std::vector<MathInt> values(static_cast<std::size_t>(m) * n);
+    Cigebr2d(ctxt, scope, top, m, n, values.data(), m, row, col);
+    blacs_detail::unpack(values, a, m, n, lda);
+}
+inline void Cigsum2d(MathInt ctxt, char* scope, char* top, int m, int n, int* a, int lda, int row, int col)
+{
+    std::vector<MathInt> values = blacs_detail::pack(a, m, n, lda);
+    Cigsum2d(ctxt, scope, top, m, n, values.data(), m, row, col);
+    blacs_detail::unpack(values, a, m, n, lda);
+}
+#endif
 
 class BlacsConnector
 {
 public:
     static inline void get(int context, int what, int& value)
     {
+        if (what == 1) throw std::invalid_argument("BLACS message ID range requires two output integers");
         Cblacs_get(context, what, &value);
     }
 
@@ -83,7 +179,7 @@ public:
         Cblacs_gridmap(&context, usermap, ldumap, nprow, npcol);
     }
 
-    static inline void gridinfo(int context, int& nprow, int& npcol, int& myprow, int& mypcol)
+    static inline void gridinfo(MathInt context, int& nprow, int& npcol, int& myprow, int& mypcol)
     {
         Cblacs_gridinfo(context, &nprow, &npcol, &myprow, &mypcol);
     }
@@ -91,7 +187,7 @@ public:
 
 // unified interface for broadcast
 template <typename T>
-void Cxgebs2d(int ConTxt, char *scope, char *top, int m, int n, T *A, int lda)
+void Cxgebs2d(MathInt ConTxt, char *scope, char *top, int m, int n, T *A, int lda)
 {
     static_assert(
         std::is_same<T, int>::value ||
@@ -119,7 +215,7 @@ void Cxgebs2d(int ConTxt, char *scope, char *top, int m, int n, T *A, int lda)
 }
 
 template <typename T>
-void Cxgebr2d(int ConTxt, char *scope, char *top, int m, int n, T *A, int lda, int rsrc, int csrc)
+void Cxgebr2d(MathInt ConTxt, char *scope, char *top, int m, int n, T *A, int lda, int rsrc, int csrc)
 {
     static_assert(
         std::is_same<T, int>::value ||
@@ -151,8 +247,8 @@ void Cxgebr2d(int ConTxt, char *scope, char *top, int m, int n, T *A, int lda, i
 #include <mpi.h>
 extern "C"
 {
-    int Csys2blacs_handle(MPI_Comm SysCtxt);
-    MPI_Comm Cblacs2sys_handle(int BlacsCtxt);
+    MathInt Csys2blacs_handle(MPI_Comm SysCtxt);
+    MPI_Comm Cblacs2sys_handle(MathInt BlacsCtxt);
 }
 #endif // __MPI
 

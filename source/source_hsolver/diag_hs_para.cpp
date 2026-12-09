@@ -127,8 +127,8 @@ void diago_hs_para(T* h,
 
     // distribute h and s to 2D
     // Cpxgemr2d is a legacy BLACS boundary that requires non-const descriptors.
-    int* const global_descriptor = const_cast<int*>(para2d_global.desc());
-    int* const local_descriptor = const_cast<int*>(para2d_local.desc());
+    MathInt* const global_descriptor = const_cast<MathInt*>(para2d_global.desc());
+    MathInt* const local_descriptor = const_cast<MathInt*>(para2d_local.desc());
     Cpxgemr2d(lda, lda, h, 1, 1, global_descriptor, h_local.data(), 1, 1,
               local_descriptor, para2d_local.ictxt());
     Cpxgemr2d(lda, lda, s, 1, 1, global_descriptor, s_local.data(), 1, 1,

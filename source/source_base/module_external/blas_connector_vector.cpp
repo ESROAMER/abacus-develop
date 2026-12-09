@@ -16,7 +16,7 @@
 #endif
 
 
-void BlasConnector::axpy( const int n, const float alpha, const float *X, const int incX, float *Y, const int incY, base_device::AbacusDevice_t device_type)
+void BlasConnector::axpy( const MathInt n, const float alpha, const float *X, const MathInt incX, float *Y, const MathInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         saxpy_(&n, &alpha, X, &incX, Y, &incY);
@@ -31,7 +31,7 @@ void BlasConnector::axpy( const int n, const float alpha, const float *X, const 
     }
 }
 
-void BlasConnector::axpy( const int n, const double alpha, const double *X, const int incX, double *Y, const int incY, base_device::AbacusDevice_t device_type)
+void BlasConnector::axpy( const MathInt n, const double alpha, const double *X, const MathInt incX, double *Y, const MathInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         daxpy_(&n, &alpha, X, &incX, Y, &incY);
@@ -46,7 +46,7 @@ void BlasConnector::axpy( const int n, const double alpha, const double *X, cons
     }
 }
 
-void BlasConnector::axpy( const int n, const std::complex<float> alpha, const std::complex<float> *X, const int incX, std::complex<float> *Y, const int incY, base_device::AbacusDevice_t device_type)
+void BlasConnector::axpy( const MathInt n, const std::complex<float> alpha, const std::complex<float> *X, const MathInt incX, std::complex<float> *Y, const MathInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         caxpy_(&n, &alpha, X, &incX, Y, &incY);
@@ -61,7 +61,7 @@ void BlasConnector::axpy( const int n, const std::complex<float> alpha, const st
     }
 }
 
-void BlasConnector::axpy( const int n, const std::complex<double> alpha, const std::complex<double> *X, const int incX, std::complex<double> *Y, const int incY, base_device::AbacusDevice_t device_type)
+void BlasConnector::axpy( const MathInt n, const std::complex<double> alpha, const std::complex<double> *X, const MathInt incX, std::complex<double> *Y, const MathInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         zaxpy_(&n, &alpha, X, &incX, Y, &incY);
@@ -78,7 +78,7 @@ void BlasConnector::axpy( const int n, const std::complex<double> alpha, const s
 
 
 // x=a*x
-void BlasConnector::scal( const int n,  const float alpha, float *X, const int incX, base_device::AbacusDevice_t device_type)
+void BlasConnector::scal( const MathInt n,  const float alpha, float *X, const MathInt incX, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         sscal_(&n, &alpha, X, &incX);
@@ -93,7 +93,7 @@ void BlasConnector::scal( const int n,  const float alpha, float *X, const int i
     }
 }
 
-void BlasConnector::scal( const int n, const double alpha, double *X, const int incX, base_device::AbacusDevice_t device_type)
+void BlasConnector::scal( const MathInt n, const double alpha, double *X, const MathInt incX, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         dscal_(&n, &alpha, X, &incX);
@@ -108,7 +108,7 @@ void BlasConnector::scal( const int n, const double alpha, double *X, const int 
     }
 }
 
-void BlasConnector::scal( const int n, const std::complex<float> alpha, std::complex<float> *X, const int incX, base_device::AbacusDevice_t device_type)
+void BlasConnector::scal( const MathInt n, const std::complex<float> alpha, std::complex<float> *X, const MathInt incX, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         cscal_(&n, &alpha, X, &incX);
@@ -123,7 +123,7 @@ void BlasConnector::scal( const int n, const std::complex<float> alpha, std::com
     }
 }
 
-void BlasConnector::scal( const int n, const std::complex<double> alpha, std::complex<double> *X, const int incX, base_device::AbacusDevice_t device_type)
+void BlasConnector::scal( const MathInt n, const std::complex<double> alpha, std::complex<double> *X, const MathInt incX, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         zscal_(&n, &alpha, X, &incX);
@@ -140,7 +140,7 @@ void BlasConnector::scal( const int n, const std::complex<double> alpha, std::co
 
 
 // d=x*y
-float BlasConnector::dot( const int n, const float*const X, const int incX, const float*const Y, const int incY, base_device::AbacusDevice_t device_type)
+float BlasConnector::dot( const MathInt n, const float*const X, const MathInt incX, const float*const Y, const MathInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         return sdot_(&n, X, &incX, Y, &incY);
@@ -157,7 +157,7 @@ float BlasConnector::dot( const int n, const float*const X, const int incX, cons
     }
 }
 
-double BlasConnector::dot( const int n, const double*const X, const int incX, const double*const Y, const int incY, base_device::AbacusDevice_t device_type)
+double BlasConnector::dot( const MathInt n, const double*const X, const MathInt incX, const double*const Y, const MathInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         return ddot_(&n, X, &incX, Y, &incY);
@@ -175,21 +175,21 @@ double BlasConnector::dot( const int n, const double*const X, const int incX, co
 }
 
 // d=x*y
-float BlasConnector::dotu(const int n, const float*const X, const int incX, const float*const Y, const int incY, base_device::AbacusDevice_t device_type)
+float BlasConnector::dotu(const MathInt n, const float*const X, const MathInt incX, const float*const Y, const MathInt incY, base_device::AbacusDevice_t device_type)
 {
     return BlasConnector::dot(n, X, incX, Y, incY, device_type);
 }
 
-double BlasConnector::dotu(const int n, const double*const X, const int incX, const double*const Y, const int incY, base_device::AbacusDevice_t device_type)
+double BlasConnector::dotu(const MathInt n, const double*const X, const MathInt incX, const double*const Y, const MathInt incY, base_device::AbacusDevice_t device_type)
 {
     return BlasConnector::dot(n, X, incX, Y, incY, device_type);
 }
 
-std::complex<float> BlasConnector::dotu(const int n, const std::complex<float>*const X, const int incX, const std::complex<float>*const Y, const int incY, base_device::AbacusDevice_t device_type)
+std::complex<float> BlasConnector::dotu(const MathInt n, const std::complex<float>*const X, const MathInt incX, const std::complex<float>*const Y, const MathInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        const int incX2 = 2 * incX;
-        const int incY2 = 2 * incY;
+        const MathInt incX2 = 2 * incX;
+        const MathInt incY2 = 2 * incY;
         const float*const x = reinterpret_cast<const float*const>(X);
         const float*const y = reinterpret_cast<const float*const>(Y);
         //Re(result)=Re(x)*Re(y)-Im(x)*Im(y)
@@ -203,11 +203,11 @@ std::complex<float> BlasConnector::dotu(const int n, const std::complex<float>*c
     }
 }
 
-std::complex<double> BlasConnector::dotu(const int n, const std::complex<double>*const X, const int incX, const std::complex<double>*const Y, const int incY, base_device::AbacusDevice_t device_type)
+std::complex<double> BlasConnector::dotu(const MathInt n, const std::complex<double>*const X, const MathInt incX, const std::complex<double>*const Y, const MathInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        const int incX2 = 2 * incX;
-        const int incY2 = 2 * incY;
+        const MathInt incX2 = 2 * incX;
+        const MathInt incY2 = 2 * incY;
         const double*const x = reinterpret_cast<const double*const>(X);
         const double*const y = reinterpret_cast<const double*const>(Y);
         //Re(result)=Re(x)*Re(y)-Im(x)*Im(y)
@@ -222,21 +222,21 @@ std::complex<double> BlasConnector::dotu(const int n, const std::complex<double>
 }
 
 // d = x.conj() * Vy
-float BlasConnector::dotc(const int n, const float*const X, const int incX, const float*const Y, const int incY, base_device::AbacusDevice_t device_type)
+float BlasConnector::dotc(const MathInt n, const float*const X, const MathInt incX, const float*const Y, const MathInt incY, base_device::AbacusDevice_t device_type)
 {
     return BlasConnector::dot(n, X, incX, Y, incY, device_type);
 }
 
-double BlasConnector::dotc(const int n, const double*const X, const int incX, const double*const Y, const int incY, base_device::AbacusDevice_t device_type)
+double BlasConnector::dotc(const MathInt n, const double*const X, const MathInt incX, const double*const Y, const MathInt incY, base_device::AbacusDevice_t device_type)
 {
     return BlasConnector::dot(n, X, incX, Y, incY, device_type);
 }
 
-std::complex<float> BlasConnector::dotc(const int n, const std::complex<float>*const X, const int incX, const std::complex<float>*const Y, const int incY, base_device::AbacusDevice_t device_type)
+std::complex<float> BlasConnector::dotc(const MathInt n, const std::complex<float>*const X, const MathInt incX, const std::complex<float>*const Y, const MathInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        const int incX2 = 2 * incX;
-        const int incY2 = 2 * incY;
+        const MathInt incX2 = 2 * incX;
+        const MathInt incY2 = 2 * incY;
         const float*const x = reinterpret_cast<const float*const>(X);
         const float*const y = reinterpret_cast<const float*const>(Y);
         // Re(result)=Re(X)*Re(Y)+Im(X)*Im(Y)
@@ -250,11 +250,11 @@ std::complex<float> BlasConnector::dotc(const int n, const std::complex<float>*c
     }
 }
 
-std::complex<double> BlasConnector::dotc(const int n, const std::complex<double>*const X, const int incX, const std::complex<double>*const Y, const int incY, base_device::AbacusDevice_t device_type)
+std::complex<double> BlasConnector::dotc(const MathInt n, const std::complex<double>*const X, const MathInt incX, const std::complex<double>*const Y, const MathInt incY, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        const int incX2 = 2 * incX;
-        const int incY2 = 2 * incY;
+        const MathInt incX2 = 2 * incX;
+        const MathInt incY2 = 2 * incY;
         const double*const x = reinterpret_cast<const double*const>(X);
         const double*const y = reinterpret_cast<const double*const>(Y);
         // Re(result)=Re(X)*Re(Y)+Im(X)*Im(Y)
@@ -269,7 +269,7 @@ std::complex<double> BlasConnector::dotc(const int n, const std::complex<double>
 }
 
 // out = ||x||_2
-float BlasConnector::nrm2( const int n, const float *X, const int incX, base_device::AbacusDevice_t device_type )
+float BlasConnector::nrm2( const MathInt n, const float *X, const MathInt incX, base_device::AbacusDevice_t device_type )
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         return snrm2_( &n, X, &incX );
@@ -287,7 +287,7 @@ float BlasConnector::nrm2( const int n, const float *X, const int incX, base_dev
 }
 
 
-double BlasConnector::nrm2( const int n, const double *X, const int incX, base_device::AbacusDevice_t device_type )
+double BlasConnector::nrm2( const MathInt n, const double *X, const MathInt incX, base_device::AbacusDevice_t device_type )
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         return dnrm2_( &n, X, &incX );
@@ -305,7 +305,7 @@ double BlasConnector::nrm2( const int n, const double *X, const int incX, base_d
 }
 
 
-double BlasConnector::nrm2( const int n, const std::complex<double> *X, const int incX, base_device::AbacusDevice_t device_type )
+double BlasConnector::nrm2( const MathInt n, const std::complex<double> *X, const MathInt incX, base_device::AbacusDevice_t device_type )
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
         return dznrm2_( &n, X, &incX );
@@ -323,40 +323,40 @@ double BlasConnector::nrm2( const int n, const std::complex<double> *X, const in
 }
 
 // copies a into b
-void BlasConnector::copy(const int n, const float *a, const int incx, float *b, const int incy, base_device::AbacusDevice_t device_type)
+void BlasConnector::copy(const MathInt n, const float *a, const MathInt incx, float *b, const MathInt incy, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        scopy_(&n, a, &incx, b, &incy);
+        scopy_(math_input(&n), a, math_input(&incx), b, &incy);
     }
     else {
         throw std::invalid_argument("device_type = " + std::to_string(device_type) + " in " + std::string(__FILE__) + " line " + std::to_string(__LINE__));
     }
 }
 
-void BlasConnector::copy(const int n, const double *a, const int incx, double *b, const int incy, base_device::AbacusDevice_t device_type)
+void BlasConnector::copy(const MathInt n, const double *a, const MathInt incx, double *b, const MathInt incy, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        dcopy_(&n, a, &incx, b, &incy);
+        dcopy_(math_input(&n), a, math_input(&incx), b, &incy);
     }
     else {
         throw std::invalid_argument("device_type = " + std::to_string(device_type) + " in " + std::string(__FILE__) + " line " + std::to_string(__LINE__));
     }
 }
 
-void BlasConnector::copy(const int n, const std::complex<float> *a, const int incx, std::complex<float> *b, const int incy, base_device::AbacusDevice_t device_type)
+void BlasConnector::copy(const MathInt n, const std::complex<float> *a, const MathInt incx, std::complex<float> *b, const MathInt incy, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        ccopy_(&n, a, &incx, b, &incy);
+        ccopy_(math_input(&n), a, math_input(&incx), b, &incy);
     }
     else {
         throw std::invalid_argument("device_type = " + std::to_string(device_type) + " in " + std::string(__FILE__) + " line " + std::to_string(__LINE__));
     }
 }
 
-void BlasConnector::copy(const int n, const std::complex<double> *a, const int incx, std::complex<double> *b, const int incy, base_device::AbacusDevice_t device_type)
+void BlasConnector::copy(const MathInt n, const std::complex<double> *a, const MathInt incx, std::complex<double> *b, const MathInt incy, base_device::AbacusDevice_t device_type)
 {
     if (device_type == base_device::AbacusDevice_t::CpuDevice) {
-        zcopy_(&n, a, &incx, b, &incy);
+        zcopy_(math_input(&n), a, math_input(&incx), b, &incy);
     }
     else {
         throw std::invalid_argument("device_type = " + std::to_string(device_type) + " in " + std::string(__FILE__) + " line " + std::to_string(__LINE__));
