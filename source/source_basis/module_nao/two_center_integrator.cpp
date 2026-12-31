@@ -69,12 +69,16 @@ void TwoCenterIntegrator::calculate(const int itype1,
     const int lmax = l1 + l2;
     std::vector<double> Rl_Y((lmax+1) * (lmax+1));
     std::vector<double> grad_Rl_Y((lmax+1) * (lmax+1) * 3);
-    std::vector<std::vector<double>> hess_Rl_Y;
+    std::vector<double> hess_Rl_Y;
 
     // R^l * Y is necessary anyway
     ModuleBase::Ylm::rl_sph_harm(l1 + l2, vR[0], vR[1], vR[2], Rl_Y);
     if (grad_out || hess_out) ModuleBase::Ylm::grad_rl_sph_harm(l1 + l2, vR[0], vR[1], vR[2], Rl_Y.data(), grad_Rl_Y.data());
-    if (hess_out) ModuleBase::Ylm::hes_rl_sph_harm(l1 + l2, vR[0], vR[1], vR[2], hess_Rl_Y);
+    if (hess_out)
+    {
+        hess_Rl_Y.resize(Rl_Y.size() * 6);
+        ModuleBase::Ylm::hes_rl_sph_harm_from_grad(lmax, grad_Rl_Y.data(), hess_Rl_Y.data());
+    }
 
     double tmp[3] = {0.0, 0.0, 0.0};
     double* S_by_Rl = tmp;
@@ -109,13 +113,8 @@ void TwoCenterIntegrator::calculate(const int itype1,
 
             if (hess_out)
             {
-                // Convert 6-element symmetric format to 9-element full matrix
-                // hess_Rl_Y[lm_idx] = [H_xx, H_xy, H_xz, H_yy, H_yz, H_zz]
-                double H_full[9] = {
-                    hess_Rl_Y[lm_idx][0], hess_Rl_Y[lm_idx][1], hess_Rl_Y[lm_idx][2],
-                    hess_Rl_Y[lm_idx][1], hess_Rl_Y[lm_idx][3], hess_Rl_Y[lm_idx][4],
-                    hess_Rl_Y[lm_idx][2], hess_Rl_Y[lm_idx][4], hess_Rl_Y[lm_idx][5]
-                };
+                const int packed[9] = {0, 1, 2, 1, 3, 4, 2, 4, 5};
+                const double* angular = hess_Rl_Y.data() + 6 * lm_idx;
 
                 for (int alpha = 0; alpha < 3; ++alpha)
                 {
@@ -124,17 +123,19 @@ void TwoCenterIntegrator::calculate(const int itype1,
                         int idx = alpha * 3 + beta;
 
                         // Product rule: d²(f*g)/dα dβ = f''*g + f'*g'_α + f'*g'_β + f*g''
-                        double term1 = (*d2_S_by_Rl) * uR[alpha] * uR[beta] * Rl_Y[lm_idx];
+                        // At coincident centers a smooth radial f has Hessian f''(0) I.
+                        const double radial = R == 0.0 ? double(alpha == beta) : uR[alpha] * uR[beta];
+                        const double term1 = (*d2_S_by_Rl) * radial * Rl_Y[lm_idx];
 
                         // Derivative of unit vector: du_α/dR_β = (δ_αβ - u_α*u_β)/R
                         double du_dR = (alpha == beta ? 1.0 : 0.0) - uR[alpha] * uR[beta];
-                        if (R > 1e-10) du_dR /= R;
+                        if (R > 0.) du_dR /= R;
                         else du_dR = 0.0;
 
                         double term2 = (*d_S_by_Rl) * (du_dR * Rl_Y[lm_idx]
                                                       + uR[alpha] * grad_Rl_Y[lm_idx*3 + beta]
                                                       + uR[beta] * grad_Rl_Y[lm_idx*3 + alpha]);
-                        double term3 = (*S_by_Rl) * H_full[idx];
+                        const double term3 = (*S_by_Rl) * angular[packed[idx]];
 
                         hess_out[idx] += sign * G * (term1 + term2 + term3);
                     }

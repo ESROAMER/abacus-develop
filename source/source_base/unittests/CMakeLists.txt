@@ -122,5 +122,10 @@ endif()
 
 addtest(TARGET MODULE_BASE_omp_thread_guard SOURCES test_omp_thread_guard.cpp)
 
+addtest(
+  TARGET MODULE_BASE_solid_hessian
+  LIBS parameter base device
+  SOURCES test_ylm.cpp)
+
 addtest(TARGET MODULE_BASE_opt_dcsrch SOURCES test_opt_dcsrch.cpp
                                               ../opt_dcsrch.cpp)

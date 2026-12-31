@@ -365,6 +365,84 @@ TEST_F(TwoCenterIntegratorTest, HessianDoesNotBreakGradient)
     }
 }
 
+namespace
+{
+using Position = ModuleBase::Vector3<double>;
+
+class OverlapHessian : public ::testing::Test
+{
+  protected:
+    void SetUp() override
+    {
+        ModuleBase::Ylm::set_coefficients();
+        // One smoothed spherical Bessel function for each of s, p, d and f.
+        RadialCollection orbitals;
+        orbitals.build(3, 1, 5.0, 0.4, 0.01);
+        orbitals.set_transformer(ModuleBase::SphericalBesselTransformer{});
+        orbitals.set_uniform_grid(true, 1001, 10.0, 'i', true);
+        overlap.tabulate(orbitals, orbitals, 'S', 1001, 10.0);
+    }
+
+    TwoCenterIntegrator overlap;
+};
+
+TEST_F(OverlapHessian, AllAngularPairsMatchGradientDifferences)
+{
+    const Position r(1.13, -0.8, 0.73);
+    constexpr double step = 1.e-5;
+    for (int l = 0; l <= 3; ++l)
+    {
+        for (int m = -l; m <= l; ++m)
+        {
+            for (int lp = 0; lp <= 3; ++lp)
+            {
+                for (int mp = -lp; mp <= lp; ++mp)
+                {
+                    SCOPED_TRACE(::testing::Message() << l << " " << m << " " << lp << " " << mp);
+                    double hess[9];
+                    overlap.calculate(0, l, 0, m, 0, lp, 0, mp, r, nullptr, nullptr, hess);
+                    for (int a = 0; a < 3; ++a)
+                    {
+                        Position shift(0.0, 0.0, 0.0);
+                        shift[a] = step;
+                        double plus[3];
+                        double minus[3];
+                        overlap.calculate(0, l, 0, m, 0, lp, 0, mp, r + shift, nullptr, plus);
+                        overlap.calculate(0, l, 0, m, 0, lp, 0, mp, r - shift, nullptr, minus);
+                        for (int b = 0; b < 3; ++b)
+                        {
+                            EXPECT_NEAR(hess[3 * a + b], (plus[b] - minus[b]) / (2 * step), 1.e-7);
+                            EXPECT_NEAR(hess[3 * a + b], hess[3 * b + a], 1.e-13);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+TEST_F(OverlapHessian, CoincidentSOrbitalsHaveNoPreferredAxis)
+{
+    constexpr double step = 1.e-6;
+    double hess[9];
+    overlap.calculate(0, 0, 0, 0, 0, 0, 0, 0, Position(0., 0., 0.), nullptr, nullptr, hess);
+    ASSERT_LT(hess[0], -1.e-4);
+    for (int a = 0; a < 3; ++a)
+    {
+        Position shift(0.0, 0.0, 0.0);
+        shift[a] = step;
+        double grad[3];
+        overlap.calculate(0, 0, 0, 0, 0, 0, 0, 0, shift, nullptr, grad);
+        for (int b = 0; b < 3; ++b)
+        {
+            const double expected = a == b ? hess[0] : 0.;
+            EXPECT_DOUBLE_EQ(hess[3 * a + b], expected);
+            EXPECT_NEAR(hess[3 * a + b], grad[b] / step, 1.e-7);
+        }
+    }
+}
+} // namespace
+
 int main(int argc, char** argv)
 {
 

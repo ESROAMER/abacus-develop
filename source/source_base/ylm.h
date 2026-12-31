@@ -147,6 +147,10 @@ class Ylm
             const double z,
             std::vector<std::vector<double>>& hrly);
 
+    /// Use the existing (lmax+1)^2 x 3 real solid-harmonic gradients.
+    /// Output has six components per harmonic in xx, xy, xz, yy, yz, zz order.
+    static void hes_rl_sph_harm_from_grad(int lmax, const double* grad, double* hess);
+
     //calculate the coefficient of Ylm, ylmcoef.
     static void set_coefficients ();
     
